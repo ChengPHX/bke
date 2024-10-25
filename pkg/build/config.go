@@ -1,0 +1,162 @@
+package build
+
+import (
+	"bocloud.com/bke/bkeadm/utils"
+	"bocloud.com/bke/bkeadm/utils/log"
+	"fmt"
+	"gopkg.in/yaml.v3"
+	"os"
+	"path"
+)
+
+type BuildConfig struct {
+	Registry registry `yaml:"registry"`
+	Repos    []Repo   `yaml:"repos"`
+	Rpms     []Rpm    `yaml:"rpms"`
+	Debs     []Deb    `yaml:"debs"`
+	Files    []File   `yaml:"files"`
+}
+
+// The image files of the image repository need to be packaged into bke
+type registry struct {
+	ImageAddress string   `yaml:"imageAddress"`
+	Architecture []string `yaml:"architecture"`
+}
+
+// Repo All defined images are collected into the image repository
+type Repo struct {
+	Architecture []string `yaml:"architecture"`
+	SourceRepo   string   `yaml:"sourceRepo"`
+	TargetRepo   string   `yaml:"targetRepo"`
+	// The following types of mirrors exist，each build needs to get the most recent commit
+	// ex: alpine:v4.0-amd64-202502051112
+	// so the field will be the url of a mirrored repository, as shown below
+	// dockerhub
+	// nexus@http://username:password@repository.nexus.com/
+	// harbor@http://username:password@repository.harbor.com/
+	// registry@http://repository.registry.com/
+	ImageTrack string  `yaml:"imageTrack"`
+	Images     []Image `yaml:"images"`
+}
+
+type Image struct {
+	Name string   `yaml:"name"`
+	Tag  []string `yaml:"tag"`
+}
+
+// Rpm Define dependent packages, currently only supported yum sources
+// Splicing rule as follows the system/systemVersion/systemArchitecture/directory
+// example
+/*
+Centos/7/amd64/docker-ce/*
+*/
+// This is the directory level and will collect all the files in the directory
+type Rpm struct {
+	Address            string   `yaml:"address"`
+	System             []string `yaml:"system"`
+	SystemVersion      []string `yaml:"systemVersion"`
+	SystemArchitecture []string `yaml:"systemArchitecture"`
+	Directory          []string `yaml:"directory"`
+}
+
+// Deb Define dependent packages, currently only supported yum sources
+// Splicing rule as follows the system/systemVersion/systemArchitecture/directory
+// example
+/*
+Centos/7/amd64/docker-ce/*
+*/
+// This is the directory level and will collect all the files in the directory
+type Deb struct {
+	Address            string   `yaml:"address"`
+	System             []string `yaml:"system"`
+	SystemVersion      []string `yaml:"systemVersion"`
+	SystemArchitecture []string `yaml:"systemArchitecture"`
+	Directory          []string `yaml:"directory"`
+}
+
+// File Just download the file and collect it in the specified directory
+// Download the address/files[0] file, equivalent to `curl http://xxxx/files[0] -o xxx/xx/files/files[0]`
+type File struct {
+	Address string   `yaml:"address"`
+	Files   []string `yaml:"files"`
+}
+
+func (o *Options) Config() {
+	cfg := BuildConfig{
+		Registry: registry{
+			ImageAddress: fmt.Sprintf("registry.bocloud.com/kubernetes/%s", utils.DefaultLocalImageRegistry),
+			Architecture: []string{"amd64"},
+		},
+		Repos: []Repo{
+			{
+				SourceRepo: "registry.bocloud.com/kubernetes",
+				TargetRepo: "kubernetes",
+				Architecture: []string{
+					"amd64",
+				},
+				Images: []Image{
+					{
+						Name: "registry",
+						Tag:  []string{"2.8.1"},
+					},
+					{
+						Name: "nginx_yum_repo",
+						Tag:  []string{"1.23.0-alpine"},
+					},
+					{
+						Name: "chartmuseum",
+						Tag:  []string{"0.15.0"},
+					},
+					{
+						Name: "nfs-server-alpine",
+						Tag:  []string{"0.9.0"},
+					},
+					{
+						Name: "k3s",
+						Tag:  []string{"v1.25.7-k3s1"},
+					},
+					{
+						Name: "mirrored-pause",
+						Tag:  []string{"3.6"},
+					},
+				},
+			},
+		},
+		Rpms: []Rpm{
+			{
+				Address:            "http://127.0.0.1:40080/",
+				System:             []string{"CentOS"},
+				SystemVersion:      []string{"7"},
+				SystemArchitecture: []string{"amd64"},
+				Directory: []string{
+					"docker-ce",
+				},
+			},
+		},
+		Files: []File{
+			{
+				Address: "http://127.0.0.1:40080/files/",
+				Files: []string{
+					"bke_amd64",
+					"containerd-1.6.16-linux-amd64.tar.gz",
+					"charts.tar.gz",
+					"nfsshare.tar.gz",
+					"kubectl-v1.23.17-amd64",
+					"cni-plugins-linux-amd64-v1.2.0.tgz",
+				},
+			},
+		},
+	}
+	b, err := yaml.Marshal(cfg)
+	if err != nil {
+		log.Errorf("Description Failed to parse the configuration file %v", err)
+		return
+	}
+	pwd, _ := os.Getwd()
+	err = os.WriteFile(path.Join(pwd, fmt.Sprintf("build.yaml")), b, 0644)
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to write the configuration file. Procedure %v", err))
+		return
+	}
+	fmt.Println("The sample file is generated in the current directory and is called build.yaml")
+}

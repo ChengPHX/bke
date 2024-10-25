@@ -1,0 +1,486 @@
+package k3s
+
+import (
+	econd "bocloud.com/bke/bkeadm/pkg/executor/containerd"
+	"bocloud.com/bke/bkeadm/pkg/executor/docker"
+	"bocloud.com/bke/bkeadm/pkg/executor/k8s"
+	"bocloud.com/bke/bkeadm/pkg/global"
+	"bocloud.com/bke/bkeadm/utils"
+	"bocloud.com/bke/bkeadm/utils/log"
+	"bocloud.com/bke/bkecommon"
+	configinit "bocloud.com/bke/bkecommon/cluster/initialize"
+	"bytes"
+	"context"
+	"embed"
+	_ "embed"
+	"errors"
+	"fmt"
+	"github.com/docker/docker/api/types/container"
+	"github.com/docker/docker/api/types/mount"
+	"github.com/docker/go-connections/nat"
+	corev1 "k8s.io/api/core/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"os"
+	"strings"
+	"text/template"
+	"time"
+)
+
+var (
+	//go:embed registries.yaml
+	registries string
+	//go:embed tls
+	files    embed.FS
+	k3sImage = utils.DefaultLocalK3sRegistry
+	k3sPause = utils.DefaultK3sPause
+)
+
+func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort string) error {
+	if isKubernetesAvailable() {
+		log.BKEFormat(log.INFO, "A kubernetes cluster already exists.")
+		return nil
+	}
+	if otherRepo != "" {
+		k3sImage = fmt.Sprintf("%s%s", otherRepo, k3sImage)
+		k3sPause = fmt.Sprintf("%s%s", otherRepo, k3sPause)
+	} else {
+		k3sImage = fmt.Sprintf("0.0.0.0:%s/%s/%s", imageRepoPort, bkecommon.ImageRegistryKubernetes, k3sImage)
+		k3sPause = fmt.Sprintf("%s:443/%s/%s", imageRepo, bkecommon.ImageRegistryKubernetes, k3sPause)
+	}
+	err := econd.EnsureImageExists(k3sImage)
+	if err != nil {
+		return err
+	}
+	_ = econd.ContainerRemove(utils.LocalKubernetesName)
+	// step.-1 set ks3 config file
+	k3sConfig := "/etc/rancher/k3s"
+	if !utils.Exists(k3sConfig) {
+		err = os.MkdirAll(k3sConfig, 0644)
+		if err != nil {
+			return err
+		}
+	}
+	err = customCA()
+	if err != nil {
+		return err
+	}
+	// step.0 Gets the mirror repository address
+	repo := fmt.Sprintf("%s:%s", imageRepo, "443")
+	imageRepoIP := hostIP
+	if otherRepo != "" && strings.Contains(otherRepo, configinit.DefaultImageRepo) {
+		imageRepoIP = otherRepoIp
+		repo = strings.Split(otherRepo, "/")[0]
+	} else {
+		imageRepoInfo, err := econd.ContainerInspect(utils.LocalImageRegistryName)
+		if err == nil && len(imageRepoInfo.Id) > 0 {
+			imageRepoIP = imageRepoInfo.NetworkSettings.IPAddress
+		}
+	}
+	tmpl0, err := template.New("registries").Parse(registries)
+	if err != nil {
+		return err
+	}
+	buf0 := new(bytes.Buffer)
+	err = tmpl0.Execute(buf0, map[string]string{"repo": repo})
+	if err != nil {
+		return err
+	}
+	_ = os.Remove(k3sConfig + "/registries.yaml")
+	err = os.WriteFile(k3sConfig+"/registries.yaml", buf0.Bytes(), 0644)
+	if err != nil {
+		return err
+	}
+	log.BKEFormat(log.INFO, "Start the local Kubernetes cluster...")
+	// step.1 start container
+	k3sStartScript := []string{"run", "-d", fmt.Sprintf("--name=%s", utils.LocalKubernetesName),
+		"-p", fmt.Sprintf("%s:6443", kubernetesPort), "--privileged", "--restart=always",
+		"--add-host", fmt.Sprintf("%s:%s", imageRepo, imageRepoIP),
+		"-v", "/etc/rancher/k3s:/etc/rancher/k3s", "-v", "/etc/timezone:/etc/timezone",
+		"-v", "/etc/localtime:/etc/localtime", "-v", "/var/lib/rancher/k3s:/var/lib/rancher/k3s",
+		k3sImage, "server", "--snapshotter=native",
+		"--service-cidr=100.10.0.0/16", "--cluster-cidr=100.20.0.0/16", "--token=e65832d9d955473260d9247e7dd2879c",
+		fmt.Sprintf("--tls-san=%s", hostIP), fmt.Sprintf("--node-name=%s", utils.LocalKubernetesName),
+		fmt.Sprintf("--pause-image=%s", k3sPause),
+		"--disable=coredns,servicelb,traefik,local-storage,metrics-server"}
+
+	err = econd.Run(k3sStartScript)
+	if err != nil {
+		return err
+	}
+	time.Sleep(2 * time.Second)
+
+	// step.5 Copy kubectl to the node
+	err = econd.CP(fmt.Sprintf("%s:/bin/k3s", utils.LocalKubernetesName), "/usr/bin/kubectl")
+	if err != nil {
+		log.BKEFormat(log.ERROR, "Failed to copy kubectl from the container")
+		return err
+	}
+	// step.6 Process kubeconfig to $HOME/.kube/config
+	result := []byte{}
+	for i := 0; i < 5; i++ {
+		result, err = os.ReadFile("/etc/rancher/k3s/k3s.yaml")
+		if err != nil {
+			time.Sleep(2 * time.Second)
+			log.BKEFormat(log.WARN, "Failed to get kubeconfig, retrying...")
+			continue
+		}
+	}
+	if len(result) == 0 {
+		return errors.New("Failed to get /etc/rancher/k3s/k3s.yaml ")
+	}
+	home, _ := os.UserHomeDir()
+	_ = os.MkdirAll(fmt.Sprintf("%s/.kube", home), 0755)
+	kubeconfigPath := fmt.Sprintf(fmt.Sprintf("%s/.kube/config", home))
+	kubeconfigContent := strings.Replace(string(result), "127.0.0.1:6443", fmt.Sprintf("%s:%s", hostIP, kubernetesPort), 1)
+	err = os.WriteFile(kubeconfigPath, []byte(kubeconfigContent), 0600)
+	if err != nil {
+		return err
+	}
+	_ = os.Remove("/etc/rancher/k3s/k3s.yaml")
+	err = os.WriteFile("/etc/rancher/k3s/k3s.yaml", []byte(kubeconfigContent), 0644)
+	if err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("Failed to rename k3s.yaml, Please Run export KUBECONFIG=%s", kubeconfigPath))
+	}
+	// step.7 Check whether K8S is accessible
+	log.BKEFormat(log.INFO, "Waiting for the cluster to start...")
+	for i := 1; i < 10; i++ {
+		global.K8s, err = k8s.NewKubernetesClient(kubeconfigPath)
+		if err != nil {
+			time.Sleep(6 * time.Second)
+			continue
+		}
+		break
+	}
+	if global.K8s == nil {
+		return errors.New("Failed to connect to Kubernetes. ")
+	}
+	// step.8 wait node ready
+	log.BKEFormat(log.INFO, "Waiting for cluster Ready...")
+	clientset := global.K8s.GetClient()
+	for i := 0; i < 10; i++ {
+		node, err := clientset.CoreV1().Nodes().Get(context.Background(), utils.LocalKubernetesName, metav1.GetOptions{})
+		if err != nil {
+			time.Sleep(3 * time.Second)
+			continue
+		}
+		if len(node.Spec.Taints) > 1 {
+			time.Sleep(3 * time.Second)
+			continue
+		}
+		_, err = clientset.CoreV1().Namespaces().Get(context.Background(), "kube-system", metav1.GetOptions{})
+		if err != nil {
+			time.Sleep(3 * time.Second)
+			continue
+		}
+		break
+	}
+	// step.9 Create Kubeconfig Secret in the Kubernetes cluster
+	_, err = clientset.CoreV1().Secrets(metav1.NamespaceSystem).Create(context.Background(), &corev1.Secret{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      "localkubeconfig",
+			Namespace: metav1.NamespaceSystem,
+		},
+		StringData: map[string]string{
+			"config": kubeconfigContent,
+		},
+	}, metav1.CreateOptions{})
+	if err != nil {
+		return err
+	}
+	log.BKEFormat(log.INFO, "The local Kubernetes startup succeeded")
+	return nil
+}
+
+func isKubernetesAvailable() bool {
+	var err error
+	global.K8s, err = k8s.NewKubernetesClient("")
+	if err != nil {
+		return false
+	}
+	v, _ := global.K8s.GetClient().ServerVersion()
+	if v == nil {
+		return false
+	}
+	clientset := global.K8s.GetClient()
+	nodes, err := clientset.CoreV1().Nodes().List(context.Background(), metav1.ListOptions{})
+	if err != nil {
+		return false
+	}
+	for _, node := range nodes.Items {
+		for _, cond := range node.Status.Conditions {
+			if cond.Type == corev1.NodeReady && cond.Status == corev1.ConditionTrue {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func StartK3sWithDocker(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort string) error {
+	if isKubernetesAvailable() {
+		log.BKEFormat(log.INFO, "A kubernetes cluster already exists.")
+		return nil
+	}
+	if otherRepo != "" {
+		k3sImage = fmt.Sprintf("%s%s", otherRepo, k3sImage)
+		k3sPause = fmt.Sprintf("%s%s", otherRepo, k3sPause)
+	} else {
+		k3sImage = fmt.Sprintf("0.0.0.0:%s/%s/%s", imageRepoPort, bkecommon.ImageRegistryKubernetes, k3sImage)
+		k3sPause = fmt.Sprintf("%s:443/%s/%s", imageRepo, bkecommon.ImageRegistryKubernetes, k3sPause)
+	}
+	err := global.Docker.EnsureImageExists(docker.ImageRef{Image: k3sImage})
+	if err != nil {
+		return err
+	}
+	containerRunFlag, err := global.Docker.EnsureContainerRun(utils.LocalKubernetesName)
+	if err != nil {
+		return err
+	}
+	// The container is already running
+	if containerRunFlag {
+		if isKubernetesAvailable() {
+			log.BKEFormat(log.INFO, "The local Kubernetes cluster is already running")
+			return nil
+		}
+		_ = global.Docker.ContainerRemove(utils.LocalKubernetesName)
+	}
+	// step.-1 set ks3 config file
+	k3sConfig := "/etc/rancher/k3s"
+	if !utils.Exists(k3sConfig) {
+		err = os.MkdirAll(k3sConfig, 0644)
+		if err != nil {
+			return err
+		}
+	}
+	err = customCA()
+	if err != nil {
+		return err
+	}
+	// step.0 Gets the mirror repository address
+	repo := fmt.Sprintf("%s:%s", imageRepo, "443")
+	imageRepoIP := hostIP
+	if otherRepo != "" && strings.Contains(otherRepo, configinit.DefaultImageRepo) {
+		imageRepoIP = otherRepoIp
+		repo = strings.Split(otherRepo, "/")[0]
+	} else {
+		client := global.Docker.GetClient()
+		imageRepoInfo, err := client.ContainerInspect(context.Background(), utils.LocalImageRegistryName)
+		if err == nil {
+			imageRepoIP = imageRepoInfo.NetworkSettings.IPAddress
+		}
+	}
+	tmpl0, err := template.New("registries").Parse(registries)
+	if err != nil {
+		return err
+	}
+	buf0 := new(bytes.Buffer)
+	err = tmpl0.Execute(buf0, map[string]string{"repo": repo})
+	if err != nil {
+		return err
+	}
+	_ = os.Remove(k3sConfig + "/registries.yaml")
+	err = os.WriteFile(k3sConfig+"/registries.yaml", buf0.Bytes(), 0644)
+	if err != nil {
+		return err
+	}
+	log.BKEFormat(log.INFO, "Start the local Kubernetes cluster...")
+	// step.1 start container
+	initFlag := false
+	err = global.Docker.Run(&container.Config{
+		Hostname:     utils.LocalKubernetesName,
+		AttachStdin:  false,
+		AttachStdout: false,
+		AttachStderr: false,
+		ExposedPorts: map[nat.Port]struct{}{
+			"6443/tcp": {},
+		},
+		Tty:       true,
+		StdinOnce: false,
+		Env:       []string{"KUBECONFIG=/etc/kubernetes/admin.conf"},
+		Cmd: []string{"server", "--snapshotter=native", "--service-cidr=100.10.0.0/16",
+			"--cluster-cidr=100.20.0.0/16", "--token=e65832d9d955473260d9247e7dd2879c",
+			fmt.Sprintf("--tls-san=%s", hostIP),
+			fmt.Sprintf("--node-name=%s", utils.LocalKubernetesName),
+			fmt.Sprintf("--pause-image=%s", k3sPause),
+			"--disable=coredns,servicelb,traefik,local-storage,metrics-server"},
+		Image: k3sImage,
+		Volumes: map[string]struct{}{
+			"/var": {},
+		},
+		Labels:     map[string]string{"bke-local-kubernetes": "cluster-api"},
+		StopSignal: "SIGRTMIN+3",
+	}, &container.HostConfig{
+		PortBindings: map[nat.Port][]nat.PortBinding{
+			nat.Port("6443/tcp"): {
+				{
+					HostIP:   "0.0.0.0",
+					HostPort: kubernetesPort,
+				},
+			},
+		},
+		RestartPolicy: container.RestartPolicy{
+			Name:              "on-failure",
+			MaximumRetryCount: 10,
+		},
+		ExtraHosts:  []string{fmt.Sprintf("%s:%s", imageRepo, imageRepoIP)},
+		Privileged:  true,
+		SecurityOpt: []string{"seccomp=unconfined", "apparmor=unconfined", "label=disable"},
+		Tmpfs: map[string]string{
+			"/run": "",
+			"/tmp": "",
+		},
+		Mounts: []mount.Mount{
+			{
+				Type:   mount.TypeBind,
+				Source: "/etc/rancher/k3s",
+				Target: "/etc/rancher/k3s",
+			},
+			{
+				Type:   mount.TypeBind,
+				Source: "/var/lib/rancher/k3s",
+				Target: "/var/lib/rancher/k3s",
+			},
+			{
+				Type:     mount.TypeBind,
+				Source:   "/etc/timezone",
+				Target:   "/etc/timezone",
+				ReadOnly: true,
+			},
+			{
+				Type:     mount.TypeBind,
+				Source:   "/etc/localtime",
+				Target:   "/etc/localtime",
+				ReadOnly: true,
+			},
+		},
+		Init: &initFlag,
+	}, nil, nil, utils.LocalKubernetesName)
+	if err != nil {
+		return err
+	}
+
+	time.Sleep(2 * time.Second)
+	// step.5 Copy kubectl to the node
+	err = global.Docker.CopyFromContainer(utils.LocalKubernetesName, "/bin/k3s", "/usr/bin/kubectl")
+	if err != nil {
+		log.BKEFormat(log.ERROR, "Failed to copy kubectl from the container")
+		return err
+	}
+	// step.6 Process kubeconfig to $HOME/.kube/config
+	result := []byte{}
+	for i := 0; i < 5; i++ {
+		result, err = os.ReadFile("/etc/rancher/k3s/k3s.yaml")
+		if err != nil {
+			time.Sleep(2 * time.Second)
+			log.BKEFormat(log.WARN, "Failed to get kubeconfig, retrying...")
+			continue
+		}
+	}
+	if len(result) == 0 {
+		return errors.New("Failed to get /etc/rancher/k3s/k3s.yaml ")
+	}
+	home, _ := os.UserHomeDir()
+	_ = os.MkdirAll(fmt.Sprintf("%s/.kube", home), 0755)
+	kubeconfigPath := fmt.Sprintf(fmt.Sprintf("%s/.kube/config", home))
+	kubeconfigContent := strings.Replace(string(result), "127.0.0.1:6443", fmt.Sprintf("%s:%s", hostIP, kubernetesPort), 1)
+	err = os.WriteFile(kubeconfigPath, []byte(kubeconfigContent), 0600)
+	if err != nil {
+		return err
+	}
+	_ = os.Remove("/etc/rancher/k3s/k3s.yaml")
+	err = os.WriteFile("/etc/rancher/k3s/k3s.yaml", []byte(kubeconfigContent), 0644)
+	if err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("Failed to rename k3s.yaml, Please Run export KUBECONFIG=%s", kubeconfigPath))
+	}
+	// step.7 Check whether K8S is accessible
+	log.BKEFormat(log.INFO, "Waiting for the cluster to start...")
+	for i := 1; i < 10; i++ {
+		global.K8s, err = k8s.NewKubernetesClient(kubeconfigPath)
+		if err != nil {
+			time.Sleep(6 * time.Second)
+			continue
+		}
+		break
+	}
+	if global.K8s == nil {
+		return errors.New("Failed to connect to Kubernetes. ")
+	}
+	// step.8 wait node ready
+	log.BKEFormat(log.INFO, "Waiting for cluster Ready...")
+	clientset := global.K8s.GetClient()
+	for i := 0; i < 10; i++ {
+		node, err := clientset.CoreV1().Nodes().Get(context.Background(), utils.LocalKubernetesName, metav1.GetOptions{})
+		if err != nil {
+			time.Sleep(3 * time.Second)
+			continue
+		}
+		if len(node.Spec.Taints) > 1 {
+			time.Sleep(3 * time.Second)
+			continue
+		}
+		_, err = clientset.CoreV1().Namespaces().Get(context.Background(), "kube-system", metav1.GetOptions{})
+		if err != nil {
+			time.Sleep(3 * time.Second)
+			continue
+		}
+		break
+	}
+	// step.9 Create Kubeconfig Secret in the Kubernetes cluster
+	_, err = clientset.CoreV1().Secrets(metav1.NamespaceSystem).Create(context.Background(), &corev1.Secret{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      "localkubeconfig",
+			Namespace: metav1.NamespaceSystem,
+		},
+		StringData: map[string]string{
+			"config": kubeconfigContent,
+		},
+	}, metav1.CreateOptions{})
+	if err != nil {
+		return err
+	}
+	log.BKEFormat(log.INFO, "The local Kubernetes startup succeeded")
+	return nil
+}
+
+func customCA() error {
+	dataDirectory := "/var/lib/rancher/k3s"
+	tls := "/var/lib/rancher/k3s/server/tls"
+	etcd := "/var/lib/rancher/k3s/server/tls/etcd"
+	_ = os.RemoveAll(dataDirectory)
+	err := os.MkdirAll(etcd, 0755)
+	if err != nil {
+		return err
+	}
+	fs, err := files.ReadDir("tls")
+	if err != nil {
+		return err
+	}
+	for _, f := range fs {
+		if f.IsDir() {
+			continue
+		}
+		b, err := files.ReadFile("tls/" + f.Name())
+		if err != nil {
+			return err
+		}
+		err = os.WriteFile(tls+"/"+f.Name(), b, 0644)
+		if err != nil {
+			return err
+		}
+	}
+	fs, err = files.ReadDir("tls/etcd")
+	for _, f := range fs {
+		if f.IsDir() {
+			continue
+		}
+		b, err := files.ReadFile("tls/etcd/" + f.Name())
+		if err != nil {
+			return err
+		}
+		err = os.WriteFile(etcd+"/"+f.Name(), b, 0644)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}

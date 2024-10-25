@@ -1,0 +1,43 @@
+package utils
+
+const (
+	LocalKubernetesName     = "kubernetes"
+	DefaultKubernetesPort   = "36443"
+	DefaultLocalK3sRegistry = "k3s:v1.25.16-k3s4"
+	DefaultK3sPause         = "mirrored-pause:3.6"
+	CniPluginPrefix         = "cni-plugins-linux-"
+	NerdCtl                 = "/usr/bin/nerdctl"
+
+	DefaultLocalRegistry      = "0.0.0.0:40443/kubernetes/"
+	LocalImageRegistryName    = "bocloud_image_registry"
+	LocalYumRegistryName      = "bocloud_yum_registry"
+	LocalChartRegistryName    = "bocloud_chart_registry"
+	LocalNFSRegistryName      = "bocloud_nfs_registry"
+	DefaultLocalImageRegistry = "registry:2.8.1"
+	DefaultLocalYumRegistry   = "nginx_yum_repo:1.23.0-alpine"
+	DefaultLocalChartRegistry = "chartmuseum:0.15.0"
+	DefaultLocalNFSRegistry   = "nfs-server-alpine:0.9.0"
+
+	DefaultChartRegistryPort = "38080"
+
+	LocalNTPName         = "local"
+	DefaultNTPServerPort = 123
+)
+
+// Defines the default file location
+const (
+	ImageFile           = "volumes/registry.image"
+	ImageDataFile       = "volumes/image.tar.gz"
+	ImageDataDirectory  = "mount/image_registry"
+	SourceDataFile      = "volumes/source.tar.gz"
+	SourceDataDirectory = "mount/source_registry"
+	ChartDataFile       = "mount/source_registry/files/charts.tar.gz"
+	ChartDataDirectory  = "mount/charts"
+	NFSDataFile         = "mount/source_registry/files/nfsshare.tar.gz"
+	NFSDataDirectory    = "mount/nfsshare"
+	RPMDataFile         = "rpm.tar.gz"
+)
+
+const (
+	KylinDocker = "docker-24.0.7-kylin-{.arch}.tar.gz"
+)

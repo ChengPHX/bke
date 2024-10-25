@@ -1,0 +1,236 @@
+/*
+Copyright © 2022 NAME HERE <EMAIL ADDRESS>
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+*/
+
+package cmd
+
+import (
+	"bocloud.com/bke/bkeadm/pkg/cluster"
+	"errors"
+	"fmt"
+	"github.com/spf13/cobra"
+	"strings"
+)
+
+// clusterCmd represents the cluster command
+var clusterCmd = &cobra.Command{
+	Use:   "cluster",
+	Short: "Operating an existing cluster.",
+	Long:  `Operating an existing cluster.`,
+	Example: `
+# Deploy the Kubernetes cluster
+bke cluster -h
+`,
+	Run: func(cmd *cobra.Command, args []string) {
+		fmt.Println("bke cluster -h")
+	},
+}
+
+var listOption = cluster.Options{}
+
+// listDep represents the cluster command
+var listDep = &cobra.Command{
+	Use:   "list",
+	Short: "Cluster list",
+	Long:  `Cluster list`,
+	Example: `
+# Obtaining the cluster list
+bke cluster list
+`,
+	Args: func(cmd *cobra.Command, args []string) error {
+		return nil
+	},
+	PreRunE: func(cmd *cobra.Command, args []string) error {
+		listOption.Args = args
+		listOption.Options = options
+		return listOption.ClusterPre()
+	},
+	Run: func(cmd *cobra.Command, args []string) {
+		listOption.Args = args
+		listOption.Options = options
+		listOption.List()
+	},
+}
+
+var removeOption = cluster.Options{}
+
+// removeDep represents the cluster command
+var removeDep = &cobra.Command{
+	Use:   "remove",
+	Short: "Delete a Specified Cluster",
+	Long:  `Delete a Specified Cluster`,
+	Example: `
+# Delete a Specified Cluster
+bke cluster remove ns/name
+`,
+	Args: func(cmd *cobra.Command, args []string) error {
+		if len(args) == 0 {
+			return errors.New("Required parameters are missing. ")
+		}
+		if len(strings.Split(args[0], "/")) != 2 {
+			return errors.New("The parameter format is invalid, The parameter format is ns/name. ")
+		}
+		return nil
+	},
+	PreRunE: func(cmd *cobra.Command, args []string) error {
+		removeOption.Args = args
+		removeOption.Options = options
+		return removeOption.ClusterPre()
+	},
+	Run: func(cmd *cobra.Command, args []string) {
+		removeOption.Args = args
+		removeOption.Options = options
+		removeOption.Remove()
+	},
+}
+
+var createOption = cluster.Options{}
+
+// createDep represents the cluster command
+var createDep = &cobra.Command{
+	Use:   "create",
+	Short: "Deploying a Cluster",
+	Long:  `Deploying a Cluster.`,
+	Example: `
+# Deploy the Kubernetes cluster
+bke cluster create -f /bke/cluster/bkecluster.yaml
+`,
+	Args: func(cmd *cobra.Command, args []string) error {
+		if createOption.File == "" {
+			return errors.New("The `file` parameter is required. ")
+		}
+		return nil
+	},
+	PreRunE: func(cmd *cobra.Command, args []string) error {
+		createOption.Args = args
+		createOption.Options = options
+		return createOption.ClusterPre()
+	},
+	Run: func(cmd *cobra.Command, args []string) {
+		createOption.Args = args
+		createOption.Options = options
+		createOption.Cluster()
+	},
+}
+
+var scaleOption = cluster.Options{}
+
+// scaleDep represents the cluster command
+var scaleDep = &cobra.Command{
+	Use:   "scale",
+	Short: "shard cluster",
+	Long:  `shard cluster`,
+	Example: `
+# shard cluster
+bke cluster scale -f /bke/cluster/bkecluster.yaml
+`,
+	Args: func(cmd *cobra.Command, args []string) error {
+		if scaleOption.File == "" {
+			return errors.New("The `file` parameter is required. ")
+		}
+		return nil
+	},
+	PreRunE: func(cmd *cobra.Command, args []string) error {
+		scaleOption.Args = args
+		scaleOption.Options = options
+		return scaleOption.ClusterPre()
+	},
+	Run: func(cmd *cobra.Command, args []string) {
+		scaleOption.Args = args
+		scaleOption.Options = options
+		scaleOption.Scale()
+	},
+}
+
+var logsOption = cluster.Options{}
+
+// logsDep represents the cluster command
+var logsDep = &cobra.Command{
+	Use:   "logs",
+	Short: "Obtain cluster deployment events",
+	Long:  `Obtain cluster deployment events`,
+	Example: `
+# Obtain cluster deployment events
+bke cluster logs ns/name
+`,
+	Args: func(cmd *cobra.Command, args []string) error {
+		if len(args) == 0 {
+			return errors.New("Required parameters are missing. ")
+		}
+		if len(strings.Split(args[0], "/")) != 2 {
+			return errors.New("The parameter format is invalid, The parameter format is ns/name. ")
+		}
+		return nil
+	},
+	PreRunE: func(cmd *cobra.Command, args []string) error {
+		logsOption.Args = args
+		logsOption.Options = options
+		return logsOption.ClusterPre()
+	},
+	Run: func(cmd *cobra.Command, args []string) {
+		logsOption.Args = args
+		logsOption.Options = options
+		logsOption.Log()
+	},
+}
+
+var existOption = cluster.Options{}
+
+// existDep represents the cluster command
+var existDep = &cobra.Command{
+	Use:   "exist",
+	Short: "Manage existing clusters",
+	Long:  `Manage existing clusters`,
+	Example: `
+# Upgrade the old k8s cluster and manage other types of clusters
+bke cluster exist --conf kubeconf -f bkecluster.yaml 
+`,
+	Args: func(cmd *cobra.Command, args []string) error {
+		if existOption.File == "" {
+			return errors.New("The `file` parameter is required. ")
+		}
+		if existOption.Conf == "" {
+			return errors.New("The `conf` parameter is required. ")
+		}
+		return nil
+	},
+	PreRunE: func(cmd *cobra.Command, args []string) error {
+		existOption.Args = args
+		existOption.Options = options
+		return existOption.ClusterPre()
+	},
+	Run: func(cmd *cobra.Command, args []string) {
+		existOption.Args = args
+		existOption.Options = options
+		existOption.ExistsCluster()
+	},
+}
+
+func init() {
+	rootCmd.AddCommand(clusterCmd)
+	clusterCmd.AddCommand(listDep)
+	clusterCmd.AddCommand(removeDep)
+	clusterCmd.AddCommand(createDep)
+	clusterCmd.AddCommand(scaleDep)
+	clusterCmd.AddCommand(logsDep)
+	clusterCmd.AddCommand(existDep)
+
+	// Here you will define your flags and configuration settings.
+	createDep.Flags().StringVarP(&createOption.File, "file", "f", "", "BKE Cluster Configuration File")
+	scaleDep.Flags().StringVarP(&scaleOption.File, "file", "f", "", "BKE Cluster Configuration File")
+
+	existDep.Flags().StringVarP(&existOption.File, "file", "f", "", "BKE Cluster Configuration File")
+	existDep.Flags().StringVarP(&existOption.Conf, "conf", "c", "", "Target Cluster kubeconfig File")
+}

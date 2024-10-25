@@ -1,0 +1,431 @@
+package initialize
+
+import (
+	"bocloud.com/bke/bkeadm/pkg/cluster"
+	"bocloud.com/bke/bkeadm/pkg/config"
+	econd "bocloud.com/bke/bkeadm/pkg/executor/containerd"
+	"bocloud.com/bke/bkeadm/pkg/global"
+	"bocloud.com/bke/bkeadm/pkg/infrastructure"
+	"bocloud.com/bke/bkeadm/pkg/initialize/bkeagent"
+	"bocloud.com/bke/bkeadm/pkg/initialize/bkeconfig"
+	"bocloud.com/bke/bkeadm/pkg/initialize/clusterapi"
+	"bocloud.com/bke/bkeadm/pkg/initialize/repository"
+	"bocloud.com/bke/bkeadm/pkg/initialize/syscompat"
+	"bocloud.com/bke/bkeadm/pkg/initialize/timezone"
+	"bocloud.com/bke/bkeadm/pkg/root"
+	"bocloud.com/bke/bkeadm/utils"
+	"bocloud.com/bke/bkeadm/utils/log"
+	"bocloud.com/bke/bkecommon"
+	"bocloud.com/bke/bkecommon/cluster/api/v1beta1"
+	configinit "bocloud.com/bke/bkecommon/cluster/initialize"
+	configsource "bocloud.com/bke/bkecommon/source"
+	"errors"
+	"fmt"
+	"github.com/shirou/gopsutil/v3/cpu"
+	"github.com/shirou/gopsutil/v3/host"
+	"github.com/shirou/gopsutil/v3/mem"
+	"net"
+	"path"
+	"runtime"
+	"strings"
+)
+
+type Options struct {
+	root.Options
+	File           string   `json:"file"`
+	Args           []string `json:"args"`
+	HostIP         string   `json:"hostIP"`
+	Domain         string   `json:"domain"`
+	KubernetesPort string   `json:"kubernetesPort"`
+	ImageRepoPort  string   `json:"imageRepoPort"`
+	YumRepoPort    string   `json:"yumRepoPort"`
+	ChartRepoPort  string   `json:"chartRepoPort"`
+	ClusterAPI     string   `json:"clusterAPI"`
+	NtpServer      string   `json:"ntpServer"`
+	Runtime        string   `json:"runtime"`
+	RuntimeStorage string   `json:"runtimeStorage"`
+	OtherRepo      string   `json:"otherRepo"`
+	OtherSource    string   `json:"otherSource"`
+}
+
+var oc repository.OtherRepo
+
+func (op *Options) Initialize() {
+	log.BKEFormat(log.INFO, fmt.Sprint("BKE initialize ..."))
+	op.nodeInfo()
+	err := op.Validate()
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Validation failure, %s", err.Error()))
+		return
+	}
+	err = op.setTimezone()
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Timezone failure, %s", err.Error()))
+		return
+	}
+	err = op.prepareEnvironment()
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to prepare environment, %s", err.Error()))
+		return
+	}
+	err = op.ensureContainerServer()
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to start the container service, %s", err.Error()))
+		return
+	}
+	err = op.ensureRepository()
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to start warehouse, %s", err.Error()))
+		return
+	}
+	err = op.ensureClusterAPI()
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to start cluster API, %s", err.Error()))
+		return
+	}
+	// Generating the Cluster Configuration
+	op.generateClusterConfig()
+	// Generating a Configuration File
+	log.BKEFormat(log.INFO, "BKE initialization is complete")
+	op.deployCluster()
+}
+
+func (op *Options) nodeInfo() {
+	h, _ := host.Info()
+	c, _ := cpu.Counts(false)
+	v, _ := mem.VirtualMemory()
+
+	log.BKEFormat(log.INFO, fmt.Sprintf("HOSTNAME: %s", h.Hostname))
+	log.BKEFormat(log.INFO, fmt.Sprintf("PLATFORM: %s", h.Platform))
+	log.BKEFormat(log.INFO, fmt.Sprintf("Version:  %s", h.PlatformVersion))
+	log.BKEFormat(log.INFO, fmt.Sprintf("KERNEL:   %s", h.KernelVersion))
+	log.BKEFormat(log.INFO, fmt.Sprintf("GOOS:     %s", runtime.GOOS))
+	log.BKEFormat(log.INFO, fmt.Sprintf("ARCH:     %s", runtime.GOARCH))
+	log.BKEFormat(log.INFO, fmt.Sprintf("CPU:      %d", c))
+	log.BKEFormat(log.INFO, fmt.Sprintf("MEMORY:   %dG", v.Total/1024/1024/1024+1))
+}
+
+func (op *Options) Validate() error {
+	log.BKEFormat(log.INFO, fmt.Sprint("BKE initialize environment check..."))
+	// bke 包是否完整
+	var err error
+
+	oc, err = repository.ParseOnlineConfig(op.OtherRepo, op.OtherSource)
+	if err != nil {
+		return errors.New(fmt.Sprintf("Configuration parsing failure %s", err.Error()))
+	}
+
+	// host check
+	_, free := utils.DiskUsage(global.Workspace)
+	if utils.Exists(path.Join(global.Workspace, utils.ImageDataDirectory)) {
+		if free/1024/1024/1024 < 3 {
+			return errors.New(fmt.Sprintf("The available space of the working directory %s is less than 3 GB",
+				global.Workspace))
+		}
+	} else {
+		if free/1024/1024/1024 < 29 {
+			return errors.New(fmt.Sprintf("The available space of the working directory %s is less than 29 GB",
+				global.Workspace))
+		}
+	}
+
+	// port check
+	ports := []string{op.KubernetesPort, op.ImageRepoPort, op.ChartRepoPort, op.YumRepoPort, "2049"}
+	if infrastructure.IsDocker() {
+		if _, ok := global.Docker.ContainerExists(utils.LocalKubernetesName); ok {
+			ports = utils.RemoveStringObject(ports, op.KubernetesPort)
+		}
+		if _, ok := global.Docker.ContainerExists(utils.LocalImageRegistryName); ok {
+			ports = utils.RemoveStringObject(ports, op.ImageRepoPort)
+		}
+		if _, ok := global.Docker.ContainerExists(utils.LocalChartRegistryName); ok {
+			ports = utils.RemoveStringObject(ports, op.ChartRepoPort)
+		}
+		if _, ok := global.Docker.ContainerExists(utils.LocalNFSRegistryName); ok {
+			ports = utils.RemoveStringObject(ports, "2049")
+		}
+		if _, ok := global.Docker.ContainerExists(utils.LocalYumRegistryName); ok {
+			ports = utils.RemoveStringObject(ports, op.YumRepoPort)
+		}
+	}
+	if infrastructure.IsContainerd() {
+		if _, ok := econd.ContainerExists(utils.LocalKubernetesName); ok {
+			ports = utils.RemoveStringObject(ports, op.KubernetesPort)
+		}
+		if _, ok := econd.ContainerExists(utils.LocalImageRegistryName); ok {
+			ports = utils.RemoveStringObject(ports, op.ImageRepoPort)
+		}
+		if _, ok := econd.ContainerExists(utils.LocalChartRegistryName); ok {
+			ports = utils.RemoveStringObject(ports, op.ChartRepoPort)
+		}
+		if _, ok := econd.ContainerExists(utils.LocalNFSRegistryName); ok {
+			ports = utils.RemoveStringObject(ports, "2049")
+		}
+		if _, ok := econd.ContainerExists(utils.LocalYumRegistryName); ok {
+			ports = utils.RemoveStringObject(ports, op.YumRepoPort)
+		}
+	}
+
+	err = utils.CheckPorts(ports)
+	if err != nil {
+		return errors.New(fmt.Sprintf("The port is already in use %s", err.Error()))
+	}
+
+	global.CustomExtra["domain"] = op.Domain
+	global.CustomExtra["host"] = op.HostIP
+	global.CustomExtra["imageRepoPort"] = op.ImageRepoPort
+	global.CustomExtra["yumRepoPort"] = op.YumRepoPort
+	global.CustomExtra["chartRepoPort"] = op.ChartRepoPort
+	global.CustomExtra["clusterapi"] = op.ClusterAPI
+	global.CustomExtra["nfsserverpath"] = "/"
+	global.CustomExtra["otherRepo"] = oc.Repo
+	global.CustomExtra["otherRepoIp"] = oc.RepoIP
+	global.CustomExtra["otherSource"] = oc.Source
+	return nil
+}
+
+func (op *Options) setTimezone() error {
+	log.BKEFormat(log.INFO, "set up the host machine zone")
+	err := timezone.SetTimeZone()
+	if err != nil {
+		return err
+	}
+	log.BKEFormat(log.INFO, "set ntp server")
+	newNTPServer, err := timezone.NTPServer(op.NtpServer, op.HostIP, len(oc.Repo) > 0)
+	if err != nil {
+		return err
+	}
+	op.NtpServer = newNTPServer
+	return nil
+}
+
+func (op *Options) prepareEnvironment() error {
+	log.BKEFormat(log.INFO, "config local source")
+	baseurl := "file://" + path.Join(global.Workspace, utils.SourceDataDirectory)
+	if len(oc.Source) > 0 {
+		baseurl = oc.Source
+	}
+	err := configsource.SetSource(baseurl)
+	if err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("Failed to set download source %s", err.Error()))
+	}
+
+	hostIP, domain := op.HostIP, op.Domain
+	if strings.Contains(oc.Repo, configinit.DefaultImageRepo) {
+		hostIP = oc.RepoIP
+		domain = strings.Split(strings.Split(oc.Repo, "/")[0], ":")[0]
+	}
+	err = syscompat.SetHosts(hostIP, domain)
+	if err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("Failed to set hosts %s", err.Error()))
+	}
+	// 优先尝试在线下载
+	err = repository.RepoInit(oc)
+	if err != nil {
+		return err
+	}
+	// 解压关键包
+	err = repository.DecompressionSystemSourceFile()
+	if err != nil {
+		return err
+	}
+	// online environment prepare
+	err = repository.SourceInit(oc)
+	if err != nil {
+		return err
+	}
+	// system compat
+	err = syscompat.RepoUpdate()
+	if err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("Failed to update repo %s", err.Error()))
+	}
+	err = syscompat.Compat()
+	if err != nil {
+		return errors.New(fmt.Sprintf("The system is not compatible %s", err.Error()))
+	}
+	syscompat.SetSysctl()
+	return nil
+}
+
+func (op *Options) ensureContainerServer() error {
+	err := repository.PrepareRepositoryDependOn()
+	if err != nil {
+		return err
+	}
+	filePath, containerdList, cniPluginList, err := repository.VerifyContainerdFile()
+	if err != nil {
+		return err
+	}
+	containerdFile := containerdList[0]
+	cniPluginFile := cniPluginList[0]
+	for _, cond := range containerdList {
+		if strings.Contains(cond, runtime.GOARCH) {
+			containerdFile = cond
+			continue
+		}
+	}
+	for _, cni := range cniPluginList {
+		if strings.Contains(cni, runtime.GOARCH) {
+			cniPluginFile = cni
+			continue
+		}
+	}
+	err = infrastructure.RuntimeInstall(op.Runtime, op.RuntimeStorage, fmt.Sprintf("%s:%s", op.Domain, op.ImageRepoPort),
+		filePath+"/"+containerdFile, filePath+"/"+cniPluginFile, filePath+"/"+strings.Replace(utils.KylinDocker, "{.arch}", runtime.GOARCH, -1),
+		op.HostIP)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (op *Options) ensureRepository() error {
+	log.BKEFormat(log.INFO, "Start the base dependency service")
+	var err error
+	err = repository.LoadLocalRepository()
+	if err != nil {
+		return err
+	}
+	err = repository.ContainerServer(op.ImageRepoPort, oc.Repo)
+	if err != nil {
+		return err
+	}
+	err = repository.YumServer(op.ImageRepoPort, op.YumRepoPort, oc.Repo)
+	if err != nil {
+		return err
+	}
+	err = repository.ChartServer(op.ImageRepoPort, op.ChartRepoPort, oc.Repo)
+	if err != nil {
+		return err
+	}
+	err = repository.NFSServer(op.ImageRepoPort, oc.Repo)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (op *Options) ensureClusterAPI() error {
+	err := infrastructure.StartLocalKubernetes(oc.Repo, oc.RepoIP, op.HostIP, op.Domain, op.ImageRepoPort, op.KubernetesPort)
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to start kubernetes %s", err.Error()))
+		return err
+	}
+
+	err = bkeagent.InstallBKEAgentCRD()
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to install bkeagent %s", err.Error()))
+		return err
+	}
+
+	repo := fmt.Sprintf("%s:%s/%s/", op.Domain, "443", bkecommon.ImageRegistryKubernetes)
+	if oc.Repo != "" {
+		repo = oc.Repo
+	}
+	err = clusterapi.DeployClusterAPI(repo, op.ClusterAPI)
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to deploy cluster-api %s", err.Error()))
+		return err
+	}
+	log.BKEFormat(log.INFO, "The cluster-api deployment is complete")
+	return nil
+}
+
+func (op *Options) generateClusterConfig() {
+	log.BKEFormat(log.INFO, "Generate the cluster configuration file")
+	data := map[string]string{
+		"clusterapi":      op.ClusterAPI,
+		"domain":          op.Domain,
+		"host":            op.HostIP,
+		"imageRepoPort":   fmt.Sprintf("%s", op.ImageRepoPort),
+		"yumRepoPort":     fmt.Sprintf("%s", op.YumRepoPort),
+		"chartRepoPort":   fmt.Sprintf("%s", op.ChartRepoPort),
+		"ntpServer":       op.NtpServer,
+		"runtime":         op.Runtime,
+		"imageRepoPrefix": bkecommon.ImageRegistryKubernetes,
+		"otherRepo":       oc.Repo,
+		"otherRepoIp":     oc.RepoIP,
+		"httpDomain":      configinit.DefaultYumRepo,
+		"httpRepo":        oc.Source,
+		"httpIp":          "",
+	}
+
+	repo := v1beta1.Repo{
+		Domain: op.Domain,
+		Ip:     op.HostIP,
+		Port:   op.ImageRepoPort,
+		Prefix: bkecommon.ImageRegistryKubernetes,
+	}
+	if oc.Repo != "" {
+		img := strings.Split(oc.Repo, "/")
+		img1 := strings.Split(img[0], ":")
+		port := "443"
+		if len(img1) == 2 {
+			port = img1[1]
+		}
+		repo = v1beta1.Repo{
+			Domain: img1[0],
+			Ip:     oc.RepoIP,
+			Port:   port,
+			Prefix: strings.TrimRight(strings.Join(img[1:], "/"), "/"),
+		}
+	}
+	repo2 := v1beta1.Repo{
+		Domain: configinit.DefaultYumRepo,
+		Ip:     op.HostIP,
+		Port:   op.YumRepoPort,
+	}
+	if oc.Source != "" {
+		httpRepo := strings.TrimLeft(oc.Source, "http://")
+		httpRepoArray := strings.Split(httpRepo, ":")
+		port := "80"
+		if len(httpRepoArray) == 2 {
+			port = httpRepoArray[1]
+		}
+		repo2 = v1beta1.Repo{
+			Domain: configinit.DefaultYumRepo,
+			Port:   port,
+		}
+		if net.ParseIP(httpRepoArray[0]) == nil {
+			global.CustomExtra["httpIp"] = httpRepoArray[0]
+			repo2 = v1beta1.Repo{
+				Ip: httpRepoArray[0],
+			}
+		} else {
+			repo2 = v1beta1.Repo{
+				Domain: httpRepoArray[0],
+			}
+		}
+	}
+	// create configmap in cluster
+	for k, v := range global.CustomExtra {
+		data[k] = v
+	}
+	err := bkeconfig.SetBKEConfig(data)
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to generate the cluster configuration file %s", err.Error()))
+		return
+	}
+
+	if op.File != "" {
+		return
+	}
+	c := config.Options{
+		Directory: fmt.Sprintf("%s/cluster", global.Workspace),
+		Product:   "bmp2.2-allinone",
+	}
+	c.Config(global.CustomExtra, repo, repo2, op.NtpServer)
+	log.BKEFormat(log.HINT, fmt.Sprintf("Run `bke cluster create -f %s/cluster/deploy.yaml` command to deploy the cluster", global.Workspace))
+}
+
+func (op *Options) deployCluster() {
+	if op.File == "" {
+		return
+	}
+	log.BKEFormat(log.INFO, "Starting to deploy the cluster...")
+	c := cluster.Options{
+		File:      op.File,
+		NtpServer: op.NtpServer,
+	}
+	c.Cluster()
+}
