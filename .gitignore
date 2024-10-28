@@ -27,3 +27,5 @@ bkeadm
 .modcache
 .cache
 vendor
+.vscode
+.VSCodeCounter
