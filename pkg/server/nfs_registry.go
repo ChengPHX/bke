@@ -10,7 +10,9 @@ import (
 	"fmt"
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/mount"
+	"github.com/docker/docker/api/types/strslice"
 	"github.com/docker/go-connections/nat"
+	"github.com/docker/go-units"
 	"time"
 )
 
@@ -71,6 +73,16 @@ func StartNFSServer(name, image, nfsDataDirectory string) error {
 			RestartPolicy: container.RestartPolicy{
 				Name:              "always",
 				MaximumRetryCount: 0,
+			},
+			CapAdd: strslice.StrSlice{"SYS_ADMIN", "SETPCAP"},
+			Resources: container.Resources{
+				Ulimits: []*units.Ulimit{
+					&units.Ulimit{
+						Name: "nofile",
+						Hard: 65536,
+						Soft: 65536,
+					},
+				},
 			},
 		}, nil, nil, name)
 	if err != nil {
