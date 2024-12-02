@@ -20,7 +20,7 @@ import (
 	"bocloud.com/bke/bkeadm/pkg/cluster"
 	"bocloud.com/bke/bkeadm/pkg/initialize"
 	"bocloud.com/bke/bkeadm/utils"
-	configinit "bocloud.com/bke/bkecommon/cluster/initialize"
+	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"errors"
 	"fmt"
 	"github.com/spf13/cobra"

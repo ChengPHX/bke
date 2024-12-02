@@ -8,7 +8,7 @@ import (
 	"bocloud.com/bke/bkeadm/pkg/server"
 	"bocloud.com/bke/bkeadm/utils"
 	"bocloud.com/bke/bkeadm/utils/log"
-	"bocloud.com/bke/bkecommon/source"
+	"gitee.com/openfuyao/bkecommon/source"
 	"fmt"
 	"os"
 	"path"

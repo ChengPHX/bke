@@ -3,7 +3,7 @@ package dockerd
 import (
 	"bocloud.com/bke/bkeadm/utils"
 	"bocloud.com/bke/bkeadm/utils/log"
-	configinit "bocloud.com/bke/bkecommon/cluster/initialize"
+	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"fmt"
 	"os"
 	"testing"

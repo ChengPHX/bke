@@ -5,7 +5,7 @@ import (
 	"bocloud.com/bke/bkeadm/pkg/infrastructure"
 	"bocloud.com/bke/bkeadm/utils"
 	"bocloud.com/bke/bkeadm/utils/log"
-	bkeinit "bocloud.com/bke/bkecommon/cluster/initialize"
+	bkeinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"errors"
 	"fmt"
 	"github.com/shirou/gopsutil/v3/host"

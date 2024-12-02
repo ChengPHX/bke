@@ -3,7 +3,7 @@ package bkeconfig
 import (
 	"bocloud.com/bke/bkeadm/pkg/executor/k8s"
 	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkecommon"
+	"gitee.com/openfuyao/bkecommon"
 	"context"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"

@@ -18,8 +18,8 @@ package cmd
 
 import (
 	"bocloud.com/bke/bkeadm/pkg/config"
-	"bocloud.com/bke/bkecommon/cluster/api/v1beta1"
-	configinit "bocloud.com/bke/bkecommon/cluster/initialize"
+	"gitee.com/openfuyao/bkecommon/cluster/api/v1beta1"
+	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"errors"
 	"fmt"
 	"github.com/spf13/cobra"

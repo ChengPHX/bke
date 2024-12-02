@@ -3,7 +3,7 @@ module bocloud.com/bke/bkeadm
 go 1.19
 
 require (
-	bocloud.com/bke/bkecommon v0.8.5
+	gitee.com/openfuyao/bkecommon v0.0.1
 	github.com/containerd/console v1.0.3
 	github.com/containerd/containerd v1.7.0
 	github.com/containers/common v0.52.0
@@ -11,8 +11,9 @@ require (
 	github.com/containers/ocicrypt v1.1.7
 	github.com/docker/docker v23.0.3+incompatible
 	github.com/docker/go-connections v0.4.0
+	github.com/docker/go-units v0.5.0
 	github.com/klauspost/compress v1.16.4
-	github.com/liushuochen/gotable v0.0.0-20220831134725-cbcd6bb0a5f9
+	github.com/liushuochen/gotable v0.0.0-20221119160816-1113793e7092
 	github.com/natefinch/lumberjack v2.0.0+incompatible
 	github.com/opencontainers/image-spec v1.1.0-rc2.0.20221005185240-3a7f492d3f1b
 	github.com/opencontainers/runtime-spec v1.1.0-rc.1
@@ -63,7 +64,6 @@ require (
 	github.com/docker/docker-credential-helpers v0.7.0 // indirect
 	github.com/docker/go-events v0.0.0-20190806004212-e31b211e4f1c // indirect
 	github.com/docker/go-metrics v0.0.1 // indirect
-	github.com/docker/go-units v0.5.0 // indirect
 	github.com/docker/libtrust v0.0.0-20160708172513-aabc10ec26b7 // indirect
 	github.com/emicklei/go-restful/v3 v3.10.1 // indirect
 	github.com/go-logr/logr v1.2.4 // indirect
@@ -178,5 +178,3 @@ require (
 	sigs.k8s.io/json v0.0.0-20221116044647-bc3834ca7abd // indirect
 	sigs.k8s.io/structured-merge-diff/v4 v4.2.3 // indirect
 )
-
-replace bocloud.com/bke/bkecommon v0.8.5 => gitea.com/bke/bkecommon v0.8.5

@@ -5,7 +5,7 @@ import (
 	"bocloud.com/bke/bkeadm/utils"
 	"bocloud.com/bke/bkeadm/utils/log"
 	"bocloud.com/bke/bkeadm/utils/xdaemon"
-	"bocloud.com/bke/bkecommon/ntp"
+	"gitee.com/openfuyao/bkecommon/ntp"
 	"fmt"
 	"github.com/shirou/gopsutil/v3/process"
 	"os"

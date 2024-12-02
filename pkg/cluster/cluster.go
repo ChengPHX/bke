@@ -5,7 +5,7 @@ import (
 	"bocloud.com/bke/bkeadm/pkg/global"
 	"bocloud.com/bke/bkeadm/pkg/root"
 	"bocloud.com/bke/bkeadm/utils/log"
-	configv1beta1 "bocloud.com/bke/bkecommon/cluster/api/v1beta1"
+	configv1beta1 "gitee.com/openfuyao/bkecommon/cluster/api/v1beta1"
 	"context"
 	"fmt"
 	"github.com/liushuochen/gotable"

@@ -3,7 +3,7 @@ package k8s
 import (
 	"bocloud.com/bke/bkeadm/utils"
 	"bocloud.com/bke/bkeadm/utils/log"
-	"bocloud.com/bke/bkecommon"
+	"gitee.com/openfuyao/bkecommon"
 	"context"
 	"errors"
 	"fmt"

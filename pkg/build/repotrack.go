@@ -3,7 +3,7 @@ package build
 import (
 	"bocloud.com/bke/bkeadm/utils"
 	"bocloud.com/bke/bkeadm/utils/log"
-	commonutils "bocloud.com/bke/bkecommon/utils"
+	commonutils "gitee.com/openfuyao/bkecommon/utils"
 	"crypto/tls"
 	"encoding/base64"
 	"encoding/json"

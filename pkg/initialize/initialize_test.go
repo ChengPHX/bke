@@ -3,7 +3,7 @@ package initialize
 import (
 	"bocloud.com/bke/bkeadm/pkg/root"
 	"bocloud.com/bke/bkeadm/utils"
-	configinit "bocloud.com/bke/bkecommon/cluster/initialize"
+	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"testing"
 )
 

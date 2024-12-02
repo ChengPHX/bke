@@ -1,7 +1,7 @@
 package config
 
 import (
-	"bocloud.com/bke/bkecommon/cluster/api/v1beta1"
+	"gitee.com/openfuyao/bkecommon/cluster/api/v1beta1"
 	"testing"
 )
 

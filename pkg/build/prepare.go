@@ -3,7 +3,7 @@ package build
 import (
 	"bocloud.com/bke/bkeadm/utils"
 	"bocloud.com/bke/bkeadm/utils/log"
-	"bocloud.com/bke/bkecommon/cluster/validation"
+	"gitee.com/openfuyao/bkecommon/cluster/validation"
 	"errors"
 	"fmt"
 	"os"
