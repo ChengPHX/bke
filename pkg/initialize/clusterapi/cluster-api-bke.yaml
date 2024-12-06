@@ -445,7 +445,6 @@ spec:
                               type: array
                           type: object
                       required:
-                        - kubernetesVersion
                         - ntpServer
                       type: object
                     customExtra:
@@ -1620,7 +1619,6 @@ spec:
                                       type: array
                                   type: object
                               required:
-                                - kubernetesVersion
                                 - ntpServer
                               type: object
                             customExtra:
