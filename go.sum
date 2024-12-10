@@ -1,7 +1,7 @@
 cloud.google.com/go v0.26.0/go.mod h1:aQUYkXzVsufM+DwF1aE+0xfcU+56JwCaLick0ClmMTw=
 cloud.google.com/go v0.34.0/go.mod h1:aQUYkXzVsufM+DwF1aE+0xfcU+56JwCaLick0ClmMTw=
-gitee.com/youou/bkecommon v0.0.0-20241206035421-86f095039651 h1:a+19rPfrofJPgBEv+eOSdt1nU7HmgErEg80BUfAo5v4=
-gitee.com/youou/bkecommon v0.0.0-20241206035421-86f095039651/go.mod h1:giJUG/SIKf2jBcJbmbu28s4M+KRB7n6oQN9vFbGQXoQ=
+gitee.com/openfuyao/bkecommon v0.0.2-0.20241210062606-355cf57474d3 h1:HWz/IPdcXjxK/xl+Ht49ezqZf+o5ECo3KH9D+UdT15o=
+gitee.com/openfuyao/bkecommon v0.0.2-0.20241210062606-355cf57474d3/go.mod h1:giJUG/SIKf2jBcJbmbu28s4M+KRB7n6oQN9vFbGQXoQ=
 github.com/14rcole/gopopulate v0.0.0-20180821133914-b175b219e774 h1:SCbEWT58NSt7d2mcFdvxC9uyrdcTfvBbPLThhkDmXzg=
 github.com/AdaLogics/go-fuzz-headers v0.0.0-20230106234847-43070de90fa1 h1:EKPd1INOIyr5hWOWhvpmQpY6tKjeG0hT1s3AMC/9fic=
 github.com/AdaLogics/go-fuzz-headers v0.0.0-20230106234847-43070de90fa1/go.mod h1:VzwV+t+dZ9j/H867F1M2ziD+yLHtB46oM35FxxMJ4d0=
