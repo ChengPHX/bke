@@ -1,20 +1,22 @@
 package config
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/root"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
+	"errors"
+	"fmt"
+	"os"
+	"path"
+	"path/filepath"
+
 	configv1beta1 "gitee.com/openfuyao/bkecommon/cluster/api/v1beta1"
 	confv1beta1 "gitee.com/openfuyao/bkecommon/cluster/api/v1beta1"
 	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"gitee.com/openfuyao/bkecommon/security"
-	"errors"
-	"fmt"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"os"
-	"path"
-	"path/filepath"
 	yaml2 "sigs.k8s.io/yaml"
+
+	"bocloud.com/bke/bkeadm/pkg/root"
+	"bocloud.com/bke/bkeadm/utils"
+	"bocloud.com/bke/bkeadm/utils/log"
 )
 
 type Options struct {

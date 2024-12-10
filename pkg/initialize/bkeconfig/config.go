@@ -1,13 +1,15 @@
 package bkeconfig
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/executor/k8s"
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkecommon"
 	"context"
+
+	"gitee.com/openfuyao/bkecommon"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+
+	"bocloud.com/bke/bkeadm/pkg/executor/k8s"
+	"bocloud.com/bke/bkeadm/pkg/global"
 )
 
 func SetBKEConfig(data map[string]string) (err error) {

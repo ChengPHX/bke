@@ -1,9 +1,6 @@
 package build
 
 import (
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
-	commonutils "gitee.com/openfuyao/bkecommon/utils"
 	"crypto/tls"
 	"encoding/base64"
 	"encoding/json"
@@ -14,6 +11,11 @@ import (
 	url2 "net/url"
 	"sort"
 	"strings"
+
+	commonutils "gitee.com/openfuyao/bkecommon/utils"
+
+	"bocloud.com/bke/bkeadm/utils"
+	"bocloud.com/bke/bkeadm/utils/log"
 )
 
 const (

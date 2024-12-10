@@ -1,19 +1,21 @@
 package server
 
 import (
+	"context"
+	"fmt"
+	"os"
+	"time"
+
+	"gitee.com/openfuyao/bkecommon/warehouse"
+	"github.com/docker/docker/api/types/container"
+	"github.com/docker/docker/api/types/mount"
+	"github.com/docker/go-connections/nat"
+
 	econd "bocloud.com/bke/bkeadm/pkg/executor/containerd"
 	"bocloud.com/bke/bkeadm/pkg/executor/docker"
 	"bocloud.com/bke/bkeadm/pkg/global"
 	"bocloud.com/bke/bkeadm/pkg/infrastructure"
 	"bocloud.com/bke/bkeadm/utils/log"
-	"context"
-	"fmt"
-	"gitee.com/openfuyao/bkecommon/warehouse"
-	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/mount"
-	"github.com/docker/go-connections/nat"
-	"os"
-	"time"
 )
 
 func StartImageRegistry(name, image, imageRegistryPort, imageDataDirectory string) error {

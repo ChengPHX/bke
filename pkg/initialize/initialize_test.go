@@ -1,10 +1,12 @@
 package initialize
 
 import (
+	"testing"
+
+	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
+
 	"bocloud.com/bke/bkeadm/pkg/root"
 	"bocloud.com/bke/bkeadm/utils"
-	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
-	"testing"
 )
 
 func TestInitialize(t *testing.T) {

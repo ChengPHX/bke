@@ -1,18 +1,20 @@
 package reset
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/pkg/infrastructure"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
-	bkeinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"errors"
 	"fmt"
-	"github.com/shirou/gopsutil/v3/host"
 	"os"
 	"path/filepath"
 	"strings"
 	"syscall"
+
+	bkeinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
+	"github.com/shirou/gopsutil/v3/host"
+
+	"bocloud.com/bke/bkeadm/pkg/global"
+	"bocloud.com/bke/bkeadm/pkg/infrastructure"
+	"bocloud.com/bke/bkeadm/utils"
+	"bocloud.com/bke/bkeadm/utils/log"
 )
 
 var needDeleteFile = []string{}

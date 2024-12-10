@@ -1,12 +1,13 @@
 package cluster
 
 import (
+	"errors"
+	"os"
+
 	"gitee.com/openfuyao/bkecommon"
 	configv1beta1 "gitee.com/openfuyao/bkecommon/cluster/api/v1beta1"
 	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"gitee.com/openfuyao/bkecommon/security"
-	"errors"
-	"os"
 	yaml2 "sigs.k8s.io/yaml"
 )
 

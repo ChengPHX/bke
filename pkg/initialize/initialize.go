@@ -1,6 +1,21 @@
 package initialize
 
 import (
+	"errors"
+	"fmt"
+	"net"
+	"path"
+	"runtime"
+	"strings"
+
+	"gitee.com/openfuyao/bkecommon"
+	"gitee.com/openfuyao/bkecommon/cluster/api/v1beta1"
+	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
+	configsource "gitee.com/openfuyao/bkecommon/source"
+	"github.com/shirou/gopsutil/v3/cpu"
+	"github.com/shirou/gopsutil/v3/host"
+	"github.com/shirou/gopsutil/v3/mem"
+
 	"bocloud.com/bke/bkeadm/pkg/cluster"
 	"bocloud.com/bke/bkeadm/pkg/config"
 	econd "bocloud.com/bke/bkeadm/pkg/executor/containerd"
@@ -15,19 +30,6 @@ import (
 	"bocloud.com/bke/bkeadm/pkg/root"
 	"bocloud.com/bke/bkeadm/utils"
 	"bocloud.com/bke/bkeadm/utils/log"
-	"gitee.com/openfuyao/bkecommon"
-	"gitee.com/openfuyao/bkecommon/cluster/api/v1beta1"
-	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
-	configsource "gitee.com/openfuyao/bkecommon/source"
-	"errors"
-	"fmt"
-	"github.com/shirou/gopsutil/v3/cpu"
-	"github.com/shirou/gopsutil/v3/host"
-	"github.com/shirou/gopsutil/v3/mem"
-	"net"
-	"path"
-	"runtime"
-	"strings"
 )
 
 type Options struct {

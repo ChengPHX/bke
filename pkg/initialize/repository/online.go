@@ -1,14 +1,6 @@
 package repository
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/pkg/registry"
-	"bocloud.com/bke/bkeadm/pkg/root"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
-	bkeinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
-	"gitee.com/openfuyao/bkecommon/cluster/validation"
-	"gitee.com/openfuyao/bkecommon/warehouse"
 	"errors"
 	"fmt"
 	"io"
@@ -17,6 +9,16 @@ import (
 	"os"
 	"regexp"
 	"strings"
+
+	bkeinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
+	"gitee.com/openfuyao/bkecommon/cluster/validation"
+	"gitee.com/openfuyao/bkecommon/warehouse"
+
+	"bocloud.com/bke/bkeadm/pkg/global"
+	"bocloud.com/bke/bkeadm/pkg/registry"
+	"bocloud.com/bke/bkeadm/pkg/root"
+	"bocloud.com/bke/bkeadm/utils"
+	"bocloud.com/bke/bkeadm/utils/log"
 )
 
 var (

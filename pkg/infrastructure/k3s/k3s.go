@@ -1,29 +1,31 @@
 package k3s
 
 import (
-	econd "bocloud.com/bke/bkeadm/pkg/executor/containerd"
-	"bocloud.com/bke/bkeadm/pkg/executor/docker"
-	"bocloud.com/bke/bkeadm/pkg/executor/k8s"
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
-	"gitee.com/openfuyao/bkecommon"
-	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"bytes"
 	"context"
 	"embed"
 	_ "embed"
 	"errors"
 	"fmt"
+	"os"
+	"strings"
+	"text/template"
+	"time"
+
+	"gitee.com/openfuyao/bkecommon"
+	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/go-connections/nat"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"os"
-	"strings"
-	"text/template"
-	"time"
+
+	econd "bocloud.com/bke/bkeadm/pkg/executor/containerd"
+	"bocloud.com/bke/bkeadm/pkg/executor/docker"
+	"bocloud.com/bke/bkeadm/pkg/executor/k8s"
+	"bocloud.com/bke/bkeadm/pkg/global"
+	"bocloud.com/bke/bkeadm/utils"
+	"bocloud.com/bke/bkeadm/utils/log"
 )
 
 var (

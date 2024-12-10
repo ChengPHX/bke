@@ -1,21 +1,23 @@
 package containerd
 
 import (
-	econd "bocloud.com/bke/bkeadm/pkg/executor/containerd"
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
-	"gitee.com/openfuyao/bkecommon"
-	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"context"
 	_ "embed"
 	"fmt"
-	"github.com/pkg/errors"
-	"k8s.io/apimachinery/pkg/util/wait"
 	"os"
 	"strings"
 	"text/template"
 	"time"
+
+	"gitee.com/openfuyao/bkecommon"
+	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
+	"github.com/pkg/errors"
+	"k8s.io/apimachinery/pkg/util/wait"
+
+	econd "bocloud.com/bke/bkeadm/pkg/executor/containerd"
+	"bocloud.com/bke/bkeadm/pkg/global"
+	"bocloud.com/bke/bkeadm/utils"
+	"bocloud.com/bke/bkeadm/utils/log"
 )
 
 var (

@@ -1,6 +1,12 @@
 package reset
 
 import (
+	"fmt"
+	"os"
+	"path"
+
+	"gitee.com/openfuyao/bkecommon/source"
+
 	econd "bocloud.com/bke/bkeadm/pkg/executor/containerd"
 	"bocloud.com/bke/bkeadm/pkg/global"
 	"bocloud.com/bke/bkeadm/pkg/infrastructure"
@@ -8,10 +14,6 @@ import (
 	"bocloud.com/bke/bkeadm/pkg/server"
 	"bocloud.com/bke/bkeadm/utils"
 	"bocloud.com/bke/bkeadm/utils/log"
-	"gitee.com/openfuyao/bkecommon/source"
-	"fmt"
-	"os"
-	"path"
 )
 
 type Options struct {
