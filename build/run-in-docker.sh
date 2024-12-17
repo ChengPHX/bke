@@ -7,7 +7,7 @@ set -o pipefail
 DOCKER_OPTS=${DOCKER_OPTS:-}
 BKE_ROOT=$(cd $(dirname "${BASH_SOURCE}")/.. && pwd -P)
 FLAGS=$@
-IMAGE=registry.cn-hangzhou.aliyuncs.com/bocloud/golang:1.19.8-buster
+IMAGE=registry.cn-hangzhou.aliyuncs.com/bocloud/golang:1.21.8
 PKG=bke/bkeadm
 ARCH=${ARCH:-}
 if [[ -z "$ARCH" ]]; then
