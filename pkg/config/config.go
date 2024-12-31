@@ -140,7 +140,7 @@ func (op *Options) product(cfg *confv1beta1.BKEConfig, yumRepo confv1beta1.Repo)
 		},
 		{
 			Name:    "coredns",
-			Version: "v1.8.0",
+			Version: "v1.10.1",
 		},
 	}
 
