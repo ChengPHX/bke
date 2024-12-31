@@ -143,38 +143,30 @@ func (op *Options) Config(customExtra map[string]string, imageRepo, yumRepo conf
 func (op *Options) product(cfg *confv1beta1.BKEConfig, yumRepo confv1beta1.Repo) *configv1beta1.BKEConfig {
 	cfg.Addons = []confv1beta1.Product{
 		{
-			Name:    "fabric",
-			Version: "2.7.4",
-			Block:   false,
+			Name:    "kubeproxy",
+			Version: "1.25.6",
 			Param: map[string]string{
-				"fabricMode":  "overlay",
-				"cidrBlock":   "10.250.0.0/16",
-				"tunnelType":  "vxlan",
-				"excludeIps":  "",
-				"subCIDRMask": "24",
-				"gateway":     "10.250.0.1",
+				"clusterNetworkMode": "calico",
+			},
+		},
+		{
+			Name:    "calico",
+			Version: "v3.25.0",
+			Param: map[string]string{
+				"calicoMode": "vxlan",
 			},
 		},
 		{
 			Name:    "coredns",
-			Version: "v1.10.1",
-			Block:   true,
+			Version: "v1.8.0",
 		},
 		{
-			Name:    "nfs-csi",
-			Version: "v4.1.0",
-			Param: map[string]string{
-				"nfsServer": yumRepo.Ip,
-				"replicas":  "1",
-			},
+			Name:    "cluster-api",
+			Version: "v1.3.2",
 		},
 		{
-			Name:    "prometheus",
-			Version: "v2.32.1",
-			Block:   false,
-			Param: map[string]string{
-				"replicas": "1",
-			},
+			Name:    "fuyao-system",
+			Version: "v1.0.0",
 		},
 	}
 
