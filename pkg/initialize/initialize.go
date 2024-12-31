@@ -414,7 +414,7 @@ func (op *Options) generateClusterConfig() {
 	}
 	c := config.Options{
 		Directory: fmt.Sprintf("%s/cluster", global.Workspace),
-		Product:   "bmp2.2-allinone",
+		Product:   "fuyao-allinone",
 	}
 	c.Config(global.CustomExtra, repo, repo2, op.NtpServer)
 	log.BKEFormat(log.HINT, fmt.Sprintf("Run `bke cluster create -f %s/cluster/deploy.yaml` command to deploy the cluster", global.Workspace))
