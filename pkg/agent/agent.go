@@ -1,26 +1,28 @@
 package agent
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/executor/k8s"
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/pkg/root"
-	"bocloud.com/bke/bkeadm/utils/log"
-	agentv1beta1 "bocloud.com/bke/bkecommon/agent/api/v1beta1"
-	configinit "bocloud.com/bke/bkecommon/cluster/initialize"
-	"bocloud.com/bke/bkecommon/ntp"
 	"context"
 	"fmt"
+	"os"
+	"strconv"
+	"strings"
+	"time"
+
+	agentv1beta1 "gitee.com/openfuyao/bkecommon/agent/api/v1beta1"
+	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
+	"gitee.com/openfuyao/bkecommon/ntp"
 	"github.com/liushuochen/gotable"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
-	"os"
 	yaml2 "sigs.k8s.io/yaml"
-	"strconv"
-	"strings"
-	"time"
+
+	"bocloud.com/bke/bkeadm/pkg/executor/k8s"
+	"bocloud.com/bke/bkeadm/pkg/global"
+	"bocloud.com/bke/bkeadm/pkg/root"
+	"bocloud.com/bke/bkeadm/utils/log"
 )
 
 var (

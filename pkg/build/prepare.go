@@ -1,14 +1,16 @@
 package build
 
 import (
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
-	"bocloud.com/bke/bkecommon/cluster/validation"
 	"errors"
 	"fmt"
 	"os"
 	"path"
 	"strings"
+
+	"gitee.com/openfuyao/bkecommon/cluster/validation"
+
+	"bocloud.com/bke/bkeadm/utils"
+	"bocloud.com/bke/bkeadm/utils/log"
 )
 
 /*

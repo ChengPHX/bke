@@ -1,14 +1,6 @@
 package repository
 
 import (
-	econd "bocloud.com/bke/bkeadm/pkg/executor/containerd"
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/pkg/infrastructure"
-	"bocloud.com/bke/bkeadm/pkg/server"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
-	"bocloud.com/bke/bkecommon"
-	"bocloud.com/bke/bkecommon/cluster/validation"
 	"errors"
 	"fmt"
 	"os"
@@ -16,6 +8,16 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"gitee.com/openfuyao/bkecommon"
+	"gitee.com/openfuyao/bkecommon/cluster/validation"
+
+	econd "bocloud.com/bke/bkeadm/pkg/executor/containerd"
+	"bocloud.com/bke/bkeadm/pkg/global"
+	"bocloud.com/bke/bkeadm/pkg/infrastructure"
+	"bocloud.com/bke/bkeadm/pkg/server"
+	"bocloud.com/bke/bkeadm/utils"
+	"bocloud.com/bke/bkeadm/utils/log"
 )
 
 var (

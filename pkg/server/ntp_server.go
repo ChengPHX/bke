@@ -1,17 +1,19 @@
 package server
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
-	"bocloud.com/bke/bkeadm/utils/xdaemon"
-	"bocloud.com/bke/bkecommon/ntp"
 	"fmt"
-	"github.com/shirou/gopsutil/v3/process"
 	"os"
 	"strings"
 	"syscall"
 	"time"
+
+	"gitee.com/openfuyao/bkecommon/ntp"
+	"github.com/shirou/gopsutil/v3/process"
+
+	"bocloud.com/bke/bkeadm/pkg/global"
+	"bocloud.com/bke/bkeadm/utils"
+	"bocloud.com/bke/bkeadm/utils/log"
+	"bocloud.com/bke/bkeadm/utils/xdaemon"
 )
 
 var logFile = "/tmp/ntpserver.log"

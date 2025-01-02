@@ -1,23 +1,25 @@
 package cluster
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/executor/k8s"
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/pkg/root"
-	"bocloud.com/bke/bkeadm/utils/log"
-	configv1beta1 "bocloud.com/bke/bkecommon/cluster/api/v1beta1"
 	"context"
 	"fmt"
+	"os"
+	"path"
+	"strings"
+
+	configv1beta1 "gitee.com/openfuyao/bkecommon/cluster/api/v1beta1"
 	"github.com/liushuochen/gotable"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
-	"os"
-	"path"
 	yaml2 "sigs.k8s.io/yaml"
-	"strings"
+
+	"bocloud.com/bke/bkeadm/pkg/executor/k8s"
+	"bocloud.com/bke/bkeadm/pkg/global"
+	"bocloud.com/bke/bkeadm/pkg/root"
+	"bocloud.com/bke/bkeadm/utils/log"
 )
 
 type Options struct {

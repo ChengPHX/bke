@@ -1,12 +1,13 @@
 package cluster
 
 import (
-	"bocloud.com/bke/bkecommon"
-	configv1beta1 "bocloud.com/bke/bkecommon/cluster/api/v1beta1"
-	configinit "bocloud.com/bke/bkecommon/cluster/initialize"
-	"bocloud.com/bke/bkecommon/security"
 	"errors"
 	"os"
+
+	"gitee.com/openfuyao/bkecommon"
+	configv1beta1 "gitee.com/openfuyao/bkecommon/cluster/api/v1beta1"
+	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
+	"gitee.com/openfuyao/bkecommon/security"
 	yaml2 "sigs.k8s.io/yaml"
 )
 

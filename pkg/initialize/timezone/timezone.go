@@ -1,17 +1,19 @@
 package timezone
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/server"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/xdaemon"
-	configinit "bocloud.com/bke/bkecommon/cluster/initialize"
-	"bocloud.com/bke/bkecommon/ntp"
 	_ "embed"
 	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"time"
+
+	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
+	"gitee.com/openfuyao/bkecommon/ntp"
+
+	"bocloud.com/bke/bkeadm/pkg/server"
+	"bocloud.com/bke/bkeadm/utils"
+	"bocloud.com/bke/bkeadm/utils/xdaemon"
 )
 
 var (
