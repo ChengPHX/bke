@@ -1,13 +1,13 @@
 package global
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/executor/containerd"
-	"bocloud.com/bke/bkeadm/pkg/executor/docker"
-	"bocloud.com/bke/bkeadm/pkg/executor/exec"
-	"bocloud.com/bke/bkeadm/pkg/executor/k8s"
-	"bocloud.com/bke/bkeadm/utils"
 	"errors"
 	"fmt"
+	"gitee.com/openfuyao/bkeadm/pkg/executor/containerd"
+	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
+	"gitee.com/openfuyao/bkeadm/pkg/executor/exec"
+	"gitee.com/openfuyao/bkeadm/pkg/executor/k8s"
+	"gitee.com/openfuyao/bkeadm/utils"
 	"os"
 	"strings"
 )

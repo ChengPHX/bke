@@ -1,12 +1,12 @@
 package build
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/pkg/infrastructure"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
 	"errors"
 	"fmt"
+	"gitee.com/openfuyao/bkeadm/pkg/global"
+	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 	"gopkg.in/yaml.v3"
 	"os"
 	"runtime"

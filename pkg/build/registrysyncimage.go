@@ -1,12 +1,12 @@
 package build
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/global"
-	reg "bocloud.com/bke/bkeadm/pkg/registry"
-	"bocloud.com/bke/bkeadm/pkg/server"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
 	"fmt"
+	"gitee.com/openfuyao/bkeadm/pkg/global"
+	reg "gitee.com/openfuyao/bkeadm/pkg/registry"
+	"gitee.com/openfuyao/bkeadm/pkg/server"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 	"strings"
 )
 

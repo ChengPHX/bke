@@ -20,12 +20,12 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	econd "bocloud.com/bke/bkeadm/pkg/executor/containerd"
-	"bocloud.com/bke/bkeadm/pkg/executor/docker"
-	"bocloud.com/bke/bkeadm/pkg/executor/k8s"
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
+	econd "gitee.com/openfuyao/bkeadm/pkg/executor/containerd"
+	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
+	"gitee.com/openfuyao/bkeadm/pkg/executor/k8s"
+	"gitee.com/openfuyao/bkeadm/pkg/global"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 )
 
 var (

@@ -5,8 +5,8 @@ import (
 
 	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 
-	"bocloud.com/bke/bkeadm/pkg/root"
-	"bocloud.com/bke/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/pkg/root"
+	"gitee.com/openfuyao/bkeadm/utils"
 )
 
 func TestInitialize(t *testing.T) {

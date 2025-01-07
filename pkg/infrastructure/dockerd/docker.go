@@ -1,13 +1,13 @@
 package dockerd
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/executor/docker"
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
 	"context"
 	"errors"
 	"fmt"
+	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
+	"gitee.com/openfuyao/bkeadm/pkg/global"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 	"github.com/shirou/gopsutil/v3/host"
 	"os"
 	"time"

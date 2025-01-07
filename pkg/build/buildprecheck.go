@@ -1,10 +1,10 @@
 package build
 
 import (
-	reg "bocloud.com/bke/bkeadm/pkg/registry"
-	"bocloud.com/bke/bkeadm/pkg/root"
-	"bocloud.com/bke/bkeadm/utils/log"
 	"fmt"
+	reg "gitee.com/openfuyao/bkeadm/pkg/registry"
+	"gitee.com/openfuyao/bkeadm/pkg/root"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 	"github.com/liushuochen/gotable"
 	"gopkg.in/yaml.v3"
 	"os"

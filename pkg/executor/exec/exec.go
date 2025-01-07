@@ -1,11 +1,11 @@
 package exec
 
 import (
-	"bocloud.com/bke/bkeadm/utils/log"
 	"bufio"
 	"bytes"
 	"context"
 	"fmt"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 	"io"
 	"os"
 	"os/exec"

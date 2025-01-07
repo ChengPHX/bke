@@ -19,8 +19,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"bocloud.com/bke/bkeadm/pkg/reset"
-	"bocloud.com/bke/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/pkg/reset"
+	"gitee.com/openfuyao/bkeadm/utils"
 )
 
 var resetOption reset.Options

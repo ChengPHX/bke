@@ -1,13 +1,13 @@
 package dockerd
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/executor/exec"
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"gitee.com/openfuyao/bkeadm/pkg/executor/exec"
+	"gitee.com/openfuyao/bkeadm/pkg/global"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 	"github.com/docker/docker/api/types"
 	"github.com/docker/docker/registry"
 	"github.com/pkg/errors"

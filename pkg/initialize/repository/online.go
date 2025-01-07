@@ -14,11 +14,11 @@ import (
 	"gitee.com/openfuyao/bkecommon/cluster/validation"
 	"gitee.com/openfuyao/bkecommon/warehouse"
 
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/pkg/registry"
-	"bocloud.com/bke/bkeadm/pkg/root"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
+	"gitee.com/openfuyao/bkeadm/pkg/global"
+	"gitee.com/openfuyao/bkeadm/pkg/registry"
+	"gitee.com/openfuyao/bkeadm/pkg/root"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 )
 
 var (

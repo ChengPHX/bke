@@ -1,7 +1,7 @@
 package reset
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/root"
+	"gitee.com/openfuyao/bkeadm/pkg/root"
 	"testing"
 )
 

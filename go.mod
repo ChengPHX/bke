@@ -1,6 +1,6 @@
-module bocloud.com/bke/bkeadm
+module gitee.com/openfuyao/bkeadm
 
-go 1.21.8
+go 1.21
 
 require (
 	gitee.com/openfuyao/bkecommon v0.0.1

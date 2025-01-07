@@ -2,8 +2,8 @@ package utils
 
 import (
 	"archive/tar"
-	"bocloud.com/bke/bkeadm/utils/log"
 	"compress/gzip"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 	"io"
 	"os"
 	"path/filepath"

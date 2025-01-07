@@ -1,15 +1,15 @@
 package infrastructure
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/executor/containerd"
-	"bocloud.com/bke/bkeadm/pkg/executor/docker"
-	"bocloud.com/bke/bkeadm/pkg/global"
-	cond "bocloud.com/bke/bkeadm/pkg/infrastructure/containerd"
-	"bocloud.com/bke/bkeadm/pkg/infrastructure/dockerd"
-	"bocloud.com/bke/bkeadm/pkg/infrastructure/k3s"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
 	"context"
+	"gitee.com/openfuyao/bkeadm/pkg/executor/containerd"
+	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
+	"gitee.com/openfuyao/bkeadm/pkg/global"
+	cond "gitee.com/openfuyao/bkeadm/pkg/infrastructure/containerd"
+	"gitee.com/openfuyao/bkeadm/pkg/infrastructure/dockerd"
+	"gitee.com/openfuyao/bkeadm/pkg/infrastructure/k3s"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 	"time"
 )
 

@@ -1,12 +1,12 @@
 package containerd
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/executor/exec"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"gitee.com/openfuyao/bkeadm/pkg/executor/exec"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 )
 
 type NerdContainerInfo struct {

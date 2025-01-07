@@ -1,8 +1,8 @@
 package syscompat
 
 import (
-	"bocloud.com/bke/bkeadm/utils/log"
 	"fmt"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 	"os"
 	"os/exec"
 	"strings"

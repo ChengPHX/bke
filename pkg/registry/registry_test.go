@@ -1,8 +1,8 @@
 package registry
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/root"
 	"fmt"
+	"gitee.com/openfuyao/bkeadm/pkg/root"
 	"testing"
 )
 

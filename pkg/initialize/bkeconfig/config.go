@@ -8,8 +8,8 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	"bocloud.com/bke/bkeadm/pkg/executor/k8s"
-	"bocloud.com/bke/bkeadm/pkg/global"
+	"gitee.com/openfuyao/bkeadm/pkg/executor/k8s"
+	"gitee.com/openfuyao/bkeadm/pkg/global"
 )
 
 func SetBKEConfig(data map[string]string) (err error) {

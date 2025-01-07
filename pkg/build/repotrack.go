@@ -14,8 +14,8 @@ import (
 
 	commonutils "gitee.com/openfuyao/bkecommon/utils"
 
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 )
 
 const (

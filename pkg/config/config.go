@@ -14,9 +14,9 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	yaml2 "sigs.k8s.io/yaml"
 
-	"bocloud.com/bke/bkeadm/pkg/root"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
+	"gitee.com/openfuyao/bkeadm/pkg/root"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 )
 
 type Options struct {
@@ -52,7 +52,6 @@ func (op *Options) Config(customExtra map[string]string, imageRepo, yumRepo conf
 			Reset:         false,
 			ClusterConfig: nil,
 		}}
-
 
 	cfg, _ := configinit.ConvertBkEConfig(configinit.GetDefaultBKEConfig())
 

@@ -10,10 +10,10 @@ import (
 	"gitee.com/openfuyao/bkecommon/ntp"
 	"github.com/shirou/gopsutil/v3/process"
 
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
-	"bocloud.com/bke/bkeadm/utils/xdaemon"
+	"gitee.com/openfuyao/bkeadm/pkg/global"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
+	"gitee.com/openfuyao/bkeadm/utils/xdaemon"
 )
 
 var logFile = "/tmp/ntpserver.log"

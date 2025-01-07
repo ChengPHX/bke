@@ -1,11 +1,11 @@
 package registry
 
 import (
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 	"github.com/liushuochen/gotable"
 	"io"
 	"net/http"
