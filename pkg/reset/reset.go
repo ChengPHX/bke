@@ -7,13 +7,13 @@ import (
 
 	"gitee.com/openfuyao/bkecommon/source"
 
-	econd "bocloud.com/bke/bkeadm/pkg/executor/containerd"
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/pkg/infrastructure"
-	"bocloud.com/bke/bkeadm/pkg/root"
-	"bocloud.com/bke/bkeadm/pkg/server"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
+	econd "gitee.com/openfuyao/bkeadm/pkg/executor/containerd"
+	"gitee.com/openfuyao/bkeadm/pkg/global"
+	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
+	"gitee.com/openfuyao/bkeadm/pkg/root"
+	"gitee.com/openfuyao/bkeadm/pkg/server"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 )
 
 type Options struct {

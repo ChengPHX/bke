@@ -1,9 +1,9 @@
 package build
 
 import (
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
 	"fmt"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 	"gopkg.in/yaml.v3"
 	"os"
 	"path"

@@ -17,7 +17,7 @@ limitations under the License.
 package cmd
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/root"
+	"gitee.com/openfuyao/bkeadm/pkg/root"
 	"github.com/spf13/cobra"
 )
 

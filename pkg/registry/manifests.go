@@ -1,10 +1,10 @@
 package registry
 
 import (
-	"bocloud.com/bke/bkeadm/utils/log"
 	"context"
 	"encoding/json"
 	"fmt"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 	"github.com/containers/image/v5/docker"
 	"github.com/containers/image/v5/image"
 	_ "github.com/containers/image/v5/image"

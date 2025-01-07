@@ -1,12 +1,12 @@
 package clusterapi
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/executor/k8s"
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/utils/log"
 	"context"
 	_ "embed"
 	"fmt"
+	"gitee.com/openfuyao/bkeadm/pkg/executor/k8s"
+	"gitee.com/openfuyao/bkeadm/pkg/global"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/rand"

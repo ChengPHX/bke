@@ -7,8 +7,8 @@ import (
 
 	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 )
 
 func TestInstallDocker(t *testing.T) {

@@ -21,7 +21,7 @@ import (
 	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"github.com/spf13/cobra"
 
-	"bocloud.com/bke/bkeadm/pkg/config"
+	"gitee.com/openfuyao/bkeadm/pkg/config"
 )
 
 var configOption config.Options

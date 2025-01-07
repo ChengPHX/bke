@@ -1,9 +1,9 @@
 package registry
 
 import (
-	"bocloud.com/bke/bkeadm/utils/log"
 	"context"
 	"fmt"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 	"github.com/containers/common/pkg/retry"
 	"github.com/containers/image/v5/transports/alltransports"
 	"github.com/containers/image/v5/types"

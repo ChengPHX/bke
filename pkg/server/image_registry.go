@@ -11,11 +11,11 @@ import (
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/go-connections/nat"
 
-	econd "bocloud.com/bke/bkeadm/pkg/executor/containerd"
-	"bocloud.com/bke/bkeadm/pkg/executor/docker"
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/pkg/infrastructure"
-	"bocloud.com/bke/bkeadm/utils/log"
+	econd "gitee.com/openfuyao/bkeadm/pkg/executor/containerd"
+	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
+	"gitee.com/openfuyao/bkeadm/pkg/global"
+	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 )
 
 func StartImageRegistry(name, image, imageRegistryPort, imageDataDirectory string) error {

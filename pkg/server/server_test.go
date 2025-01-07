@@ -1,7 +1,7 @@
 package server
 
 import (
-	"bocloud.com/bke/bkeadm/utils/xdaemon"
+	"gitee.com/openfuyao/bkeadm/utils/xdaemon"
 	"os"
 	"os/exec"
 	"testing"

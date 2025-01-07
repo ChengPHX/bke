@@ -1,14 +1,14 @@
 package build
 
 import (
-	econd "bocloud.com/bke/bkeadm/pkg/executor/containerd"
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/pkg/infrastructure"
-	reg "bocloud.com/bke/bkeadm/pkg/registry"
-	"bocloud.com/bke/bkeadm/pkg/server"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
 	"fmt"
+	econd "gitee.com/openfuyao/bkeadm/pkg/executor/containerd"
+	"gitee.com/openfuyao/bkeadm/pkg/global"
+	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
+	reg "gitee.com/openfuyao/bkeadm/pkg/registry"
+	"gitee.com/openfuyao/bkeadm/pkg/server"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 	"gopkg.in/yaml.v3"
 	"os"
 	"path"

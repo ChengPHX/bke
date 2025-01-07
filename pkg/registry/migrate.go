@@ -1,12 +1,12 @@
 package registry
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/executor/docker"
-	"bocloud.com/bke/bkeadm/pkg/global"
-	"bocloud.com/bke/bkeadm/pkg/infrastructure"
-	"bocloud.com/bke/bkeadm/utils/log"
 	"bufio"
 	"fmt"
+	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
+	"gitee.com/openfuyao/bkeadm/pkg/global"
+	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 	"os"
 	"runtime"
 	"strings"

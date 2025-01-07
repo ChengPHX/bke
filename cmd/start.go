@@ -20,9 +20,9 @@ import (
 	"gitee.com/openfuyao/bkecommon/ntp/sntp"
 	"github.com/spf13/cobra"
 
-	"bocloud.com/bke/bkeadm/pkg/server"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
+	"gitee.com/openfuyao/bkeadm/pkg/server"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 )
 
 // startCmd Start the base dependency service

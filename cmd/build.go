@@ -18,8 +18,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"bocloud.com/bke/bkeadm/pkg/build"
-	"bocloud.com/bke/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/pkg/build"
+	"gitee.com/openfuyao/bkeadm/utils"
 )
 
 var buildOption build.Options

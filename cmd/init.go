@@ -22,9 +22,9 @@ import (
 	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"github.com/spf13/cobra"
 
-	"bocloud.com/bke/bkeadm/pkg/cluster"
-	"bocloud.com/bke/bkeadm/pkg/initialize"
-	"bocloud.com/bke/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/pkg/cluster"
+	"gitee.com/openfuyao/bkeadm/pkg/initialize"
+	"gitee.com/openfuyao/bkeadm/utils"
 )
 
 var initOption initialize.Options
@@ -116,7 +116,7 @@ bke init --otherRepo registry.cn-hangzhou.aliyuncs.com/bocloud --otherSource htt
 			}
 		}
 		if len(initOption.ClusterAPI) == 0 {
-			initOption.ClusterAPI = "v1.0.0"
+			initOption.ClusterAPI = "latest"
 		}
 		if len(initOption.NtpServer) == 0 {
 			initOption.NtpServer = configinit.DefaultNTPServer
@@ -228,6 +228,6 @@ func init() {
 	initCmd.Flags().StringVar(&initOption.OtherRepo, "otherRepo", "", "Mirror repository or special mirror address")
 	initCmd.Flags().StringVar(&initOption.OtherSource, "otherSource", "", "Provides the private source address for system package installation")
 
-	initCmd.Flags().StringVar(&initOption.ClusterAPI, "clusterAPI", "v1.0.0", "cluster-api-bke version")
+	initCmd.Flags().StringVar(&initOption.ClusterAPI, "clusterAPI", "latest", "cluster-api-bke version")
 	initCmd.Flags().BoolVar(&confirm, "confirm", false, "Skip the confirmation")
 }

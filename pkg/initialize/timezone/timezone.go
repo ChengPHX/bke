@@ -11,9 +11,9 @@ import (
 	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"gitee.com/openfuyao/bkecommon/ntp"
 
-	"bocloud.com/bke/bkeadm/pkg/server"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/xdaemon"
+	"gitee.com/openfuyao/bkeadm/pkg/server"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/xdaemon"
 )
 
 var (

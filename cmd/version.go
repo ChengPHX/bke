@@ -17,8 +17,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"bocloud.com/bke/bkeadm/utils/log"
-	"bocloud.com/bke/bkeadm/utils/version"
+	"gitee.com/openfuyao/bkeadm/utils/log"
+	"gitee.com/openfuyao/bkeadm/utils/version"
 )
 
 // versionCmd represents the version command

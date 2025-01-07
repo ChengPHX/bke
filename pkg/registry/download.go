@@ -2,13 +2,13 @@ package registry
 
 import (
 	"archive/tar"
-	"bocloud.com/bke/bkeadm/pkg/root"
-	"bocloud.com/bke/bkeadm/utils"
-	"bocloud.com/bke/bkeadm/utils/log"
 	"bytes"
 	"compress/gzip"
 	"context"
 	"fmt"
+	"gitee.com/openfuyao/bkeadm/pkg/root"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 	"github.com/containers/image/v5/transports/alltransports"
 	"github.com/klauspost/compress/zstd"
 	"github.com/ulikunitz/xz"

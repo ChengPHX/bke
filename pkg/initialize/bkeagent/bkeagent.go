@@ -1,10 +1,10 @@
 package bkeagent
 
 import (
-	"bocloud.com/bke/bkeadm/pkg/executor/k8s"
-	"bocloud.com/bke/bkeadm/pkg/global"
 	_ "embed"
 	"fmt"
+	"gitee.com/openfuyao/bkeadm/pkg/executor/k8s"
+	"gitee.com/openfuyao/bkeadm/pkg/global"
 	"os"
 )
 

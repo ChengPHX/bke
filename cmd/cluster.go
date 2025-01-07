@@ -19,7 +19,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"bocloud.com/bke/bkeadm/pkg/cluster"
+	"gitee.com/openfuyao/bkeadm/pkg/cluster"
 )
 
 // clusterCmd represents the cluster command
