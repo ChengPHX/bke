@@ -41,9 +41,9 @@ bke init
 # Initialize the boot node and deploy the management cluster
 bke init --file bkecluster.yaml
 # Download files from the specified image and install the cluster
-bke init --otherRepo registry.cn-hangzhou.aliyuncs.com/bocloud/demo:v0.2
+bke init --otherRepo harbor.openfuyao.com/openfuyao/demo:v0.3
 # Use external mirror repositories and source repositories
-bke init --otherRepo registry.cn-hangzhou.aliyuncs.com/bocloud --otherSource http://192.168.1.120:40080
+bke init --otherRepo harbor.openfuyao.com/openfuyao --otherSource http://192.168.1.120:40080
 `,
 	PreRunE: func(cmd *cobra.Command, args []string) error {
 		if initOption.HostIP == "" {
