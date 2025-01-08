@@ -2925,7 +2925,7 @@ spec:
             - /bin/sh
             - -c
             - cp -r . /manifests
-          image: {{.repo}}/manifests:latest
+          image: {{.repo}}bke-manifests:latest
           imagePullPolicy: Always
           name: manifests
           volumeMounts:

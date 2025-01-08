@@ -24082,7 +24082,7 @@ spec:
             - --health-addr=:9440
             - --metrics-bind-addr=0
             - --feature-gates=MachinePool=false,ClusterResourceSet=false,ClusterTopology=false,RuntimeSDK=false,LazyRestmapper=false
-          image: {{.repo}}/cluster-api/cluster-api-controller:v1.4.3
+          image: {{.repo}}cluster-api/cluster-api-controller:v1.4.3
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 9443
@@ -24114,7 +24114,7 @@ spec:
             - --metrics-bind-addr=0
             - --feature-gates=MachinePool=false,KubeadmBootstrapFormatIgnition=false,LazyRestmapper=false
             - --bootstrap-token-ttl=15m
-          image: {{.repo}}/clulster-api/kubeadm-bootstrap-controller:v1.4.3
+          image: {{.repo}}cluster-api/kubeadm-bootstrap-controller:v1.4.3
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 9444
@@ -24159,7 +24159,7 @@ spec:
             - --health-addr=:9442
             - --metrics-bind-addr=0
             - --feature-gates=ClusterTopology=false,KubeadmBootstrapFormatIgnition=false,LazyRestmapper=false
-          image: {{.repo}}/cluster-api/kubeadm-control-plane-controller:v1.4.3
+          image: {{.repo}}cluster-api/kubeadm-control-plane-controller:v1.4.3
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 9445

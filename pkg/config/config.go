@@ -103,12 +103,12 @@ func (op *Options) Config(customExtra map[string]string, imageRepo, yumRepo conf
 		},
 	}
 	// boc custom configuration
-	cfg.Cluster.KubernetesVersion = "v1.23.17"
+	cfg.Cluster.KubernetesVersion = "v1.28.8"
 	cfg.Cluster.ContainerRuntime = confv1beta1.ContainerRuntime{
-		CRI:     "docker",
+		CRI:     "containerd",
 		Runtime: "runc",
 		Param: map[string]string{
-			"data-root": "/var/lib/docker",
+			"data-root": "/var/lib/containerd",
 		},
 	}
 
@@ -125,7 +125,7 @@ func (op *Options) product(cfg *confv1beta1.BKEConfig, yumRepo confv1beta1.Repo)
 	cfg.Addons = []confv1beta1.Product{
 		{
 			Name:    "kubeproxy",
-			Version: "1.25.6",
+			Version: "v1.28.8",
 			Param: map[string]string{
 				"clusterNetworkMode": "calico",
 			},
@@ -145,11 +145,14 @@ func (op *Options) product(cfg *confv1beta1.BKEConfig, yumRepo confv1beta1.Repo)
 
 	switch op.Product {
 	case "fuyao-portal":
-		cfg.Cluster.KubernetesVersion = "v1.23.17"
+		cfg.Cluster.KubernetesVersion = "v1.28.8"
 		cfg.Addons = append(cfg.Addons,
 			confv1beta1.Product{
 				Name:    "openfuyao-system-controller",
 				Version: "latest",
+				Param: map[string]string{
+					"helmRepo": "https://harbor.openfuyao.com/chartrepo/openfuyao",
+				},
 			},
 			confv1beta1.Product{
 				Name:    "cluster-api",
@@ -161,14 +164,17 @@ func (op *Options) product(cfg *confv1beta1.BKEConfig, yumRepo confv1beta1.Repo)
 			},
 		)
 	case "fuyao-business":
-		cfg.Cluster.KubernetesVersion = "v1.23.17"
+		cfg.Cluster.KubernetesVersion = "v1.28.8"
 	case "fuyao-allinone":
-		cfg.Cluster.KubernetesVersion = "v1.23.17"
+		cfg.Cluster.KubernetesVersion = "v1.28.8"
 
 		cfg.Addons = append(cfg.Addons,
 			confv1beta1.Product{
 				Name:    "openfuyao-system-controller",
 				Version: "latest",
+				Param: map[string]string{
+					"helmRepo": "https://harbor.openfuyao.com/chartrepo/openfuyao",
+				},
 			},
 			confv1beta1.Product{
 				Name:    "cluster-api",
