@@ -1,0 +1,333 @@
+registry:
+  imageAddress: harbor.openfuyao.com/openfuyao/registry:2.8.1
+  architecture:
+    - amd64
+    - arm64
+repos:
+  - architecture: # k8s 组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao/kubernetes
+    targetRepo: openfuyao/kubernetes
+    images:
+      - name: coredns
+        tag:
+          - v1.10.1
+      - name: etcd
+        tag:
+          - 3.5.6-0
+      - name: kube-apiserver
+        tag:
+          - v1.29.1
+          - v1.28.8
+      - name: kube-controller-manager
+        tag:
+          - v1.29.1
+          - v1.28.8
+      - name: kube-scheduler
+        tag:
+          - v1.29.1
+          - v1.28.8
+      - name: kube-proxy
+        tag:
+          - v1.29.1
+          - v1.28.8
+      - name: pause
+        tag:
+          - 3.9
+  - architecture: # openfuyao 组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao
+    targetRepo: openfuyao
+    images:
+      - name: application-management-service
+        tag:
+          - latest
+      - name: cluster-api-provider-bke
+        tag:
+          - latest
+      - name: console-service
+        tag:
+          - latest
+          - multi-cluster
+      - name: console-website
+        tag:
+          - latest
+          - multi-cluster
+      - name: etcd
+        tag:
+          - 3.5.6-0
+      - name: kube-apiserver
+        tag:
+          - v1.29.1
+          - v1.28.8
+      - name: kube-controller-manager
+        tag:
+          - v1.29.1
+          - v1.28.8
+      - name: kube-scheduler
+        tag:
+          - v1.29.1
+          - v1.28.8
+      - name: kubelet
+        tag:
+          - v1.29.1
+          - v1.28.8
+      - name: marketplace-service
+        tag:
+          - latest
+      - name: monitoring-service
+        tag:
+          - latest
+      - name: oauth-proxy
+        tag:
+          - latest
+      - name: oauth-server
+        tag:
+          - latest
+          - multi-cluster
+      - name: oauth-webhook
+        tag:
+          - latest
+      - name: openfuyao-system-controller
+        tag:
+          - latest
+      - name: pause
+        tag:
+          - 3.8
+      - name: plugin-management-service
+        tag:
+          - latest
+      - name: user-management-operator
+        tag:
+          - latest
+      - name: web-terminal-service
+        tag:
+          - latest
+      - name: chartmuseum
+        tag:
+          - 0.15.0
+      - name: k3s
+        tag:
+          - v1.25.16-k3s4
+      - name: nfs-server-alpine
+        tag:
+          - 0.9.0
+      - name: nginx_yum_repo
+        tag:
+          - 1.23.0-alpine
+      - name: registry
+        tag:
+          - 2.8.1
+      - name: bke-manifests
+        tag:
+          - latest
+      - name: cluster-api-provider-bke
+        tag:
+          - latest
+      - name: mirrored-pause
+        tag:
+          - 3.6
+  - architecture: # bke 组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao/bke
+    targetRepo: openfuyao/bke
+    images:
+      - name: addons
+        tag:
+          - latest
+      - name: bkeagent-launcher
+        tag:
+          - latest
+  - architecture: # brancz 组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao/brancz
+    targetRepo: openfuyao/brancz
+    images:
+      - name: kube-rbac-proxy
+        tag:
+          - v0.18.0
+  - architecture: # busybox 组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao/busybox
+    targetRepo: openfuyao/busybox
+    images:
+      - name: busybox
+        tag:
+          - 1.36.1
+  - architecture: # calico 组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao/calico
+    targetRepo: openfuyao/calico
+    images:
+      - name: calico-cni
+        tag:
+          - v3.25.0
+      - name: calico-node
+        tag:
+          - v3.25.0
+      - name: calico-kube-controllers
+        tag:
+          - v3.25.0
+  - architecture: # cluster-api 组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao/cluster-api
+    targetRepo: openfuyao/cluster-api
+    images:
+      - name: cluster-api-controller
+        tag:
+          - v1.4.3
+      - name: kubeadm-bootstrap-controller
+        tag:
+          - v1.4.3
+      - name: kubeadm-control-plane-controller
+        tag:
+          - v1.4.3
+  - architecture: # harbor 组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao/harbor
+    targetRepo: openfuyao/harbor
+    images:
+      - name: chartmuseum-photon
+        tag:
+          - v2.7.0
+      - name: harbor-core
+        tag:
+          - v2.7.0
+      - name: harbor-portal
+        tag:
+          - v2.7.0
+      - name: harbor-registryctl
+        tag:
+          - v2.7.0
+      - name: harbor-db
+        tag:
+          - v2.7.0
+      - name: harbor-jobservice
+        tag:
+          - v2.7.0
+      - name: nginx-photon
+        tag:
+          - v2.7.0
+      - name: redis-photon
+        tag:
+          - v2.7.0
+      - name: registry-photon
+        tag:
+          - v2.7.0
+  - architecture: # ingress-nginx 组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao/ingress-nginx
+    targetRepo: openfuyao/ingress-nginx
+    images:
+      - name: controller
+        tag:
+          - v1.9.4
+      - name: kube-webhook-certgen
+        tag:
+          - v20231011-8b53cabe0
+  - architecture: # jimmidyson 组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao/jimmidyson
+    targetRepo: openfuyao/jimmidyson
+    images:
+      - name: configmap-reload
+        tag:
+          - v0.13.0
+  - architecture: # kube-state-metrics 组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao/kube-state-metrics
+    targetRepo: openfuyao/kube-state-metrics
+    images:
+      - name: kube-state-metrics
+        tag:
+          - v2.12.0
+  - architecture: # metrics-server 组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao/metrics-server
+    targetRepo: openfuyao/metrics-server
+    images:
+      - name: metrics-server
+        tag:
+          - v0.7.1
+  - architecture: # prometheus-operator 组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao/prometheus-operator
+    targetRepo: openfuyao/prometheus-operator
+    images:
+      - name: prometheus-config-reloader
+        tag:
+          - v0.74.0
+      - name: prometheus-operator
+        tag:
+          - v0.74.0
+  - architecture: # prometheus 组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao/prometheus
+    targetRepo: openfuyao/prometheus
+    images:
+      - name: alertmanager
+        tag:
+          - v0.27.0
+      - name: blackbox-exporter
+        tag:
+          - v0.25.0
+      - name: node-exporter
+        tag:
+          - v1.8.1
+      - name: prometheus
+        tag:
+          - v2.52.0
+rpms:
+debs: []
+files:
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/v1.28.8/bin/linux/arm64/
+    files:
+      - kubectl-v1.29.1-arm64
+      - kubectl-v1.28.8-arm64
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/v1.28.8/bin/linux/amd64/
+    files:
+      - kubectl-v1.29.1-amd64
+      - kubectl-v1.28.8-amd64
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v1.6.16/
+    files:
+      - containerd-1.6.16-linux-amd64.tar.gz
+      - containerd-1.6.16-linux-arm64.tar.gz
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containernetworking/plugins/releases/download/v1.2.0/
+    files:
+      - cni-plugins-linux-amd64-v1.2.0.tgz
+      - cni-plugins-linux-arm64-v1.2.0.tgz
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/helm/releases/download/v3.14.2/
+    files:
+      - helm-v3.14.2-linux-amd64.tar.gz
+      - helm-v3.14.2-linux-arm64.tar.gz
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/etcd-io/etcd/releases/download/v3.5.6/
+    files:
+      - etcdctl-v3.5.6-linux-amd64
+      - etcdctl-v3.5.6-linux-arm64
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/rpm/
+    files:
+      - rpm.tar.gz
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/charts/releases/download/latest/
+    files:
+      - charts.tar.gz
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/nfs/
+    files:
+      - nfsshare.tar.gz
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/bkeadm/releases/download/latest/
+    files:
+      - bke_arm64
+      - bke_amd64

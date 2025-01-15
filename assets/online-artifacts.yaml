@@ -1,0 +1,55 @@
+registry:
+  imageAddress: harbor.openfuyao.com/openfuyao/registry:2.8.1
+  architecture:
+    - amd64
+    - arm64
+repos:
+  - architecture: # openfuyao 组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao
+    targetRepo: openfuyao
+    images:
+      - name: registry
+        tag:
+          - 2.8.1
+rpms:
+debs: []
+files:
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/v1.28.8/bin/linux/arm64/
+    files:
+      - kubectl-v1.29.1-arm64
+      - kubectl-v1.28.8-arm64
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/v1.28.8/bin/linux/amd64/
+    files:
+      - kubectl-v1.29.1-amd64
+      - kubectl-v1.28.8-amd64
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v1.6.16/
+    files:
+      - containerd-1.6.16-linux-amd64.tar.gz
+      - containerd-1.6.16-linux-arm64.tar.gz
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containernetworking/plugins/releases/download/v1.2.0/
+    files:
+      - cni-plugins-linux-amd64-v1.2.0.tgz
+      - cni-plugins-linux-arm64-v1.2.0.tgz
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/helm/releases/download/v3.14.2/
+    files:
+      - helm-v3.14.2-linux-amd64.tar.gz
+      - helm-v3.14.2-linux-arm64.tar.gz
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/etcd-io/etcd/releases/download/v3.5.6/
+    files:
+      - etcdctl-v3.5.6-linux-amd64
+      - etcdctl-v3.5.6-linux-arm64
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/rpm/
+    files:
+      - rpm.tar.gz
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/charts/releases/download/latest/
+    files:
+      - charts.tar.gz
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/nfs/
+    files:
+      - nfsshare.tar.gz
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/bkeadm/releases/download/latest/
+    files:
+      - bke_arm64
+      - bke_amd64

@@ -398,8 +398,8 @@ func CopyRegistry(op Options) error {
 		}
 		return nil
 	}, &retry.Options{
-		MaxRetry: 0,
-		Delay:    0,
+		MaxRetry: 3,
+		Delay:    1,
 	})
 }
 

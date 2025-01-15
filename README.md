@@ -37,7 +37,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
       role:
       - master/node
       - etcd
-      username: root      # 修改项
+      username: root
     ```
 
     - 安装集群
@@ -48,11 +48,43 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 
 ## 构建部署包
 
-- 收集镜像、rpm包等，构建一个部署包
-- 将该部署包放置到现场解压后，实现离线部署，命令参考如下：
+- 要求构建部署包环境提前安装好docker与buildx，可参考[docker官方文档](https://docs.docker.com/engine/install/)安装
+- 完成docker安装后需要在docker配置文件中增加如下配置：
+    - 编辑`/etc/docker/daemon.json`
 
     ```shell
-    bke build -h
+    "insecure-registries": [
+    "deploy.bocloud.k8s:40443",
+    "0.0.0.0/0"
+    ],
+    ```
+
+    - 修改后配置文件示例如下：
+
+    ```shell
+    {
+    "insecure-registries": [
+      "deploy.bocloud.k8s:40443",
+      "0.0.0.0/0"
+    ],
+    "registry-mirrors": ["https://dockerhub.icu"]
+    }
+    ```
+
+### 构建在线部署依赖
+
+- 收集二进制文件、rpm包、chart包等最后生成一个镜像
+
+   ```shell
+   bke build online-image -f online-artifacts.yaml --arch amd64,arm64 -t .
+   ```
+
+### 构建离线部署制品
+
+- 收集二进制文件、rpm包、chart包等最后生成一个压缩包
+
+    ```shell
+    bke build -f offline-artifacts.yaml -t bke.tar.gz
     ```
 
 ## 其他指令
