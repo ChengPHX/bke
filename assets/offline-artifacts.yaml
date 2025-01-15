@@ -25,7 +25,7 @@ repos:
           - 0.9.0
       - name: k3s
         tag:
-          - v1.25.7-k3s1
+          - v1.25.16-k3s4
       - name: mirrored-pause
         tag:
           - "3.6"
@@ -33,7 +33,7 @@ repos:
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao/kubernetes
-    targetRepo: openfuyao/kubernetes
+    targetRepo: kubernetes/kubernetes
     images:
       - name: coredns
         tag:
@@ -64,12 +64,12 @@ repos:
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao
-    targetRepo: openfuyao
+    targetRepo: kubernetes
     images:
       - name: application-management-service
         tag:
           - latest
-      - name: cluster-api-provider-bke
+      - name: cluster-api-provider-bke  # kubernetes
         tag:
           - latest
       - name: console-service
@@ -118,7 +118,7 @@ repos:
       - name: openfuyao-system-controller
         tag:
           - latest
-      - name: pause
+      - name: pause  # kubernetes base path
         tag:
           - 3.8
       - name: plugin-management-service
@@ -130,14 +130,14 @@ repos:
       - name: web-terminal-service
         tag:
           - latest
-      - name: bke-manifests
+      - name: bke-manifests  #   # kubernetes
         tag:
           - latest
   - architecture: # bke 组件
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao/bke
-    targetRepo: openfuyao/bke
+    targetRepo: kubernetes/bke
     images:
       - name: addons
         tag:
@@ -149,7 +149,7 @@ repos:
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao/brancz
-    targetRepo: openfuyao/brancz
+    targetRepo: kubernetes/brancz
     images:
       - name: kube-rbac-proxy
         tag:
@@ -158,7 +158,7 @@ repos:
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao/busybox
-    targetRepo: openfuyao/busybox
+    targetRepo: kubernetes/busybox
     images:
       - name: busybox
         tag:
@@ -167,7 +167,7 @@ repos:
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao/calico
-    targetRepo: openfuyao/calico
+    targetRepo: kubernetes/calico
     images:
       - name: calico-cni
         tag:
@@ -182,7 +182,7 @@ repos:
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao/cluster-api
-    targetRepo: openfuyao/cluster-api
+    targetRepo: kubernetes/cluster-api
     images:
       - name: cluster-api-controller
         tag:
@@ -197,7 +197,7 @@ repos:
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao/harbor
-    targetRepo: openfuyao/harbor
+    targetRepo: kubernetes/harbor
     images:
       - name: chartmuseum-photon
         tag:
@@ -230,7 +230,7 @@ repos:
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao/ingress-nginx
-    targetRepo: openfuyao/ingress-nginx
+    targetRepo: kubernetes/ingress-nginx
     images:
       - name: controller
         tag:
@@ -242,7 +242,7 @@ repos:
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao/jimmidyson
-    targetRepo: openfuyao/jimmidyson
+    targetRepo: kubernetes/jimmidyson
     images:
       - name: configmap-reload
         tag:
@@ -251,7 +251,7 @@ repos:
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao/kube-state-metrics
-    targetRepo: openfuyao/kube-state-metrics
+    targetRepo: kubernetes/kube-state-metrics
     images:
       - name: kube-state-metrics
         tag:
@@ -260,7 +260,7 @@ repos:
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao/metrics-server
-    targetRepo: openfuyao/metrics-server
+    targetRepo: kubernetes/metrics-server
     images:
       - name: metrics-server
         tag:
@@ -269,7 +269,7 @@ repos:
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao/prometheus-operator
-    targetRepo: openfuyao/prometheus-operator
+    targetRepo: kubernetes/prometheus-operator
     images:
       - name: prometheus-config-reloader
         tag:
@@ -281,7 +281,7 @@ repos:
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao/prometheus
-    targetRepo: openfuyao/prometheus
+    targetRepo: kubernetes/prometheus
     images:
       - name: alertmanager
         tag:
@@ -318,7 +318,7 @@ files:
     files:
       - helm-v3.14.2-linux-amd64.tar.gz
       - helm-v3.14.2-linux-arm64.tar.gz
-  - address: http://182.139.39.10:40080/files/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/opencontainers/runc/releases/download/v1.1.12/
     files:
       - runc-arm64
       - runc-amd64

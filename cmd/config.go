@@ -141,7 +141,8 @@ func init() {
 
 	// Here you will define your flags and configuration settings.
 	configCmd.Flags().StringVarP(&configOption.Directory, "directory", "d", "", "Configuration file Directory")
-	configCmd.Flags().StringVarP(&configOption.Product, "product", "p", "boc4.0-portal", "enum: boc4.0-portal/boc4.0-business/aios2.1-portal/aios2.1-business/aios2.1-all")
+	configCmd.Flags().StringVarP(&configOption.Product, "product", "p", "fuyao-portal",
+		"enum: fuyao-portal/fuyao-business/fuyao-allinone")
 
 	encryptCmd.Flags().StringVarP(&encryptOption.File, "file", "f", "", "bkecluster configuration file")
 	decryptCmd.Flags().StringVarP(&decryptOption.File, "file", "f", "", "bkecluster configuration file")
