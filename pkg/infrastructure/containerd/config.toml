@@ -41,7 +41,7 @@ version = 2
     startup_delay = "100ms"
 
   [plugins."io.containerd.grpc.v1.cri"]
-    disable_apparmor = false
+    disable_apparmor = true
     disable_cgroup = false
     disable_hugetlb_controller = true
     disable_proc_mount = false
