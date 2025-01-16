@@ -4,6 +4,8 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 
 ## 安装集群
 
+### 在线安装
+
 1. 下载并自动安装bkeadm
 
     ```shell
@@ -41,6 +43,65 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
     ```
 
     - 安装集群
+
+    ```shell
+    bke cluster create -f 1mater.yaml
+    ```
+
+### 离线安装
+
+1. 构建离线安装部署包，参考构建部署包
+
+2. 将部署包复制到离线环境引导节点
+
+3. 解压部署包到根目录
+
+    ```shell
+    tar zxvf <部署包名字 eg: bke.tar.gz> -C /
+    ```
+
+4. 关闭引导节点防火墙
+
+    ```shell
+    systemctl stop firewalld && systemctl disable firewalld
+    ```
+
+5. 修改bke安装工具名字并初始化引导节点
+
+    ```shell
+    # 修改安装工具名字
+    ARCH=$(uname -m)
+    case $ARCH in
+    x86_64) ARCH="amd64";;
+    aarch64) ARCH="arm64";;
+    esac
+    mv /usr/bin/bke_$ARCH /usr/bin/bke
+    
+    # 初始化引导节点
+    bke init 
+    ```
+
+6. 修改修改集群配置文件
+
+    ```shell
+    vi /bke/cluster/1master.yaml
+    ```
+
+    - 修改项如下：
+
+    ```yaml
+    nodes:
+    - hostname: master-1  # 修改项
+      ip: 89.0.142.86     # 修改项
+      password: "123456"  # 修改项
+      port: "22"          # 修改项
+      role:
+      - master/node
+      - etcd
+      username: root
+    ```
+
+7. 离线安装集群
 
     ```shell
     bke cluster create -f 1mater.yaml
@@ -89,8 +150,8 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 
 ## 其他指令
 
-- 操作镜像仓库的指令，镜像同步、制作多架构镜像等，命令参考如下：
+- 镜像同步命令参考如下：
 
     ```shell
-    bke registry -h
+    bke registry sync --dest-tls-verify --src-tls-verify  --multi-arch --source  deploy.bocloud.k8s:40443/openfuyao/cluster-api-provider-bke:latest    --target deploy.bocloud.k8s:40443/kubernetes/cluster-api-provider-bke:latest
     ```
