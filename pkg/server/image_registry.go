@@ -6,7 +6,6 @@ import (
 	"os"
 	"time"
 
-	"gitee.com/openfuyao/bkecommon/warehouse"
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/go-connections/nat"
@@ -15,7 +14,9 @@ import (
 	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
 	"gitee.com/openfuyao/bkeadm/pkg/global"
 	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
+	"gitee.com/openfuyao/bkeadm/utils"
 	"gitee.com/openfuyao/bkeadm/utils/log"
+	"gitee.com/openfuyao/bkecommon/warehouse"
 )
 
 func StartImageRegistry(name, image, imageRegistryPort, imageDataDirectory string) error {
@@ -34,7 +35,7 @@ func StartImageRegistry(name, image, imageRegistryPort, imageDataDirectory strin
 		log.BKEFormat(log.ERROR, "Failed to generate config.")
 		return err
 	}
-	err = global.Docker.EnsureImageExists(docker.ImageRef{Image: image})
+	err = global.Docker.EnsureImageExists(docker.ImageRef{Image: image}, utils.RetryOptions{MaxRetry: 3, Delay: 1})
 	if err != nil {
 		return err
 	}
@@ -134,7 +135,7 @@ func startImageRegistryWithContainerd(name, image, imageRegistryPort, imageDataD
 	}
 	err = econd.Run(script)
 	if err != nil {
-		log.BKEFormat(log.WARN, "The image repository service fails to be deployed")
+		log.BKEFormat(log.WARN, fmt.Sprintf("The image repository service fails to be deployed by containerd: %s", err))
 		return err
 	}
 

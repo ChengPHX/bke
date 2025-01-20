@@ -133,16 +133,8 @@ bke start chart
 				return
 			}
 		}
-		username := cmd.Flag("username").Value.String()
-		password := cmd.Flag("password").Value.String()
-		if len(username) == 0 {
-			username = "chart"
-		}
-		if len(password) == 0 {
-			password = "chart"
-		}
 		err := server.StartChartRegistry(cmd.Flag("name").Value.String(), cmd.Flag("image").Value.String(), cmd.Flag("port").Value.String(),
-			data, username, password)
+			data)
 		if err != nil {
 			fmt.Println(err.Error())
 		}
@@ -202,8 +194,6 @@ func init() {
 	chartServerStartCmd.Flags().String("image", utils.DefaultLocalRegistry+utils.DefaultLocalChartRegistry, "image address")
 	chartServerStartCmd.Flags().String("port", utils.DefaultChartRegistryPort, "service Port")
 	chartServerStartCmd.Flags().String("data", "/tmp/chart", "data directory")
-	chartServerStartCmd.Flags().String("username", "chart", "chart username")
-	chartServerStartCmd.Flags().String("password", "chart", "chart password")
 
 	ntpServerStartCmd.Flags().Bool("systemd", false, "systemd service")
 	ntpServerStartCmd.Flags().Bool("foreground", false, "foreground service")

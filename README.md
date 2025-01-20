@@ -75,7 +75,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
     x86_64) ARCH="amd64";;
     aarch64) ARCH="arm64";;
     esac
-    mv /usr/bin/bke_$ARCH /usr/bin/bke
+    mv /usr/bin/bkeadm_linux_$ARCH /usr/bin/bke
     
     # 初始化引导节点
     bke init 
@@ -90,6 +90,24 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
     - 修改项如下：
 
     ```yaml
+   ...
+    addons:
+    - name: kubeproxy
+      param:
+        clusterNetworkMode: calico
+      version: v1.28.8
+    - name: calico
+      param:
+        calicoMode: vxlan
+        ipAutoDetectionMethod: skip-interface=nerdctl*
+      version: v3.25.0
+    - name: coredns
+      version: v1.10.1
+    - name: openfuyao-system-controller
+      param:
+        helmRepo: https://harbor.openfuyao.com/chartrepo/openfuyao  # 修改项，修改为 init节点ip:38080
+      version: latest
+   ...
     nodes:
     - hostname: master-1  # 修改项
       ip: 89.0.142.86     # 修改项
@@ -99,6 +117,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
       - master/node
       - etcd
       username: root
+   ...
     ```
 
 7. 离线安装集群
@@ -130,6 +149,12 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
     ],
     "registry-mirrors": ["https://dockerhub.icu"]
     }
+    ```
+
+    - 修改后重启docker
+
+    ```shell
+    yum restart docker
     ```
 
 ### 构建在线部署依赖

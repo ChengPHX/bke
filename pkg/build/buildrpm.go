@@ -347,7 +347,7 @@ func rpmCentos8Build(registry string, mnt string) error {
 	image := registry + "/centos:8-amd64-build"
 	err := global.Docker.EnsureImageExists(docker.ImageRef{
 		Image: image,
-	})
+	}, utils.RetryOptions{MaxRetry: 3, Delay: 1})
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to pull the mirror %s", err.Error()))
 		return err
@@ -432,7 +432,7 @@ func rpmCentos7Build(registry string, mnt string) error {
 	image := registry + "/centos:7-amd64-build"
 	err := global.Docker.EnsureImageExists(docker.ImageRef{
 		Image: image,
-	})
+	}, utils.RetryOptions{MaxRetry: 3, Delay: 1})
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to pull the mirror %s", err.Error()))
 		return err
@@ -511,7 +511,7 @@ func rpmUbuntu22Build(registry string, mnt string) error {
 	image := registry + "/ubuntu:22-amd64-build"
 	err := global.Docker.EnsureImageExists(docker.ImageRef{
 		Image: image,
-	})
+	}, utils.RetryOptions{MaxRetry: 3, Delay: 1})
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to pull the mirror %s", err.Error()))
 		return err
@@ -578,7 +578,7 @@ func rpmKylinV10Build(registry string, mnt string) error {
 	image := registry + "/centos:7-amd64-build"
 	err := global.Docker.EnsureImageExists(docker.ImageRef{
 		Image: image,
-	})
+	}, utils.RetryOptions{MaxRetry: 3, Delay: 1})
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to pull the mirror %s", err.Error()))
 		return err

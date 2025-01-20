@@ -15,6 +15,7 @@ import (
 	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
 	"gitee.com/openfuyao/bkeadm/pkg/global"
 	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
+	"gitee.com/openfuyao/bkeadm/utils"
 	"gitee.com/openfuyao/bkeadm/utils/log"
 )
 
@@ -29,7 +30,8 @@ func StartNFSServer(name, image, nfsDataDirectory string) error {
 		return nil
 	}
 
-	err = global.Docker.EnsureImageExists(docker.ImageRef{Image: image})
+	err = global.Docker.EnsureImageExists(docker.ImageRef{Image: image},
+		utils.NewRetryOptions(utils.MaxRetryCount, utils.DelayTime))
 	if err != nil {
 		return err
 	}

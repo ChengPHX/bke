@@ -230,7 +230,7 @@ func StartK3sWithDocker(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort
 		k3sImage = fmt.Sprintf("0.0.0.0:%s/%s/%s", imageRepoPort, bkecommon.ImageRegistryKubernetes, k3sImage)
 		k3sPause = fmt.Sprintf("%s:443/%s/%s", imageRepo, bkecommon.ImageRegistryKubernetes, k3sPause)
 	}
-	err := global.Docker.EnsureImageExists(docker.ImageRef{Image: k3sImage})
+	err := global.Docker.EnsureImageExists(docker.ImageRef{Image: k3sImage}, utils.RetryOptions{MaxRetry: 3, Delay: 1})
 	if err != nil {
 		return err
 	}

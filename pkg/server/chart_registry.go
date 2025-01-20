@@ -3,28 +3,32 @@ package server
 import (
 	"context"
 	"fmt"
+	"time"
+
 	econd "gitee.com/openfuyao/bkeadm/pkg/executor/containerd"
 	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
 	"gitee.com/openfuyao/bkeadm/pkg/global"
 	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
+	"gitee.com/openfuyao/bkeadm/utils"
 	"gitee.com/openfuyao/bkeadm/utils/log"
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/go-connections/nat"
-	"time"
 )
 
-func StartChartRegistry(name, image, chartRegistryPort, chartDataDirectory, username, password string) error {
+// StartChartRegistry starts the chart repository service.
+func StartChartRegistry(name, image, chartRegistryPort, chartDataDirectory string) error {
 	var err error
 	if infrastructure.IsContainerd() && !infrastructure.IsDocker() {
-		return startChartRegistryWithContainerd(name, image, chartRegistryPort, chartDataDirectory, username, password)
+		return startChartRegistryWithContainerd(name, image, chartRegistryPort, chartDataDirectory)
 	}
 
 	if !infrastructure.IsDocker() {
 		log.BKEFormat(log.ERROR, "docker or containerd runtime not found.")
 		return nil
 	}
-	err = global.Docker.EnsureImageExists(docker.ImageRef{Image: image})
+	err = global.Docker.EnsureImageExists(docker.ImageRef{Image: image},
+		utils.NewRetryOptions(utils.MaxRetryCount, utils.DelayTime))
 	if err != nil {
 		return err
 	}
@@ -44,8 +48,7 @@ func StartChartRegistry(name, image, chartRegistryPort, chartDataDirectory, user
 			ExposedPorts: map[nat.Port]struct{}{
 				"8080/tcp": {},
 			},
-			Env: []string{"DEBUG=true", "STORAGE=local", "STORAGE_LOCAL_ROOTDIR=/charts",
-				fmt.Sprintf("BASIC_AUTH_USER=%s", username), fmt.Sprintf("BASIC_AUTH_PASS=%s", password)},
+			Env: []string{"DEBUG=true", "STORAGE=local", "STORAGE_LOCAL_ROOTDIR=/charts"},
 		},
 		&container.HostConfig{
 			Mounts: []mount.Mount{
@@ -90,7 +93,7 @@ func StartChartRegistry(name, image, chartRegistryPort, chartDataDirectory, user
 	return nil
 }
 
-func startChartRegistryWithContainerd(name, image, chartRegistryPort, chartDataDirectory, username, password string) error {
+func startChartRegistryWithContainerd(name, image, chartRegistryPort, chartDataDirectory string) error {
 	err := econd.EnsureImageExists(image)
 	if err != nil {
 		return err
@@ -109,7 +112,6 @@ func startChartRegistryWithContainerd(name, image, chartRegistryPort, chartDataD
 		"run", "-d", fmt.Sprintf("--name=%s", name),
 		"-p", fmt.Sprintf("%s:8080", chartRegistryPort),
 		"-e", "DEBUG=true", "-e", "STORAGE=local", "-e", "STORAGE_LOCAL_ROOTDIR=/charts",
-		"-e", fmt.Sprintf("BASIC_AUTH_USER=%s", username), "-e", fmt.Sprintf("BASIC_AUTH_PASS=%s", password),
 		"--restart=always",
 		"-v", fmt.Sprintf("%s:/charts", chartDataDirectory),
 		image,

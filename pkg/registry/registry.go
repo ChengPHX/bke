@@ -291,7 +291,8 @@ func syncRepoImage(newOp Options, arch []string) error {
 	if err == nil {
 		return nil
 	}
-	log.BKEFormat(log.WARN, fmt.Sprintf("Sync image %s to %s error %s", imageAddress, targetAddress, err.Error()))
+	log.BKEFormat(log.WARN, fmt.Sprintf("Sync image %s to %s error %s by regitry", imageAddress, targetAddress,
+		err.Error()))
 	img := []ImageArch{}
 	op.MultiArch = false
 	for _, ar := range arch {
@@ -299,7 +300,8 @@ func syncRepoImage(newOp Options, arch []string) error {
 		op.Source = imageAddress + "-" + ar
 		op.Target = targetAddress + "-" + ar
 		if err := CopyRegistry(op); err != nil {
-			log.BKEFormat(log.ERROR, fmt.Sprintf("Sync image %s to %s error %s", imageAddress, targetAddress, err.Error()))
+			log.BKEFormat(log.ERROR, fmt.Sprintf("Sync image %s to %s error %s , arch %s", imageAddress,
+				targetAddress, ar, err.Error()))
 			return err
 		}
 		img = append(img, ImageArch{
@@ -394,11 +396,13 @@ func CopyRegistry(op Options) error {
 			OciEncryptConfig:                 encConfig,
 		})
 		if err != nil {
+			log.BKEFormat(log.ERROR, fmt.Sprintf("exec sync image %s to %s error %s", imageAddress,
+				targetAddress, err.Error()))
 			return err
 		}
 		return nil
 	}, &retry.Options{
-		MaxRetry: 5,
+		MaxRetry: 9,
 		Delay:    1,
 	})
 }

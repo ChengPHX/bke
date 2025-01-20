@@ -4,14 +4,18 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	"os"
+	"strings"
+	"time"
+
 	"github.com/containers/image/v5/docker"
 	"github.com/containers/image/v5/image"
 	_ "github.com/containers/image/v5/image"
 	"github.com/containers/image/v5/transports/alltransports"
 	"github.com/containers/image/v5/types"
-	"os"
-	"strings"
+
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 )
 
 const (
@@ -278,12 +282,13 @@ func IsMultiArchManifests(verify bool, imageName string) bool {
 		log.Error(err)
 		return false
 	}
-	imageSource, err := ref.NewImageSource(ctx, destinationCtx)
+	imageSource, err := getNewImageSource(ref, ctx, destinationCtx,
+		utils.NewRetryOptions(utils.MaxRetryCount, utils.DelayTime))
 	if err != nil {
 		log.Error(err)
 		return false
 	}
-	rawManifest, _, err := imageSource.GetManifest(ctx, nil)
+	rawManifest, _, err := getManifest(imageSource, ctx, utils.NewRetryOptions(utils.MaxRetryCount, utils.DelayTime))
 	if err != nil {
 		log.Error(err)
 		return false
@@ -298,4 +303,39 @@ func IsMultiArchManifests(verify bool, imageName string) bool {
 		return false
 	}
 	return true
+}
+
+func getNewImageSource(ref types.ImageReference, ctx context.Context, destinationCtx *types.SystemContext,
+	options utils.RetryOptions) (types.ImageSource, error) {
+	var imageSource types.ImageSource
+	var err error
+
+	for i := 0; i < options.MaxRetry; i++ {
+		imageSource, err = ref.NewImageSource(ctx, destinationCtx)
+		if err == nil {
+			break
+		}
+		log.Error(fmt.Sprintf("failed to get new image source: %v, retrying...", err))
+		time.Sleep(options.Delay)
+	}
+
+	return imageSource, nil
+}
+
+func getManifest(imageSource types.ImageSource, ctx context.Context,
+	options utils.RetryOptions) ([]byte, string, error) {
+	var rawManifest []byte
+	var mediaType string
+	var err error
+
+	for i := 0; i < options.MaxRetry; i++ {
+		rawManifest, mediaType, err = imageSource.GetManifest(ctx, nil)
+		if err == nil {
+			break
+		}
+		log.Error(fmt.Sprintf("failed to get manifest: %v, retrying...", err))
+		time.Sleep(options.Delay)
+	}
+
+	return rawManifest, mediaType, err
 }

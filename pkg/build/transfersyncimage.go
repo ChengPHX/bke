@@ -32,27 +32,26 @@ func buildRegistry(source string, arch []string) error {
 	for _, ar := range arch {
 		imageAddress := source
 		log.BKEFormat(log.INFO, fmt.Sprintf("Try pulling away the mirror image %s", imageAddress))
-		if err = global.Docker.Pull(docker.ImageRef{
-			Image:    imageAddress,
-			Platform: ar,
-		}); err != nil {
+		if err = global.Docker.Pull(docker.ImageRef{Image: imageAddress, Platform: ar},
+			utils.RetryOptions{MaxRetry: 3, Delay: 1}); err != nil {
 			log.BKEFormat(log.WARN, fmt.Sprintf("Failed to pull the mirror %s", err.Error()))
 			imageAddress = source + "-" + ar
 			log.BKEFormat(log.INFO, fmt.Sprintf("Try pulling away the mirror image %s", imageAddress))
-			if err = global.Docker.Pull(docker.ImageRef{
-				Image:    imageAddress,
-				Platform: ar,
-			}); err != nil {
+			if err = global.Docker.Pull(docker.ImageRef{Image: imageAddress, Platform: ar},
+				utils.RetryOptions{MaxRetry: 3, Delay: 1}); err != nil {
 				log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to pull the mirror %s", err.Error()))
 				return err
 			}
 		}
 		if err = global.Docker.Tag(imageAddress, utils.DefaultLocalImageRegistry); err != nil {
-			log.BKEFormat(log.ERROR, fmt.Sprintf("docker tag %s %s error: %v", imageAddress, utils.DefaultLocalImageRegistry, err))
+			log.BKEFormat(log.ERROR, fmt.Sprintf("docker tag %s %s error: %v", imageAddress,
+				utils.DefaultLocalImageRegistry, err))
 			return err
 		}
-		if err = global.Docker.Save(utils.DefaultLocalImageRegistry, fmt.Sprintf("%s/%s-%s", bke, utils.ImageFile, ar)); err != nil {
-			log.BKEFormat(log.ERROR, fmt.Sprintf("docker save %s %s error: %v", utils.DefaultLocalImageRegistry, fmt.Sprintf("%s/%s-%s", bke, utils.ImageFile, ar), err))
+		imageName := fmt.Sprintf("%s/%s-%s", bke, utils.ImageFile, ar)
+		if err = global.Docker.Save(utils.DefaultLocalImageRegistry, imageName); err != nil {
+			log.BKEFormat(log.ERROR, fmt.Sprintf("docker save %s %s error: %v", utils.DefaultLocalImageRegistry,
+				fmt.Sprintf("%s/%s-%s", bke, utils.ImageFile, ar), err))
 			return err
 		}
 		if err = global.Docker.Remove(docker.ImageRef{Image: imageAddress}); err != nil {
@@ -167,7 +166,7 @@ func syncImage(source, target string, arch []string, imageChan chan<- docker.Ima
 		if err = global.Docker.Pull(docker.ImageRef{
 			Image:    imageAddress,
 			Platform: arch[0],
-		}); err != nil {
+		}, utils.RetryOptions{MaxRetry: 3, Delay: 1}); err != nil {
 			log.BKEFormat(log.WARN, fmt.Sprintf("Failed to pull the mirror %s", err.Error()))
 			if strings.Contains(imageAddress, fmt.Sprintf("-%s-", arch[0])) {
 				return err
@@ -177,7 +176,7 @@ func syncImage(source, target string, arch []string, imageChan chan<- docker.Ima
 			if err = global.Docker.Pull(docker.ImageRef{
 				Image:    imageAddress,
 				Platform: arch[0],
-			}); err != nil {
+			}, utils.RetryOptions{MaxRetry: 3, Delay: 1}); err != nil {
 				log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to pull the mirror %s", err.Error()))
 				return err
 			}
@@ -188,18 +187,13 @@ func syncImage(source, target string, arch []string, imageChan chan<- docker.Ima
 		}
 		pushImageCount += 1
 		imageChan <- docker.ImageRef{Image: target, Platform: arch[0]}
-		//if err = global.Docker.Push(docker.ImageRef{Image: target, Platform: arch[0]}); err != nil {
-		//	log.BKEFormat(log.ERROR, fmt.Sprintf("docker push %s error: %v", target, err))
-		//	return err
-		//}
-		//log.BKEFormat(log.INFO, fmt.Sprintf("docker push %s", target))
 		needRemoveImage = append(needRemoveImage, imageAddress)
 		needRemoveImage = append(needRemoveImage, target)
 		return nil
 	}
 	// More than architecture
 	manifestCreateCmd := fmt.Sprintf("docker manifest create --insecure %s", target)
-	manifestAnnotate := []string{}
+	var manifestAnnotate []string
 	for _, ar := range arch {
 		imageAddress := source
 		if strings.Contains(imageAddress, cut) {
@@ -209,7 +203,7 @@ func syncImage(source, target string, arch []string, imageChan chan<- docker.Ima
 		if err = global.Docker.Pull(docker.ImageRef{
 			Image:    imageAddress,
 			Platform: ar,
-		}); err != nil {
+		}, utils.RetryOptions{MaxRetry: 3, Delay: 1}); err != nil {
 			log.BKEFormat(log.WARN, fmt.Sprintf("Failed to pull the mirror %s", err.Error()))
 			if strings.Contains(imageAddress, fmt.Sprintf("-%s-", ar)) {
 				return err
@@ -219,7 +213,7 @@ func syncImage(source, target string, arch []string, imageChan chan<- docker.Ima
 			if err = global.Docker.Pull(docker.ImageRef{
 				Image:    imageAddress,
 				Platform: ar,
-			}); err != nil {
+			}, utils.RetryOptions{MaxRetry: 3, Delay: 1}); err != nil {
 				log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to pull the mirror %s", err.Error()))
 				return err
 			}

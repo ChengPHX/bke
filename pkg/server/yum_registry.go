@@ -3,15 +3,17 @@ package server
 import (
 	"context"
 	"fmt"
+	"time"
+
 	econd "gitee.com/openfuyao/bkeadm/pkg/executor/containerd"
 	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
 	"gitee.com/openfuyao/bkeadm/pkg/global"
 	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
+	"gitee.com/openfuyao/bkeadm/utils"
 	"gitee.com/openfuyao/bkeadm/utils/log"
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/go-connections/nat"
-	"time"
 )
 
 func StartYumRegistry(name, image, yumRegistryPort, yumDataDirectory string) error {
@@ -25,7 +27,8 @@ func StartYumRegistry(name, image, yumRegistryPort, yumDataDirectory string) err
 		return nil
 	}
 
-	err = global.Docker.EnsureImageExists(docker.ImageRef{Image: image})
+	err = global.Docker.EnsureImageExists(docker.ImageRef{Image: image},
+		utils.NewRetryOptions(utils.MaxRetryCount, utils.DelayTime))
 	if err != nil {
 		return err
 	}

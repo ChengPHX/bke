@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 
 	"gitee.com/openfuyao/bkeadm/utils"
 	"gitee.com/openfuyao/bkeadm/utils/log"
@@ -21,6 +22,7 @@ import (
 	specs "github.com/opencontainers/image-spec/specs-go/v1"
 )
 
+// DockerClient is the interface for Docker client.
 type DockerClient interface {
 	GetClient() *dockerapi.Client
 	ImageList() ([]ImageRef, error)
@@ -28,10 +30,10 @@ type DockerClient interface {
 	Load(imageFile string) (string, error)
 	Save(image, path string) error
 	Tag(srcImage, targetImage string) error
-	Pull(image ImageRef) error
+	Pull(image ImageRef, options utils.RetryOptions) error
 	Push(image ImageRef) error
 	Remove(ref ImageRef) error
-	EnsureImageExists(image ImageRef) error
+	EnsureImageExists(image ImageRef, options utils.RetryOptions) error
 
 	Run(config *container.Config, hostConfig *container.HostConfig, networkingConfig *network.NetworkingConfig, platform *specs.Platform, containerName string) error
 	ContainerStop(containerId string) error
@@ -186,7 +188,43 @@ func (c *Client) Load(image string) (string, error) {
 	return imageSource, nil
 }
 
-func (c *Client) Pull(image ImageRef) error {
+func (c *Client) imagePull(image string, imagePullOptions types.ImagePullOptions,
+	retryOptions utils.RetryOptions) (io.ReadCloser, error) {
+	var reader io.ReadCloser
+	var err error
+
+	for i := 0; i < retryOptions.MaxRetry; i++ {
+		reader, err = c.Client.ImagePull(c.ctx, image, imagePullOptions)
+		if err == nil {
+			return reader, nil
+		}
+		log.BKEFormat(log.WARN, fmt.Sprintf("Image %s pull failed: %v, retrying (%d/%d)...", image, err, i+1,
+			retryOptions.MaxRetry))
+		time.Sleep(retryOptions.Delay * time.Second)
+	}
+
+	return nil, fmt.Errorf("failed to pull image %s after %d attempts: %w", image, retryOptions.MaxRetry, err)
+}
+
+func (c *Client) imageInspectWithRaw(image string, retryOptions utils.RetryOptions) (types.ImageInspect, error) {
+	var inspect types.ImageInspect
+	var err error
+
+	for i := 0; i < retryOptions.MaxRetry; i++ {
+		inspect, _, err = c.Client.ImageInspectWithRaw(c.ctx, image)
+		if err == nil {
+			return inspect, nil
+		}
+		log.BKEFormat(log.WARN, fmt.Sprintf("Image %s inspect failed: %v, retrying (%d/%d)...", image, err, i+1,
+			retryOptions.MaxRetry))
+		time.Sleep(retryOptions.Delay * time.Second)
+	}
+
+	return inspect, fmt.Errorf("failed to inspect image %s after %d attempts: %w", image, retryOptions.MaxRetry, err)
+}
+
+// Pull pulls the image from the registry.
+func (c *Client) Pull(image ImageRef, retryOptions utils.RetryOptions) error {
 	imagePullOptions := types.ImagePullOptions{}
 	if len(image.Username) != 0 && len(image.Password) != 0 {
 		authConfig := types.AuthConfig{
@@ -204,7 +242,7 @@ func (c *Client) Pull(image ImageRef) error {
 		imagePullOptions.Platform = image.Platform
 	}
 
-	reader, err := c.Client.ImagePull(c.ctx, image.Image, imagePullOptions)
+	reader, err := c.imagePull(image.Image, imagePullOptions, retryOptions)
 	if err != nil {
 		return err
 	}
@@ -216,7 +254,7 @@ func (c *Client) Pull(image ImageRef) error {
 	_, _ = io.Copy(wt, reader)
 	_ = wt.Flush()
 	if image.Platform != "" {
-		inspect, _, err := c.Client.ImageInspectWithRaw(c.ctx, image.Image)
+		inspect, err := c.imageInspectWithRaw(image.Image, retryOptions)
 		if err != nil {
 			return err
 		}
@@ -228,6 +266,7 @@ func (c *Client) Pull(image ImageRef) error {
 	return nil
 }
 
+// Push pushes the image to the registry.
 func (c *Client) Push(image ImageRef) error {
 	authConfig := types.AuthConfig{
 		Username: image.Username,
@@ -257,6 +296,7 @@ func (c *Client) Push(image ImageRef) error {
 	return nil
 }
 
+// Remove removes the image from the local registry.
 func (c *Client) Remove(ref ImageRef) error {
 	_, err := c.Client.ImageRemove(c.ctx, ref.Image, types.ImageRemoveOptions{Force: true})
 	if err != nil {
@@ -265,6 +305,7 @@ func (c *Client) Remove(ref ImageRef) error {
 	return nil
 }
 
+// Run runs the container.
 func (c *Client) Run(config *container.Config, hostConfig *container.HostConfig, networkingConfig *network.NetworkingConfig, platform *specs.Platform, containerName string) error {
 	resp, err := c.Client.ContainerCreate(c.ctx, config, hostConfig, networkingConfig, platform, containerName)
 	if err != nil {
@@ -279,11 +320,15 @@ func (c *Client) Run(config *container.Config, hostConfig *container.HostConfig,
 	return nil
 }
 
-func (c *Client) EnsureImageExists(image ImageRef) error {
-	imageInspect, _, _ := c.Client.ImageInspectWithRaw(c.ctx, image.Image)
+// EnsureImageExists ensures the image exists in the local registry.
+func (c *Client) EnsureImageExists(image ImageRef, retryOptions utils.RetryOptions) error {
+	imageInspect, err := c.imageInspectWithRaw(image.Image, retryOptions)
+	if err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("Get image %s inspect failed: %v", image.Image, err))
+	}
 	if imageInspect.ID == "" {
 		log.BKEFormat(log.INFO, fmt.Sprintf("Image %s is downloading", image.Image))
-		err := c.Pull(image)
+		err := c.Pull(image, retryOptions)
 		if err != nil {
 			return err
 		}
@@ -291,6 +336,7 @@ func (c *Client) EnsureImageExists(image ImageRef) error {
 	return nil
 }
 
+// EnsureContainerRun ensures the container exists and running.
 func (c *Client) EnsureContainerRun(containerId string) (bool, error) {
 	containerInfo, _ := c.Client.ContainerInspect(c.ctx, containerId)
 	// Check whether the mirror warehouse already exists
