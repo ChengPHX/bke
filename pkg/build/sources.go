@@ -133,13 +133,13 @@ func buildBkeBinary() (string, error) {
 	}
 	bkeBinaryList := []string{}
 	for _, f := range files {
-		if f.Name() == "bke" || strings.HasPrefix(f.Name(), "bke_") {
+		if f.Name() == "bke" || strings.HasPrefix(f.Name(), "bkeadm_") || strings.HasPrefix(f.Name(), "bke_") {
 			bkeBinaryList = append(bkeBinaryList, f.Name())
 		}
 	}
 	if len(bkeBinaryList) == 0 {
-		log.BKEFormat(log.ERROR, "The files list must contain bke.")
-		return version, errors.New("The files list must contain bke. ")
+		log.BKEFormat(log.ERROR, "The files list must contain bke")
+		return version, errors.New("the files list must contain bke binary file")
 	}
 
 	if len(bkeBinaryList) == 1 {
@@ -176,6 +176,7 @@ func buildBkeBinary() (string, error) {
 			version, _ = global.Command.ExecuteCommandWithOutput("sh", "-c", fmt.Sprintf("%s version only", targetBKE))
 		}
 	}
+	log.BKEFormat(log.INFO, fmt.Sprintf("The bke binary file version is %s", version))
 	return version, nil
 }
 

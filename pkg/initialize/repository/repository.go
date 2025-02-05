@@ -208,19 +208,15 @@ func ChartServer(imageRegistryPort, chartRegistryPort, otherRepo string) error {
 	if otherRepo != "" {
 		image = fmt.Sprintf("%s%s", otherRepo, utils.DefaultLocalChartRegistry)
 	}
-	username := "chart"
-	password := "chart"
-	global.CustomExtra["chart_username"] = username
-	global.CustomExtra["chart_password"] = password
 
-	err := server.StartChartRegistry(utils.LocalChartRegistryName, image, chartRegistryPort, chartDataDirectory, username, password)
+	err := server.StartChartRegistry(utils.LocalChartRegistryName, image, chartRegistryPort, chartDataDirectory)
 	if err != nil {
 		log.BKEFormat(log.WARN, fmt.Sprintf("Start chart registry failed, %s", err.Error()))
 		_ = server.RemoveChartRegistry(utils.LocalChartRegistryName)
 		for i := 0; i < 3; i++ {
 			log.BKEFormat(log.INFO, "Retrying to start chart registry...")
 			time.Sleep(2 * time.Second)
-			err = server.StartChartRegistry(utils.LocalChartRegistryName, image, chartRegistryPort, chartDataDirectory, username, password)
+			err = server.StartChartRegistry(utils.LocalChartRegistryName, image, chartRegistryPort, chartDataDirectory)
 			if err == nil {
 				return nil
 			} else {

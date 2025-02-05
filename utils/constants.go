@@ -15,7 +15,7 @@ const (
 	LocalNFSRegistryName      = "bocloud_nfs_registry"
 	DefaultLocalImageRegistry = "registry:2.8.1"
 	DefaultLocalYumRegistry   = "nginx_yum_repo:1.23.0-alpine"
-	DefaultLocalChartRegistry = "chartmuseum:0.15.0"
+	DefaultLocalChartRegistry = "chartmuseum:v0.16.2"
 	DefaultLocalNFSRegistry   = "nfs-server-alpine:0.9.0"
 
 	DefaultChartRegistryPort = "38080"
@@ -40,4 +40,11 @@ const (
 
 const (
 	KylinDocker = "docker-24.0.7-kylin-{.arch}.tar.gz"
+)
+
+const (
+	// MaxRetryCount defines the maximum retry count for retryable operations.
+	MaxRetryCount = 3
+	// DelayTime defines the delay time between retries.
+	DelayTime = 1
 )

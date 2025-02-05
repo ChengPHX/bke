@@ -61,14 +61,15 @@ func (o *Options) Build() {
 		defer wg.Done()
 		log.BKEFormat("step.3", "Collect host dependency packages and package files")
 		if err = buildRpms(cfg, stopChan); err != nil {
-			log.BKEFormat(log.ERROR, fmt.Sprintf("Build failures %s", err.Error()))
+			log.BKEFormat(log.ERROR, fmt.Sprintf("Build failures %s when collecting host dependency packages "+
+				"and package files", err.Error()))
 			errNumber++
 			closeChanStruct(stopChan)
 			return
 		}
 		log.BKEFormat("step.4", "Collect the bke binary file")
 		if version, err = buildBkeBinary(); err != nil || len(version) == 0 {
-			log.BKEFormat(log.ERROR, "Collect the bke binary file failed")
+			log.BKEFormat(log.ERROR, "Collect the bke binary file failed, get bke version number failed")
 			if err != nil {
 				log.BKEFormat(log.ERROR, err.Error())
 			}
@@ -82,7 +83,7 @@ func (o *Options) Build() {
 		defer wg.Done()
 		log.BKEFormat("step.5", "Collect the required image files")
 		if err = buildRegistry(cfg.Registry.ImageAddress, cfg.Registry.Architecture); err != nil {
-			log.BKEFormat(log.ERROR, fmt.Sprintf("Build failures %s", err.Error()))
+			log.BKEFormat(log.ERROR, fmt.Sprintf("Build failures %s when collecting image files", err.Error()))
 			errNumber++
 			closeChanStruct(stopChan)
 			return
@@ -90,7 +91,8 @@ func (o *Options) Build() {
 		log.BKEFormat("step.6", "Collect images from the source repository to the target repository")
 		if o.Strategy == "docker" {
 			if err = buildRepo(cfg, stopChan); err != nil {
-				log.BKEFormat(log.ERROR, fmt.Sprintf("Build failures %s", err.Error()))
+				log.BKEFormat(log.ERROR, fmt.Sprintf("Build failures %s when collecting images from the "+
+					"source repository to the target repository by docker", err.Error()))
 				errNumber++
 				closeChanStruct(stopChan)
 				return
@@ -98,7 +100,8 @@ func (o *Options) Build() {
 		}
 		if o.Strategy == "registry" {
 			if err = syncRepo(cfg, stopChan); err != nil {
-				log.BKEFormat(log.ERROR, fmt.Sprintf("Build failures %s", err.Error()))
+				log.BKEFormat(log.ERROR, fmt.Sprintf("Build failures %s when collecting images from the "+
+					"source repository to the target repository by registry", err.Error()))
 				errNumber++
 				closeChanStruct(stopChan)
 				return
@@ -131,6 +134,7 @@ func (o *Options) Build() {
 			strings.Join(cfg.Registry.Architecture, "-"), time.Now().Format("20060102150405")))
 	}
 	if err = compressedPackage(cfg, o.Target); err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to compress the package error is%s", err.Error()))
 		return
 	}
 	log.BKEFormat("step.8", fmt.Sprintf("Packaging complete %s", o.Target))
@@ -153,12 +157,6 @@ func compressedPackage(cfg *BuildConfig, target string) error {
 		return err
 	}
 	if err = global.TarGZ(packages, target); err != nil {
-		return err
-	}
-	//if err = utils.Tar(packages, target, false); err != nil {
-	//	return err
-	//}
-	if err = os.RemoveAll(packages); err != nil {
 		return err
 	}
 	return nil

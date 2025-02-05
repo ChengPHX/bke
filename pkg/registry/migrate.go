@@ -3,13 +3,15 @@ package registry
 import (
 	"bufio"
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
-	"gitee.com/openfuyao/bkeadm/utils/log"
 	"os"
 	"runtime"
 	"strings"
+
+	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
+	"gitee.com/openfuyao/bkeadm/pkg/global"
+	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
+	"gitee.com/openfuyao/bkeadm/utils"
+	"gitee.com/openfuyao/bkeadm/utils/log"
 )
 
 var (
@@ -82,14 +84,14 @@ func syncImage(source, target string, arch []string) error {
 		if err = global.Docker.Pull(docker.ImageRef{
 			Image:    imageAddress,
 			Platform: arch[0],
-		}); err != nil {
+		}, utils.RetryOptions{MaxRetry: 3, Delay: 1}); err != nil {
 			log.BKEFormat(log.NIL, fmt.Sprintf("Failed to pull the mirror %s", err.Error()))
 			imageAddress = source + "-" + arch[0]
 			log.BKEFormat(log.NIL, fmt.Sprintf("Try pulling away the mirror image %s", imageAddress))
 			if err = global.Docker.Pull(docker.ImageRef{
 				Image:    imageAddress,
 				Platform: arch[0],
-			}); err != nil {
+			}, utils.RetryOptions{MaxRetry: 3, Delay: 1}); err != nil {
 				log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to pull the mirror %s", err.Error()))
 				return err
 			}
@@ -111,21 +113,21 @@ func syncImage(source, target string, arch []string) error {
 	}
 	// More than architecture
 	manifestCreateCmd := fmt.Sprintf("docker manifest create --insecure %s", target)
-	manifestAnnotate := []string{}
+	var manifestAnnotate []string
 	for _, ar := range arch {
 		imageAddress := source
 		log.BKEFormat(log.NIL, fmt.Sprintf("Try pulling away the mirror image %s", imageAddress))
 		if err = global.Docker.Pull(docker.ImageRef{
 			Image:    imageAddress,
 			Platform: ar,
-		}); err != nil {
+		}, utils.RetryOptions{MaxRetry: 3, Delay: 1}); err != nil {
 			log.BKEFormat(log.NIL, fmt.Sprintf("Failed to pull the mirror %s", err.Error()))
 			imageAddress = source + "-" + ar
 			log.BKEFormat(log.NIL, fmt.Sprintf("Try pulling away the mirror image %s", imageAddress))
 			if err = global.Docker.Pull(docker.ImageRef{
 				Image:    imageAddress,
 				Platform: ar,
-			}); err != nil {
+			}, utils.RetryOptions{MaxRetry: 3, Delay: 1}); err != nil {
 				log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to pull the mirror %s", err.Error()))
 				return err
 			}
