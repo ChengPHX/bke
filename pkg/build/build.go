@@ -9,6 +9,7 @@ import (
 	"gopkg.in/yaml.v3"
 	"os"
 	"path"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -156,7 +157,10 @@ func compressedPackage(cfg *BuildConfig, target string) error {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Unable to delete temporary file %s", err.Error()))
 		return err
 	}
-	if err = global.TarGZ(packages, target); err != nil {
+	if strings.Contains(target, "/") {
+		target = filepath.Join(pwd, target)
+	}
+	if err = global.TaeGZWithoutChangeFile(packages, target); err != nil {
 		return err
 	}
 	return nil

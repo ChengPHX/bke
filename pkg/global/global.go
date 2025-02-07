@@ -38,8 +38,6 @@ func init() {
 	}
 	if Workspace == "" {
 		Workspace = "/bke"
-		//c, _ := os.Getwd()
-		//workspace = filepath.Dir(c)
 	}
 	if !utils.Exists(Workspace + "/tmpl") {
 		_ = os.MkdirAll(Workspace+"/tmpl", 0644)
@@ -55,6 +53,17 @@ func init() {
 
 func TarGZ(prefix, target string) error {
 	output, err := Command.ExecuteCommandWithOutput("sh", "-c", fmt.Sprintf("cd %s && tar --use-compress-program=pigz -cf %s .", prefix, target))
+	if err != nil {
+		return errors.New(output + err.Error())
+	}
+	return nil
+}
+
+// TaeGZWithoutChangeFile tar gz without change file
+func TaeGZWithoutChangeFile(prefix, target string) error {
+	cmd := fmt.Sprintf("cd %s && tar --use-compress-program=pigz -cf %s . --warning=no-file-changed --ignore-failed-read",
+		prefix, target)
+	output, err := Command.ExecuteCommandWithOutput("sh", "-c", cmd)
 	if err != nil {
 		return errors.New(output + err.Error())
 	}
