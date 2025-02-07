@@ -60,6 +60,8 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
     tar zxvf <部署包名字 eg: bke.tar.gz> -C /
     ```
 
+    > 要求解压后根目录存储空间大于29GB，否则不能初始化成功
+
 4. 关闭引导节点防火墙
 
     ```shell
@@ -105,7 +107,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
       version: v1.10.1
     - name: openfuyao-system-controller
       param:
-        helmRepo: https://harbor.openfuyao.com/chartrepo/openfuyao  # 修改项，修改为 init节点ip:38080
+        helmRepo: https://harbor.openfuyao.com/chartrepo/openfuyao  # 修改项，修改为 http://init节点ip:38080
       version: latest
    ...
     nodes:
@@ -154,7 +156,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
     - 修改后重启docker
 
     ```shell
-    yum restart docker
+    systemctl restart docker
     ```
 
 ### 构建在线部署依赖
@@ -167,7 +169,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 
 ### 构建离线部署制品
 
-- 收集二进制文件、rpm包、chart包等最后生成一个压缩包
+- 收集二进制文件、rpm包、chart包等最后生成一个压缩包，offline-artifacts.yaml请使用[assets文件夹下offline-artifacts.yaml文件](./assets/offline-artifacts.yaml)
 
     ```shell
     bke build -f offline-artifacts.yaml -t bke.tar.gz
