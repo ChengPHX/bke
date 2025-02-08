@@ -130,6 +130,8 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 
 ## 构建部署包
 
+- 要求构建机器已安装tar、pigz工具与bkeadm  
+- 要求构建机器已删除/bke目录  
 - 要求构建在线部署依赖环境提前安装好docker与buildx，可参考[docker官方文档](https://docs.docker.com/engine/install/)安装  
 - 要求构建离线部署制品环境提前安装好docker  
 - 完成docker安装后需要在docker配置文件中增加如下配置：
