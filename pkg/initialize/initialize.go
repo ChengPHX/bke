@@ -125,9 +125,9 @@ func (op *Options) Validate() error {
 				global.Workspace))
 		}
 	} else {
-		if free/1024/1024/1024 < 29 {
-			return errors.New(fmt.Sprintf("The available space of the working directory %s is less than 29 GB",
-				global.Workspace))
+		if free/1024/1024/1024 < utils.MinDiskSpace {
+			return errors.New(fmt.Sprintf("The available space of the working directory %s is less than %s GB",
+				global.Workspace, utils.MinDiskSpace))
 		}
 	}
 

@@ -47,4 +47,6 @@ const (
 	MaxRetryCount = 3
 	// DelayTime defines the delay time between retries.
 	DelayTime = 1
+	// MinDiskSpace defines the minimum disk space required for the init operation.
+	MinDiskSpace = 20
 )
