@@ -8,7 +8,7 @@ repos:
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao
-    targetRepo: openfuyao
+    targetRepo: kubernetes
     images:
       - name: registry
         tag:
@@ -24,14 +24,14 @@ files:
     files:
       - kubectl-v1.29.1-amd64
       - kubectl-v1.28.8-amd64
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v1.6.16/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v1.7.14-bke/
     files:
-      - containerd-1.6.16-linux-amd64.tar.gz
-      - containerd-1.6.16-linux-arm64.tar.gz
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containernetworking/plugins/releases/download/v1.2.0/
+      - containerd-1.7.14-linux-amd64.tar.gz
+      - containerd-1.7.14-linux-arm64.tar.gz
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containernetworking/plugins/releases/download/v1.4.1/
     files:
-      - cni-plugins-linux-amd64-v1.2.0.tgz
-      - cni-plugins-linux-arm64-v1.2.0.tgz
+      - cni-plugins-linux-amd64-v1.4.1.tgz
+      - cni-plugins-linux-arm64-v1.4.1.tgz
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/helm/releases/download/v3.14.2/
     files:
       - helm-v3.14.2-linux-amd64.tar.gz

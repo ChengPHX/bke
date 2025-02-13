@@ -167,7 +167,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 - 收集二进制文件、rpm包、chart包等最后生成一个镜像
 
    ```shell
-   bke build online-image -f online-artifacts.yaml --arch amd64,arm64 -t .
+   bke build online-image -f online-artifacts.yaml --arch amd64,arm64 -t harbor.openfuyao.com/openfuyao/bke-online-installed:latest
    ```
 
 ### 构建离线部署制品

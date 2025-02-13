@@ -138,6 +138,7 @@ repos:
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao/bke
     targetRepo: kubernetes/bke
+    images:
       - name: bkeagent-launcher
         tag:
           - latest
@@ -165,13 +166,13 @@ repos:
     sourceRepo: harbor.openfuyao.com/openfuyao/calico
     targetRepo: kubernetes/calico
     images:
-      - name: calico-cni
+      - name: cni
         tag:
           - v3.25.0
-      - name: calico-node
+      - name: node
         tag:
           - v3.25.0
-      - name: calico-kube-controllers
+      - name: kube-controllers
         tag:
           - v3.25.0
   - architecture: # cluster-api 组件
@@ -306,10 +307,10 @@ files:
     files:
       - containerd-1.6.16-linux-amd64.tar.gz
       - containerd-1.6.16-linux-arm64.tar.gz
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containernetworking/plugins/releases/download/v1.2.0/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containernetworking/plugins/releases/download/v1.4.1/
     files:
-      - cni-plugins-linux-amd64-v1.2.0.tgz
-      - cni-plugins-linux-arm64-v1.2.0.tgz
+      - cni-plugins-linux-amd64-v1.4.1.tgz
+      - cni-plugins-linux-arm64-v1.4.1.tgz
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/helm/releases/download/v3.14.2/
     files:
       - helm-v3.14.2-linux-amd64.tar.gz

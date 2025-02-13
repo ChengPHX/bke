@@ -74,17 +74,18 @@ echo ""
 echo "bkeadm ${VERSION} Download Complete!"
 echo ""
 
-if [ -f "/usr/local/bin/bke" ]; then
+if [ -f "/usr/bin/bke" ]; then
   echo ""
-  echo "bke command already exists in /usr/local/bin!"
-  mv /usr/local/bin/bke /usr/local/bin/bke_bk
+  echo "bke command already exists in /usr/bin!"
+  mv /usr/bin/bke /usr/bin/bke_bk -f
   echo "the original bke has been renamed to bke_bk"
   echo ""
 fi
 
 chmod +x bkeadm_linux_${ARCH}
-mv bkeadm_linux_${ARCH} /usr/local/bin/bke
+mv bkeadm_linux_${ARCH} /usr/bin/bke -f
+hash -r >> /dev/null
 
 echo ""
-echo "bke has been installed to /usr/local/bin"
+echo "bke has been installed to /usr/bin"
 echo ""
