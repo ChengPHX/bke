@@ -23,6 +23,7 @@ type Options struct {
 	Arch     string `json:"Arch"`
 }
 
+// Build builds the bke package according to the configuration file.
 func (o *Options) Build() {
 	var err error
 	var errNumber uint64
@@ -157,10 +158,11 @@ func compressedPackage(cfg *BuildConfig, target string) error {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Unable to delete temporary file %s", err.Error()))
 		return err
 	}
-	if strings.Contains(target, "/") {
+	if !strings.Contains(target, "/") {
 		target = filepath.Join(pwd, target)
 	}
 	if err = global.TaeGZWithoutChangeFile(packages, target); err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to compress the package to %s", target))
 		return err
 	}
 	return nil
