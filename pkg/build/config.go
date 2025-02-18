@@ -137,8 +137,8 @@ func (o *Options) Config() {
 			{
 				Address: "http://127.0.0.1:40080/files/",
 				Files: []string{
-					"bke_amd64",
-					"containerd-1.6.16-linux-amd64.tar.gz",
+					"bkeadm_linux_amd64",
+					"containerd-1.7.14-linux-amd64.tar.gz",
 					"charts.tar.gz",
 					"nfsshare.tar.gz",
 					"kubectl-v1.23.17-amd64",

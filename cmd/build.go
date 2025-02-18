@@ -101,11 +101,11 @@ var onlineCmd = &cobra.Command{
 	Long:  `Compile an image installed online`,
 	Example: `
 # Compile an image installed online
-bke build online-image -f bke.yaml -t deploy.cloud.k8s:40443/kubernetes/bke-online-installed:latest
+bke build online-image -f bke.yaml -t harbor.openfuyao.com/openfuyao/bke-online-installed:latest
 
 # Compile an multi arch image, the default arch is amd64
 # The host should have docker buildx installed an working properly
-bke build online-image -f bke.yaml --arch amd64,arm64 -t deploy.cloud.k8s:40443/kubernetes/bke-online-installed:latest
+bke build online-image -f bke.yaml --arch amd64,arm64 -t harbor.openfuyao.com/openfuyao/bke-online-installed:latest
 `,
 	PreRunE: func(cmd *cobra.Command, args []string) error {
 		if onlineOption.File == "" {
@@ -145,7 +145,7 @@ bke build rpm --source rpm
 bke build rpm --source rpm.tar.gz --add centos/8/amd64 --package docker-ce
 
 # custom image ware house
-bke build rpm --source rpm.tar.gz --add centos/8/amd64 --package docker-ce --registry registry.cn-hangzhou.aliyuncs.com/bocloud
+bke build rpm --source rpm.tar.gz --add centos/8/amd64 --package docker-ce --registry harbor.openfuyao.com/openfuyao
 
 # only build the rpm
 bke build rpm --add centos/8/amd64 --package docker-ce
@@ -172,9 +172,9 @@ var preCheckCmd = &cobra.Command{
 	Long:  `Check the mirror in the configuration file`,
 	Example: `
 # example
-bke build check -f boc.yaml
+bke build check -f bke.yaml
 # only check image repo
-bke build check -f boc.yaml --only-image
+bke build check -f bke.yaml --only-image
 `,
 	PreRunE: func(cmd *cobra.Command, args []string) error {
 		if preCheckOption.File == "" {

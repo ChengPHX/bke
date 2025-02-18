@@ -132,7 +132,7 @@ func (op *Options) product(cfg *confv1beta1.BKEConfig, yumRepo confv1beta1.Repo)
 		},
 		{
 			Name:    "calico",
-			Version: "v3.25.0",
+			Version: "v3.27.3",
 			Param: map[string]string{
 				"calicoMode":            "vxlan",
 				"ipAutoDetectionMethod": "skip-interface=nerdctl*",
