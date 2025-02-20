@@ -24,10 +24,10 @@ files:
     files:
       - kubectl-v1.29.1-amd64
       - kubectl-v1.28.8-amd64
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v1.7.14-bke/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v1.6.16/
     files:
-      - containerd-1.7.14-linux-amd64.tar.gz
-      - containerd-1.7.14-linux-arm64.tar.gz
+      - containerd-1.6.16-linux-amd64.tar.gz
+      - containerd-1.6.16-linux-arm64.tar.gz
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containernetworking/plugins/releases/download/v1.4.1/
     files:
       - cni-plugins-linux-amd64-v1.4.1.tgz
