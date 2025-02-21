@@ -168,13 +168,13 @@ repos:
     images:
       - name: cni
         tag:
-          - v3.25.0
+          - v3.27.3
       - name: node
         tag:
-          - v3.25.0
+          - v3.27.3
       - name: kube-controllers
         tag:
-          - v3.25.0
+          - v3.27.3
   - architecture: # cluster-api 组件
       - amd64
       - arm64
