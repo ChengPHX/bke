@@ -70,6 +70,8 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 
 5. 修改bke安装工具名字并初始化引导节点
 
+    - 要求引导节点干净，未提前安装docker、containerd等组件
+
     ```shell
     # 修改安装工具名字
     ARCH=$(uname -m)
@@ -78,7 +80,10 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
     aarch64) ARCH="arm64";;
     esac
     mv /usr/bin/bkeadm_linux_$ARCH /usr/bin/bke
-    
+   
+    # 删除/bke目录
+    rm -rf /bke 
+   
     # 初始化引导节点
     bke init 
     ```
@@ -130,8 +135,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 
 ## 构建部署包
 
-- 要求构建机器已安装tar、pigz工具与bkeadm  
-- 要求构建机器已删除/bke目录  
+- 要求构建机器已安装tar、pigz工具与bkeadm   
 - 要求构建在线部署依赖环境提前安装好docker与buildx，可参考[docker官方文档](https://docs.docker.com/engine/install/)安装  
 - 要求构建离线部署制品环境提前安装好docker  
 - 完成docker安装后需要在docker配置文件中增加如下配置：
@@ -167,7 +171,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 - 收集二进制文件、rpm包、chart包等最后生成一个镜像
 
    ```shell
-   bke build online-image -f online-artifacts.yaml --arch amd64,arm64 -t harbor.openfuyao.com/openfuyao/bke-online-installed:latest
+   rm -rf /bke && bke build online-image -f online-artifacts.yaml --arch amd64,arm64 -t harbor.openfuyao.com/openfuyao/bke-online-installed:latest
    ```
 
 ### 构建离线部署制品
@@ -175,7 +179,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 - 收集二进制文件、rpm包、chart包等最后生成一个压缩包，offline-artifacts.yaml请使用[assets文件夹下offline-artifacts.yaml文件](./assets/offline-artifacts.yaml)
 
     ```shell
-    bke build -f offline-artifacts.yaml -t bke.tar.gz
+    rm -rf /bke && bke build -f offline-artifacts.yaml -t bke.tar.gz
     ```
 
 ## 其他指令
