@@ -57,7 +57,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 3. 解压部署包到根目录
 
     ```shell
-    tar zxvf <部署包名字 eg: bke.tar.gz> -C /
+    rm -rf /bke && tar zxvf <部署包名字 eg: bke.tar.gz> -C /
     ```
 
     > 要求解压后根目录存储空间大于29GB，否则不能初始化成功
@@ -80,9 +80,6 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
     aarch64) ARCH="arm64";;
     esac
     mv /usr/bin/bkeadm_linux_$ARCH /usr/bin/bke
-   
-    # 删除/bke目录
-    rm -rf /bke 
    
     # 初始化引导节点
     bke init 
