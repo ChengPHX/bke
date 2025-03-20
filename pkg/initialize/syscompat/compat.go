@@ -23,7 +23,7 @@ func Compat() error {
 		log.BKEFormat(log.WARN, fmt.Sprintf("iptables -V error: %s", err.Error()))
 		if strings.Contains(err.Error(), "not found") {
 			switch strings.ToLower(h.Platform) {
-			case "centos", "kylin":
+			case "centos", "kylin", "openeuler":
 				log.BKEFormat(log.INFO, "install iptables...")
 				err = global.Command.ExecuteCommand("yum", "-y", "install", "iptables")
 				if err != nil {
@@ -60,7 +60,7 @@ func Compat() error {
 	log.BKEFormat(log.INFO, fmt.Sprintf("iptables -V output: %s", output))
 	if strings.Contains(output, "nf_tables") {
 		switch strings.ToLower(h.Platform) {
-		case "centos", "kylin":
+		case "centos", "kylin", "openeuler":
 			err = global.Command.ExecuteCommand("yum", "-y", "remove", "iptables")
 			if err != nil {
 				log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to remove iptables, %s", err.Error()))
