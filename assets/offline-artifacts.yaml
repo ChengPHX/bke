@@ -91,6 +91,10 @@ repos:
         tag:
           - v1.29.1
           - v1.28.8
+      - name: kube-proxy
+        tag:
+          - v1.29.1
+          - v1.28.8
       - name: kube-scheduler
         tag:
           - v1.29.1
@@ -131,6 +135,9 @@ repos:
         tag:
           - latest
       - name: bke-manifests  #   # kubernetes
+        tag:
+          - latest
+      - name: kubectl-openfuyao
         tag:
           - latest
   - architecture: # bke 组件
