@@ -37,6 +37,11 @@ USER_MANAGEMENT_OPERATOR_CHART_VERSION="$OPENFUYAO_CHART_VERSION"
 LOCAL_HARBOR_CHART_VERSION="$LOCAL_HARBOR_CHART_VERSION"
 # web-terminal-service chart 版本
 WEB_TERMINAL_SERVICE_CHART_VERSION="$OPENFUYAO_CHART_VERSION"
+# installer-service chart 版本
+INSTALLER_SERVICE_CHART_VERSION="$OPENFUYAO_CHART_VERSION"
+# installer-website chart 版本
+INSTALLER_WEBSITE_CHART_VERSION="$OPENFUYAO_CHART_VERSION"
+
 
 # oauth-webhook chart name
 OAUTH_WEBHOOK_CHART_NAME="oauth-webhook"
@@ -60,6 +65,10 @@ USER_MANAGEMENT_OPERATOR_CHART_NAME="user-management-operator"
 HARBOR_CHART_NAME="harbor"
 # web-terminal-service chart name
 WEB_TERMINAL_SERVICE_CHART_NAME="web-terminal-service"
+# installer-service chart name
+INSTALLER_SERVICE_CHART_NAME="installer-service"
+# installer-website chart name
+INSTALLER_WEBSITE_CHART_NAME="installer-website"
 
 # 使用关联数组，key为chart名称，value为chart版本
 declare -A chart_map
@@ -74,6 +83,8 @@ chart_map["${APPLICATION_MANAGEMENT_SERVICE_CHART_NAME}"]="${APPLICATION_MANAGEM
 chart_map["${PLUGIN_MANAGEMENT_SERVICE_CHART_NAME}"]="${PLUGIN_MANAGEMENT_SERVICE_CHART_VERSION}"
 chart_map["${USER_MANAGEMENT_OPERATOR_CHART_NAME}"]="${USER_MANAGEMENT_OPERATOR_CHART_VERSION}"
 chart_map["${WEB_TERMINAL_SERVICE_CHART_NAME}"]="${WEB_TERMINAL_SERVICE_CHART_VERSION}"
+chart_map["${INSTALLER_SERVICE_CHART_NAME}"]="${INSTALLER_SERVICE_CHART_VERSION}"
+chart_map["${INSTALLER_WEBSITE_CHART_NAME}"]="${INSTALLER_WEBSITE_CHART_VERSION}"
 
 for chart_name in "${!chart_map[@]}"; do
     echo "Start downloading chart ${chart_name}:${chart_map[$chart_name]}"
