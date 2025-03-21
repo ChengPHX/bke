@@ -417,7 +417,8 @@ func (op *Options) generateClusterConfig() {
 		Product:   "fuyao-allinone",
 	}
 	c.Config(global.CustomExtra, repo, repo2, op.NtpServer)
-	log.BKEFormat(log.HINT, fmt.Sprintf("Run `bke cluster create -f %s/cluster/deploy.yaml` command to deploy the cluster", global.Workspace))
+	log.BKEFormat(log.HINT, fmt.Sprintf("Run `bke cluster create -f %s/cluster/1master.yaml` "+
+		"command to deploy the cluster", global.Workspace))
 }
 
 func (op *Options) deployCluster() {
