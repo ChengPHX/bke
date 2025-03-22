@@ -66,6 +66,12 @@ repos:
     sourceRepo: harbor.openfuyao.com/openfuyao
     targetRepo: kubernetes
     images:
+      - name: installer-website
+        tag:
+          - latest
+      - name: installer-service
+        tag:
+          - latest
       - name: application-management-service
         tag:
           - latest
