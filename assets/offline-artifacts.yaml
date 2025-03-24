@@ -173,6 +173,24 @@ repos:
       - name: busybox
         tag:
           - 1.36.1
+  - architecture: # keepalived 组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao/keepalived
+    targetRepo: kubernetes/keepalived
+    images:
+      - name: keepalived
+        tag:
+          - 1.3.5
+  - architecture: # haproxy 组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao/haproxy
+    targetRepo: kubernetes/haproxy
+    images:
+      - name: haproxy
+        tag:
+          - 2.1.4
   - architecture: # calico 组件
       - amd64
       - arm64
