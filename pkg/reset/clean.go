@@ -68,7 +68,7 @@ const (
 	// 卸载二进制安装的kubelet
 	RemoveKubeletBin = "sudo rm -f $(which kubelet)"
 
-	//
+	// 强制删除
 	ForceRemoveKubeletBin = "sudo rm -rf /var/lib/kubelet " +
 		"&& sudo rm -rf usr/bin/kubelet " +
 		"&& sudo rm -rf /etc/systemd/system/kubelet.service"
