@@ -143,6 +143,28 @@ version = 2
             ShimCgroup = ""
             SystemdCgroup = false
 
+          [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.richrunc]
+            base_runtime_spec = ""
+            container_annotations = []
+            pod_annotations = []
+            privileged_without_host_devices = false
+            runtime_engine = ""
+            runtime_root = ""
+            runtime_type = "io.containerd.runc.v2"
+
+          [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.richrunc.options]
+            BinaryName = "/usr/local/beyondvm/runc"
+            CriuImagePath = ""
+            CriuPath = ""
+            CriuWorkPath = ""
+            IoGid = 0
+            IoUid = 0
+            NoNewKeyring = false
+            NoPivotRoot = false
+            Root = ""
+            ShimCgroup = ""
+            SystemdCgroup = true
+
       [plugins."io.containerd.grpc.v1.cri".containerd.untrusted_workload_runtime]
         base_runtime_spec = ""
         cni_conf_dir = ""
