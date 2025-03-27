@@ -61,6 +61,17 @@ const (
 	nerdctlForceRemoveContainer = "nerdctl rm -f --volumes"
 	// nerdctl 清理所有数据
 	nerdctlCleanAll = "nerdctl --namespace k8s.io system prune -a -f --volumes && nerdctl system image prune -a -f"
+
+	// 停止二进制安装的kubelet
+	StopKubeletBin = "sudo systemctl stop kubelet  && sudo systemctl disable kubelet "
+
+	// 卸载二进制安装的kubelet
+	RemoveKubeletBin = "sudo rm -f $(which kubelet)"
+
+	// 强制删除
+	ForceRemoveKubeletBin = "sudo rm -rf /var/lib/kubelet " +
+		"&& sudo rm -rf usr/bin/kubelet " +
+		"&& sudo rm -rf /etc/systemd/system/kubelet.service"
 )
 
 func cleanNetwork() {
@@ -156,6 +167,38 @@ func cleanNetwork() {
 	}
 
 	needDeleteFile = append(needDeleteFile, []string{
+		"/etc/kubernetes",
+	}...)
+}
+
+func cleanKubeletBin() {
+	log.BKEFormat(log.INFO, "clean kubelet...")
+	var (
+		err error
+		out string
+	)
+
+	out, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", StopKubeletBin)
+	if err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("stop kubelet container failed: %v", err))
+		log.Debugf("stop kubelet container output: %s", out)
+	} else {
+		out, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", RemoveKubeletBin)
+		if err != nil {
+			log.BKEFormat(log.WARN, fmt.Sprintf("remove kubelet container failed: %v", err))
+			log.Debugf("remove kubelet container output: %s", out)
+		}
+	}
+	if err != nil {
+		out, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", ForceRemoveKubeletBin)
+		if err != nil {
+			log.BKEFormat(log.WARN, fmt.Sprintf("force remove kubelet container failed: %v", err))
+			log.Debugf("force remove kubelet container output: %s", out)
+		}
+	}
+
+	needDeleteFile = append(needDeleteFile, []string{
+		"/etc/cni/net.d/10-calico.conflist",
 		"/etc/kubernetes",
 	}...)
 }
