@@ -1,6 +1,5 @@
 cloud.google.com/go v0.26.0/go.mod h1:aQUYkXzVsufM+DwF1aE+0xfcU+56JwCaLick0ClmMTw=
-gitee.com/openfuyao/bkecommon v0.0.2-0.20241210062606-355cf57474d3 h1:HWz/IPdcXjxK/xl+Ht49ezqZf+o5ECo3KH9D+UdT15o=
-gitee.com/openfuyao/bkecommon v0.0.2-0.20241210062606-355cf57474d3/go.mod h1:giJUG/SIKf2jBcJbmbu28s4M+KRB7n6oQN9vFbGQXoQ=
+gitee.com/openfuyao/bkecommon v0.0.5/go.mod h1:i1Ey7IkO6pmx4cJYhV6W3vw+y7yTrZIGK5DnKCh0DKs=
 github.com/14rcole/gopopulate v0.0.0-20180821133914-b175b219e774 h1:SCbEWT58NSt7d2mcFdvxC9uyrdcTfvBbPLThhkDmXzg=
 github.com/14rcole/gopopulate v0.0.0-20180821133914-b175b219e774/go.mod h1:6/0dYRLLXyJjbkIPeeGyoJ/eKOSI0eU6eTlCBYibgd0=
 github.com/AdaLogics/go-fuzz-headers v0.0.0-20230811130428-ced1acdcaa24 h1:bvDV9vkmnHYOMsOr4WLk+Vo07yKIzd94sVoIqshQ4bU=

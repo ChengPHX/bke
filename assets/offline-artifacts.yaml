@@ -41,6 +41,7 @@ repos:
       - name: etcd
         tag:
           - 3.5.6-0
+          - 3.5.12-0
       - name: kube-apiserver
         tag:
           - v1.29.1
@@ -334,10 +335,18 @@ files:
     files:
       - kubectl-v1.29.1-amd64
       - kubectl-v1.28.8-amd64
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v1.6.16/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/v1.28.8/bin/linux/amd64/
     files:
-      - containerd-1.6.16-linux-amd64.tar.gz
-      - containerd-1.6.16-linux-arm64.tar.gz
+      - kubelet-v1.28.8-amd64
+      - kubelet-v1.29.1-amd64
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/v1.28.8/bin/linux/arm64/
+    files:
+      - kubelet-v1.28.8-arm64
+      - kubelet-v1.29.1-arm64
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v1.7.14-bke/
+    files:
+      - containerd-1.7.14-linux-amd64.tar.gz
+      - containerd-1.7.14-linux-arm64.tar.gz
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containernetworking/plugins/releases/download/v1.4.1/
     files:
       - cni-plugins-linux-amd64-v1.4.1.tgz
