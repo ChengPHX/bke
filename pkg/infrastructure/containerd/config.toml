@@ -88,7 +88,6 @@ version = 2
 {{else}}
       default_runtime_name = "runc"
 {{end}}
-      default_runtime_name = "runc"
       disable_snapshot_annotations = true
       discard_unpacked_layers = false
       ignore_blockio_not_enabled_errors = false
@@ -143,7 +142,7 @@ version = 2
             ShimCgroup = ""
             SystemdCgroup = false
 
-          [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.richrunc]
+        [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.richrunc]
             base_runtime_spec = ""
             container_annotations = []
             pod_annotations = []
