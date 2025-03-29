@@ -84,7 +84,7 @@ func RemoveDataDir() {
 }
 
 func removeAllInOne() {
-	cleanKubelet()
+	cleanKubeletBin()
 	cleanKubernetesContainer()
 	cleanOtherContainer()
 	cleanContainerRuntime()

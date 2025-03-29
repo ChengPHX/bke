@@ -41,7 +41,7 @@ bke init
 # Initialize the boot node and deploy the management cluster
 bke init --file bkecluster.yaml
 # Download files from the specified image and install the cluster
-bke init --otherRepo harbor.openfuyao.com/openfuyao/bke-init-artifacts:v0.0.1
+bke init --otherRepo harbor.openfuyao.com/openfuyao/bke-online-installed:v0.0.3
 # Use external mirror repositories and source repositories
 bke init --otherRepo harbor.openfuyao.com/openfuyao --otherSource http://192.168.1.120:40080
 `,

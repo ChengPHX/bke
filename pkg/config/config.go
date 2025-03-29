@@ -149,18 +149,18 @@ func (op *Options) product(cfg *confv1beta1.BKEConfig, yumRepo confv1beta1.Repo)
 		cfg.Cluster.KubernetesVersion = "v1.28.8"
 		cfg.Addons = append(cfg.Addons,
 			confv1beta1.Product{
-				Name:    "openfuyao-system-controller",
-				Version: "latest",
-				Param: map[string]string{
-					"helmRepo": "https://harbor.openfuyao.com/chartrepo/openfuyao",
-				},
-			},
-			confv1beta1.Product{
 				Name:    "cluster-api",
 				Version: "v1.4.3",
 				Block:   true,
 				Param: map[string]string{
 					"manage": "true",
+				},
+			},
+			confv1beta1.Product{
+				Name:    "openfuyao-system-controller",
+				Version: "latest",
+				Param: map[string]string{
+					"helmRepo": "https://harbor.openfuyao.com/chartrepo/openfuyao",
 				},
 			},
 		)
@@ -171,18 +171,18 @@ func (op *Options) product(cfg *confv1beta1.BKEConfig, yumRepo confv1beta1.Repo)
 
 		cfg.Addons = append(cfg.Addons,
 			confv1beta1.Product{
-				Name:    "openfuyao-system-controller",
-				Version: "latest",
+				Block:   true,
+				Name:    "cluster-api",
+				Version: "v1.4.3",
 				Param: map[string]string{
-					"helmRepo": "https://harbor.openfuyao.com/chartrepo/openfuyao",
+					"manage": "true",
 				},
 			},
 			confv1beta1.Product{
-				Name:    "cluster-api",
-				Version: "v1.4.3",
-				Block:   true,
+				Version: "latest",
+				Name:    "openfuyao-system-controller",
 				Param: map[string]string{
-					"manage": "true",
+					"helmRepo": "https://harbor.openfuyao.com/chartrepo/openfuyao",
 				},
 			},
 		)

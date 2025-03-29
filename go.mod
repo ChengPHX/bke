@@ -3,7 +3,7 @@ module gitee.com/openfuyao/bkeadm
 go 1.21
 
 require (
-	gitee.com/openfuyao/bkecommon v0.0.1
+	gitee.com/openfuyao/bkecommon v0.0.5
 	github.com/containerd/console v1.0.3
 	github.com/containerd/containerd v1.7.12
 	github.com/containers/common v0.52.0
@@ -31,8 +31,6 @@ require (
 	k8s.io/klog/v2 v2.110.1
 	sigs.k8s.io/yaml v1.4.0
 )
-
-replace gitee.com/openfuyao/bkecommon v0.0.1 => gitee.com/openfuyao/bkecommon v0.0.2-0.20241210062606-355cf57474d3
 
 replace github.com/opencontainers/runtime-spec => github.com/opencontainers/runtime-spec v1.1.0-rc.2
 
