@@ -63,14 +63,14 @@ const (
 	nerdctlCleanAll = "nerdctl --namespace k8s.io system prune -a -f --volumes && nerdctl system image prune -a -f"
 
 	// StopKubeletBin停止二进制安装的kubelet
-	StopKubeletBin = "sudo systemctl stop kubelet  && sudo systemctl disable kubelet "
+	StopKubeletBin = "systemctl stop kubelet  && systemctl disable kubelet && /etc/systemd/system/kubelet.service"
 
 	// RemoveKubeletBin卸载二进制安装的kubelet
 	RemoveKubeletBin = "sudo rm -f $(which kubelet)"
 
 	// ForceRemoveKubeletBin强制删除
 	ForceRemoveKubeletBin = "sudo rm -rf /var/lib/kubelet " +
-		"&& sudo rm -rf usr/bin/kubelet " +
+		"&& sudo rm -rf /usr/bin/kubelet " +
 		"&& sudo rm -rf /etc/systemd/system/kubelet.service"
 )
 
