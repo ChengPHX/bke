@@ -3,7 +3,7 @@ module gitee.com/openfuyao/bkeadm
 go 1.21
 
 require (
-    gitee.com/openfuyao/bkecommon v0.0.5
+	gitee.com/openfuyao/bkecommon v0.0.5
 	github.com/containerd/console v1.0.3
 	github.com/containerd/containerd v1.7.12
 	github.com/containers/common v0.52.0
