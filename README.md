@@ -17,7 +17,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
     - 该功能将拉起镜像仓库、chart仓库、NFS服务端、HTTP服务、repo仓库，并安装k3s集群，在k3s集群内部署cluster-api与cluster-api-provider-bke
 
     ```shell
-    bke init --otherRepo harbor.openfuyao.com/openfuyao/bke-init-artifacts:v0.0.1
+    bke init --otherRepo harbor.openfuyao.com/openfuyao/bke-online-installed:v0.3
     ```
 
 3. 在线部署
