@@ -140,7 +140,7 @@ version = 2
             NoPivotRoot = false
             Root = ""
             ShimCgroup = ""
-            SystemdCgroup = false
+            SystemdCgroup = true
 
         [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.richrunc]
             base_runtime_spec = ""
@@ -190,22 +190,15 @@ version = 2
       [plugins."io.containerd.grpc.v1.cri".registry.auths]
 
       [plugins."io.containerd.grpc.v1.cri".registry.configs]
-        {{- if eq .repoInsecure "true" }}
         [plugins."io.containerd.grpc.v1.cri".registry.configs."{{.repo}}".tls]
           insecure_skip_verify = true
           ca_file = "/etc/docker/certs.d/{{.repo}}/ca.crt"
-        {{- end }}
 
       [plugins."io.containerd.grpc.v1.cri".registry.headers]
 
       [plugins."io.containerd.grpc.v1.cri".registry.mirrors]
         [plugins."io.containerd.grpc.v1.cri".registry.mirrors."{{.repo}}"]
           endpoint = ["https://{{.repo}}"]
-        {{- $registries := split .insecureRegistries ","}}
-        {{- range $index, $element := $registries }}
-        [plugins."io.containerd.grpc.v1.cri".registry.mirrors."{{$element}}"]
-          endpoint = ["http://{{$element}}"]
-        {{- end }}
     [plugins."io.containerd.grpc.v1.cri".x509_key_pair_streaming]
       tls_cert_file = ""
       tls_key_file = ""
