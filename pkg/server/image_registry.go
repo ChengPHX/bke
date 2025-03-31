@@ -101,7 +101,7 @@ func StartImageRegistry(name, image, imageRegistryPort, imageDataDirectory strin
 			break
 		}
 	}
-	log.BKEFormat(log.INFO, "The container mirroring service is started. ")
+	log.BKEFormat(log.INFO, "The container mirroring service is started by docker. ")
 	return nil
 }
 
@@ -151,7 +151,7 @@ func startImageRegistryWithContainerd(name, image, imageRegistryPort, imageDataD
 			break
 		}
 	}
-	log.BKEFormat(log.INFO, "The container mirroring service is started. ")
+	log.BKEFormat(log.INFO, "The container mirroring service is started by containerd. ")
 	return nil
 }
 
