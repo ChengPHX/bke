@@ -2,6 +2,8 @@ package infrastructure
 
 import (
 	"context"
+	"time"
+
 	"gitee.com/openfuyao/bkeadm/pkg/executor/containerd"
 	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
 	"gitee.com/openfuyao/bkeadm/pkg/global"
@@ -10,9 +12,9 @@ import (
 	"gitee.com/openfuyao/bkeadm/pkg/infrastructure/k3s"
 	"gitee.com/openfuyao/bkeadm/utils"
 	"gitee.com/openfuyao/bkeadm/utils/log"
-	"time"
 )
 
+// IsDocker 判断是否安装docker
 func IsDocker() bool {
 	if global.Docker == nil {
 		global.Docker, _ = docker.NewDockerClient()
@@ -23,12 +25,14 @@ func IsDocker() bool {
 		defer cancel()
 		_, err := global.Docker.GetClient().Ping(ctx)
 		if err == nil {
+			log.Info("The docker client is ready.")
 			return true
 		}
 	}
 	return false
 }
 
+// IsContainerd 判断是否安装containerd
 func IsContainerd() bool {
 	if global.Containerd == nil {
 		global.Containerd, _ = containerd.NewContainedClient()
