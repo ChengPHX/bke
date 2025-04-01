@@ -80,6 +80,7 @@ func buildFiles(files []File, stopChan <-chan struct{}) error {
 			log.BKEFormat(log.INFO, fmt.Sprintf("Collecting file packages %s", downloadFile))
 			err := utils.DownloadFile(downloadFile, path.Join(tmpPackagesFiles, f1))
 			if err != nil {
+				log.BKEFormat(log.ERROR, fmt.Sprintf("download file %s error %v", downloadFile, err))
 				return err
 			}
 		}
