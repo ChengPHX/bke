@@ -131,7 +131,7 @@ repos:
           - latest
       - name: pause  # kubernetes base path
         tag:
-          - 3.8
+          - 3.9
       - name: plugin-management-service
         tag:
           - latest
