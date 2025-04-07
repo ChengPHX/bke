@@ -228,6 +228,6 @@ func init() {
 	initCmd.Flags().StringVar(&initOption.OtherRepo, "otherRepo", "", "Mirror repository or special mirror address")
 	initCmd.Flags().StringVar(&initOption.OtherSource, "otherSource", "", "Provides the private source address for system package installation")
 
-	initCmd.Flags().StringVar(&initOption.ClusterAPI, "clusterAPI", "latest", "cluster-api-bke version")
+	initCmd.Flags().StringVar(&initOption.ClusterAPI, "clusterAPI", "v25.03", "cluster-api-bke version")
 	initCmd.Flags().BoolVar(&confirm, "confirm", false, "Skip the confirmation")
 }
