@@ -69,24 +69,22 @@ repos:
     images:
       - name: installer-website
         tag:
-          - latest
+          - v25.03
       - name: installer-service
         tag:
-          - latest
+          - v25.03
       - name: application-management-service
         tag:
-          - latest
+          - v25.03
       - name: cluster-api-provider-bke  # kubernetes
         tag:
-          - latest
+          - v25.03
       - name: console-service
         tag:
-          - latest
-          - multi-cluster
+          - v25.03
       - name: console-website
         tag:
-          - latest
-          - multi-cluster
+          - v25.03
       - name: etcd
         tag:
           - 3.5.6-0
@@ -112,41 +110,40 @@ repos:
           - v1.28.8
       - name: marketplace-service
         tag:
-          - latest
+          - v25.03
       - name: monitoring-service
         tag:
-          - latest
+          - v25.03
       - name: oauth-proxy
         tag:
-          - latest
+          - v25.03
       - name: oauth-server
         tag:
-          - latest
-          - multi-cluster
+          - v25.03
       - name: oauth-webhook
         tag:
-          - latest
+          - v25.03
       - name: openfuyao-system-controller
         tag:
-          - latest
+          - v25.03
       - name: pause  # kubernetes base path
         tag:
           - 3.9
       - name: plugin-management-service
         tag:
-          - latest
+          - v25.03
       - name: user-management-operator
         tag:
-          - latest
+          - v25.03
       - name: web-terminal-service
         tag:
-          - latest
+          - v25.03
       - name: bke-manifests  #   # kubernetes
         tag:
           - latest
       - name: kubectl-openfuyao
         tag:
-          - latest
+          - v25.03
   - architecture: # bke 组件
       - amd64
       - arm64
@@ -366,13 +363,13 @@ files:
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/rpm/releases/download/v0.0.1/
     files:
       - rpm.tar.gz
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/charts/releases/download/latest/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/charts/releases/download/v25.03/
     files:
       - charts.tar.gz
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/nfs/
     files:
       - nfsshare.tar.gz
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/bkeadm/releases/download/latest/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/bkeadm/releases/download/v25.03/
     files:
       - bkeadm_linux_amd64
       - bkeadm_linux_arm64

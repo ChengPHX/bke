@@ -9,7 +9,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 1. 下载并自动安装bkeadm
 
     ```shell
-    curl -sfL https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/bkeadm/releases/download/latest/download.sh | bash
+    curl -sfL https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/bkeadm/releases/download/v25.03/download.sh | bash
     ```
 
 2. 初始化引导节点
@@ -110,7 +110,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
     - name: openfuyao-system-controller
       param:
         helmRepo: https://harbor.openfuyao.com/chartrepo/openfuyao  # 修改项，修改为 http://init节点ip:38080
-      version: latest
+      version: v25.03
    ...
     nodes:
     - hostname: master-1  # 修改项

@@ -33,7 +33,7 @@ if [ -z "${ARCH}" ]; then
 fi
 
 if [ -z "${VERSION}" ]; then
-  VERSION="latest"
+  VERSION="25.03"
 fi
 
 if [[ ${VERSION} =~ ^[0-9a-zA-Z\.-]+$ ]]; then
