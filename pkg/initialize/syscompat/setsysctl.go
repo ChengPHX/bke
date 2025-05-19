@@ -2,10 +2,11 @@ package syscompat
 
 import (
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/utils/log"
 	"os"
 	"os/exec"
 	"strings"
+
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 func SetSysctl() {

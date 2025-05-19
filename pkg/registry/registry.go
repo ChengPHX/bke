@@ -23,9 +23,9 @@ import (
 	"github.com/containers/image/v5/types"
 	encconfig "github.com/containers/ocicrypt/config"
 
-	"gitee.com/openfuyao/bkeadm/pkg/root"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	"gopkg.openfuyao.cn/bkeadm/pkg/root"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 type Options struct {

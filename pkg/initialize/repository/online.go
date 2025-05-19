@@ -10,15 +10,15 @@ import (
 	"regexp"
 	"strings"
 
-	bkeinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
-	"gitee.com/openfuyao/bkecommon/cluster/validation"
-	"gitee.com/openfuyao/bkecommon/warehouse"
+	bkeinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
+	"gopkg.openfuyao.cn/bkecommon/cluster/validation"
+	"gopkg.openfuyao.cn/bkecommon/warehouse"
 
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/pkg/registry"
-	"gitee.com/openfuyao/bkeadm/pkg/root"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/pkg/registry"
+	"gopkg.openfuyao.cn/bkeadm/pkg/root"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 var (

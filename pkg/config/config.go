@@ -7,16 +7,16 @@ import (
 	"path"
 	"path/filepath"
 
-	configv1beta1 "gitee.com/openfuyao/bkecommon/cluster/api/v1beta1"
-	confv1beta1 "gitee.com/openfuyao/bkecommon/cluster/api/v1beta1"
-	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
-	"gitee.com/openfuyao/bkecommon/security"
+	configv1beta1 "gopkg.openfuyao.cn/bkecommon/cluster/api/v1beta1"
+	confv1beta1 "gopkg.openfuyao.cn/bkecommon/cluster/api/v1beta1"
+	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
+	"gopkg.openfuyao.cn/bkecommon/security"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	yaml2 "sigs.k8s.io/yaml"
 
-	"gitee.com/openfuyao/bkeadm/pkg/root"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	"gopkg.openfuyao.cn/bkeadm/pkg/root"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 type Options struct {

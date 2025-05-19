@@ -16,13 +16,13 @@ import (
 	"fmt"
 	"os"
 
-	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
-	"gitee.com/openfuyao/bkecommon/ntp/sntp"
 	"github.com/spf13/cobra"
+	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
+	"gopkg.openfuyao.cn/bkecommon/ntp/sntp"
 
-	"gitee.com/openfuyao/bkeadm/pkg/server"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	"gopkg.openfuyao.cn/bkeadm/pkg/server"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 // startCmd Start the base dependency service

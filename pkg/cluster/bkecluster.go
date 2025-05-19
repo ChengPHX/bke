@@ -4,10 +4,10 @@ import (
 	"errors"
 	"os"
 
-	"gitee.com/openfuyao/bkecommon"
-	configv1beta1 "gitee.com/openfuyao/bkecommon/cluster/api/v1beta1"
-	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
-	"gitee.com/openfuyao/bkecommon/security"
+	"gopkg.openfuyao.cn/bkecommon"
+	configv1beta1 "gopkg.openfuyao.cn/bkecommon/cluster/api/v1beta1"
+	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
+	"gopkg.openfuyao.cn/bkecommon/security"
 	yaml2 "sigs.k8s.io/yaml"
 )
 

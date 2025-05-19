@@ -4,14 +4,14 @@ import (
 	"context"
 	"time"
 
-	"gitee.com/openfuyao/bkeadm/pkg/executor/containerd"
-	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	cond "gitee.com/openfuyao/bkeadm/pkg/infrastructure/containerd"
-	"gitee.com/openfuyao/bkeadm/pkg/infrastructure/dockerd"
-	"gitee.com/openfuyao/bkeadm/pkg/infrastructure/k3s"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	"gopkg.openfuyao.cn/bkeadm/pkg/executor/containerd"
+	"gopkg.openfuyao.cn/bkeadm/pkg/executor/docker"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	cond "gopkg.openfuyao.cn/bkeadm/pkg/infrastructure/containerd"
+	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure/dockerd"
+	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure/k3s"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 // IsDocker 判断是否安装docker

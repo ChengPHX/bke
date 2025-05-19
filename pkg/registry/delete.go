@@ -3,11 +3,13 @@ package registry
 import (
 	"context"
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	"strings"
+
 	"github.com/containers/common/pkg/retry"
 	"github.com/containers/image/v5/transports/alltransports"
 	"github.com/containers/image/v5/types"
-	"strings"
+
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 func (op *Options) Delete() {

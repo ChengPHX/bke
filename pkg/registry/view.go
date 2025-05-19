@@ -4,14 +4,16 @@ import (
 	"crypto/tls"
 	"encoding/json"
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
-	"github.com/liushuochen/gotable"
 	"io"
 	"net/http"
 	"os"
 	"strings"
 	"time"
+
+	"github.com/liushuochen/gotable"
+
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 func (op *Options) View() {

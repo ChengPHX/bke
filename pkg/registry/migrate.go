@@ -7,11 +7,11 @@ import (
 	"runtime"
 	"strings"
 
-	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	"gopkg.openfuyao.cn/bkeadm/pkg/executor/docker"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 var (

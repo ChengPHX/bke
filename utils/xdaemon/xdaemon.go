@@ -3,12 +3,13 @@ package xdaemon
 import (
 	"errors"
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
 	"os"
 	"os/exec"
 	"strconv"
 	"time"
+
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 const ENV_NAME = "XW_DAEMON_IDX"

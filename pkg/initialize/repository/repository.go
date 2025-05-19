@@ -9,15 +9,15 @@ import (
 	"strings"
 	"time"
 
-	"gitee.com/openfuyao/bkecommon"
-	"gitee.com/openfuyao/bkecommon/cluster/validation"
+	"gopkg.openfuyao.cn/bkecommon"
+	"gopkg.openfuyao.cn/bkecommon/cluster/validation"
 
-	econd "gitee.com/openfuyao/bkeadm/pkg/executor/containerd"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
-	"gitee.com/openfuyao/bkeadm/pkg/server"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	econd "gopkg.openfuyao.cn/bkeadm/pkg/executor/containerd"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure"
+	"gopkg.openfuyao.cn/bkeadm/pkg/server"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 var (

@@ -4,9 +4,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/pkg/executor/exec"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+
+	"gopkg.openfuyao.cn/bkeadm/pkg/executor/exec"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 type NerdContainerInfo struct {

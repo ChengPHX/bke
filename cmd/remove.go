@@ -17,8 +17,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"gitee.com/openfuyao/bkeadm/pkg/server"
-	"gitee.com/openfuyao/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/pkg/server"
+	"gopkg.openfuyao.cn/bkeadm/utils"
 )
 
 // removeCmd Removing a specified Service

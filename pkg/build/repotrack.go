@@ -12,10 +12,10 @@ import (
 	"sort"
 	"strings"
 
-	commonutils "gitee.com/openfuyao/bkecommon/utils"
+	commonutils "gopkg.openfuyao.cn/bkecommon/utils"
 
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 const (

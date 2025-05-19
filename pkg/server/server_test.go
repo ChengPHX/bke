@@ -1,7 +1,7 @@
 package server
 
 import (
-	"gitee.com/openfuyao/bkeadm/utils/xdaemon"
+	"gopkg.openfuyao.cn/bkeadm/utils/xdaemon"
 	"os"
 	"os/exec"
 	"testing"

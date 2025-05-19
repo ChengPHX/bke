@@ -3,13 +3,13 @@ package bkeconfig
 import (
 	"context"
 
-	"gitee.com/openfuyao/bkecommon"
+	"gopkg.openfuyao.cn/bkecommon"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	"gitee.com/openfuyao/bkeadm/pkg/executor/k8s"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/pkg/executor/k8s"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
 )
 
 func SetBKEConfig(data map[string]string) (err error) {

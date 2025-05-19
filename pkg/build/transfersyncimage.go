@@ -3,13 +3,14 @@ package build
 import (
 	"errors"
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/pkg/server"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
 	"os"
 	"strings"
+
+	"gopkg.openfuyao.cn/bkeadm/pkg/executor/docker"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/pkg/server"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 var (

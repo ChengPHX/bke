@@ -17,8 +17,9 @@ limitations under the License.
 package cmd
 
 import (
-	"gitee.com/openfuyao/bkeadm/pkg/root"
 	"github.com/spf13/cobra"
+
+	"gopkg.openfuyao.cn/bkeadm/pkg/root"
 )
 
 var doc bool

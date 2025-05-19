@@ -7,13 +7,13 @@ import (
 	"syscall"
 	"time"
 
-	"gitee.com/openfuyao/bkecommon/ntp"
 	"github.com/shirou/gopsutil/v3/process"
+	"gopkg.openfuyao.cn/bkecommon/ntp"
 
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
-	"gitee.com/openfuyao/bkeadm/utils/xdaemon"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
+	"gopkg.openfuyao.cn/bkeadm/utils/xdaemon"
 )
 
 var logFile = "/tmp/ntpserver.log"

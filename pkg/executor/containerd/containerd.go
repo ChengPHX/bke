@@ -3,12 +3,14 @@ package containerd
 import (
 	"context"
 	"errors"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+
 	"github.com/containerd/containerd"
 	"github.com/containerd/containerd/containers"
 	"github.com/containerd/containerd/namespaces"
 	pb "k8s.io/cri-api/pkg/apis/runtime/v1"
+
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 type ContainerdClient interface {

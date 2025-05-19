@@ -3,11 +3,12 @@ package utils
 import (
 	"archive/tar"
 	"compress/gzip"
-	"gitee.com/openfuyao/bkeadm/utils/log"
 	"io"
 	"os"
 	"path/filepath"
 	"strings"
+
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 func Tar(src, dst string, absolute bool) (err error) {

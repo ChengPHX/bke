@@ -2,15 +2,17 @@ package build
 
 import (
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
-	"gitee.com/openfuyao/bkeadm/utils/log"
-	"gopkg.in/yaml.v3"
 	"os"
 	"path"
 	"strings"
 	"sync"
 	"time"
+
+	"gopkg.in/yaml.v3"
+
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 func (o *Options) Patch() {

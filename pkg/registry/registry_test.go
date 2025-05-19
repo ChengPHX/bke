@@ -2,8 +2,9 @@ package registry
 
 import (
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/pkg/root"
 	"testing"
+
+	"gopkg.openfuyao.cn/bkeadm/pkg/root"
 )
 
 func TestOptions_Sync(t *testing.T) {

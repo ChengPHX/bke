@@ -17,11 +17,11 @@ import (
 	"fmt"
 	"os"
 
-	"gitee.com/openfuyao/bkecommon/cluster/api/v1beta1"
-	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"github.com/spf13/cobra"
+	"gopkg.openfuyao.cn/bkecommon/cluster/api/v1beta1"
+	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
 
-	"gitee.com/openfuyao/bkeadm/pkg/config"
+	"gopkg.openfuyao.cn/bkeadm/pkg/config"
 )
 
 var configOption config.Options

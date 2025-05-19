@@ -2,12 +2,13 @@ package build
 
 import (
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	reg "gitee.com/openfuyao/bkeadm/pkg/registry"
-	"gitee.com/openfuyao/bkeadm/pkg/server"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
 	"strings"
+
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	reg "gopkg.openfuyao.cn/bkeadm/pkg/registry"
+	"gopkg.openfuyao.cn/bkeadm/pkg/server"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 func syncRepo(cfg *BuildConfig, stopChan chan struct{}) error {

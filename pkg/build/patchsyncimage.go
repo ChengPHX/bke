@@ -2,18 +2,20 @@ package build
 
 import (
 	"fmt"
-	econd "gitee.com/openfuyao/bkeadm/pkg/executor/containerd"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
-	reg "gitee.com/openfuyao/bkeadm/pkg/registry"
-	"gitee.com/openfuyao/bkeadm/pkg/server"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
-	"gopkg.in/yaml.v3"
 	"os"
 	"path"
 	"runtime"
 	"strings"
+
+	"gopkg.in/yaml.v3"
+
+	econd "gopkg.openfuyao.cn/bkeadm/pkg/executor/containerd"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure"
+	reg "gopkg.openfuyao.cn/bkeadm/pkg/registry"
+	"gopkg.openfuyao.cn/bkeadm/pkg/server"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 func SpecificSync(source, target string) {

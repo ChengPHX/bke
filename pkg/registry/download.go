@@ -6,12 +6,6 @@ import (
 	"compress/gzip"
 	"context"
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/pkg/root"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
-	"github.com/containers/image/v5/transports/alltransports"
-	"github.com/klauspost/compress/zstd"
-	"github.com/ulikunitz/xz"
 	"io"
 	"os"
 	"path/filepath"
@@ -19,9 +13,16 @@ import (
 
 	"github.com/containers/image/v5/image"
 	"github.com/containers/image/v5/pkg/blobinfocache"
+	"github.com/containers/image/v5/transports/alltransports"
 	"github.com/containers/image/v5/types"
+	"github.com/klauspost/compress/zstd"
 	"github.com/pkg/errors"
+	"github.com/ulikunitz/xz"
 	"k8s.io/klog/v2"
+
+	"gopkg.openfuyao.cn/bkeadm/pkg/root"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 type OptionsDownload struct {

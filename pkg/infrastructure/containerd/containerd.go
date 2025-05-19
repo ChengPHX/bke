@@ -9,15 +9,15 @@ import (
 	"text/template"
 	"time"
 
-	"gitee.com/openfuyao/bkecommon"
-	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"github.com/pkg/errors"
+	"gopkg.openfuyao.cn/bkecommon"
+	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
 	"k8s.io/apimachinery/pkg/util/wait"
 
-	econd "gitee.com/openfuyao/bkeadm/pkg/executor/containerd"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	econd "gopkg.openfuyao.cn/bkeadm/pkg/executor/containerd"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 var (
