@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	agentv1beta1 "gitee.com/openfuyao/bkecommon/agent/api/v1beta1"
-	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
-	"gitee.com/openfuyao/bkecommon/ntp"
 	"github.com/liushuochen/gotable"
+	agentv1beta1 "gopkg.openfuyao.cn/bkecommon/agent/api/v1beta1"
+	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
+	"gopkg.openfuyao.cn/bkecommon/ntp"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -19,10 +19,10 @@ import (
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	yaml2 "sigs.k8s.io/yaml"
 
-	"gitee.com/openfuyao/bkeadm/pkg/executor/k8s"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/pkg/root"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	"gopkg.openfuyao.cn/bkeadm/pkg/executor/k8s"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/pkg/root"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 var (

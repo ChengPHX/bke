@@ -14,8 +14,8 @@ import (
 	"github.com/containers/image/v5/transports/alltransports"
 	"github.com/containers/image/v5/types"
 
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 const (

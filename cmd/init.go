@@ -19,12 +19,12 @@ import (
 	"os"
 	"strings"
 
-	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"github.com/spf13/cobra"
+	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
 
-	"gitee.com/openfuyao/bkeadm/pkg/cluster"
-	"gitee.com/openfuyao/bkeadm/pkg/initialize"
-	"gitee.com/openfuyao/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/pkg/cluster"
+	"gopkg.openfuyao.cn/bkeadm/pkg/initialize"
+	"gopkg.openfuyao.cn/bkeadm/utils"
 )
 
 var initOption initialize.Options

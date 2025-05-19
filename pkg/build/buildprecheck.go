@@ -2,13 +2,15 @@ package build
 
 import (
 	"fmt"
-	reg "gitee.com/openfuyao/bkeadm/pkg/registry"
-	"gitee.com/openfuyao/bkeadm/pkg/root"
-	"gitee.com/openfuyao/bkeadm/utils/log"
-	"github.com/liushuochen/gotable"
-	"gopkg.in/yaml.v3"
 	"os"
 	"strings"
+
+	"github.com/liushuochen/gotable"
+	"gopkg.in/yaml.v3"
+
+	reg "gopkg.openfuyao.cn/bkeadm/pkg/registry"
+	"gopkg.openfuyao.cn/bkeadm/pkg/root"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 type PreCheckOptions struct {

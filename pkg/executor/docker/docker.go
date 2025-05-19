@@ -13,13 +13,14 @@ import (
 	"strings"
 	"time"
 
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
 	"github.com/docker/docker/api/types"
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/network"
 	dockerapi "github.com/docker/docker/client"
 	specs "github.com/opencontainers/image-spec/specs-go/v1"
+
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 // DockerClient is the interface for Docker client.

@@ -3,9 +3,10 @@ package bkeagent
 import (
 	_ "embed"
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/pkg/executor/k8s"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
 	"os"
+
+	"gopkg.openfuyao.cn/bkeadm/pkg/executor/k8s"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
 )
 
 var (

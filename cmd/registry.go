@@ -20,8 +20,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"gitee.com/openfuyao/bkeadm/pkg/build"
-	"gitee.com/openfuyao/bkeadm/pkg/registry"
+	"gopkg.openfuyao.cn/bkeadm/pkg/build"
+	"gopkg.openfuyao.cn/bkeadm/pkg/registry"
 )
 
 // migrateCmd represents the sync command

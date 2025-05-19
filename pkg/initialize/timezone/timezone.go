@@ -8,12 +8,12 @@ import (
 	"os/exec"
 	"time"
 
-	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
-	"gitee.com/openfuyao/bkecommon/ntp"
+	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
+	"gopkg.openfuyao.cn/bkecommon/ntp"
 
-	"gitee.com/openfuyao/bkeadm/pkg/server"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/xdaemon"
+	"gopkg.openfuyao.cn/bkeadm/pkg/server"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/xdaemon"
 )
 
 var (

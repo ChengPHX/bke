@@ -3,12 +3,13 @@ package build
 import (
 	"errors"
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
 	"os"
 	"path"
 	"strings"
+
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 func buildRpms(cfg *BuildConfig, stopChan <-chan struct{}) error {

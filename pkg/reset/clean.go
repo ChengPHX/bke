@@ -8,13 +8,13 @@ import (
 	"strings"
 	"syscall"
 
-	bkeinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"github.com/shirou/gopsutil/v3/host"
+	bkeinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
 
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 var needDeleteFile = []string{}

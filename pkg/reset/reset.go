@@ -5,15 +5,15 @@ import (
 	"os"
 	"path"
 
-	"gitee.com/openfuyao/bkecommon/source"
+	"gopkg.openfuyao.cn/bkecommon/source"
 
-	econd "gitee.com/openfuyao/bkeadm/pkg/executor/containerd"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
-	"gitee.com/openfuyao/bkeadm/pkg/root"
-	"gitee.com/openfuyao/bkeadm/pkg/server"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	econd "gopkg.openfuyao.cn/bkeadm/pkg/executor/containerd"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure"
+	"gopkg.openfuyao.cn/bkeadm/pkg/root"
+	"gopkg.openfuyao.cn/bkeadm/pkg/server"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 type Options struct {

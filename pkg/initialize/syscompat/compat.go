@@ -3,10 +3,12 @@ package syscompat
 import (
 	"errors"
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/utils/log"
-	"github.com/shirou/gopsutil/v3/host"
 	"strings"
+
+	"github.com/shirou/gopsutil/v3/host"
+
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 // Compat Compatible with multiple system Settings

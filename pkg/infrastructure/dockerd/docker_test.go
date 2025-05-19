@@ -5,10 +5,10 @@ import (
 	"os"
 	"testing"
 
-	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
+	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
 
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 func TestInstallDocker(t *testing.T) {

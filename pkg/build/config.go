@@ -2,11 +2,13 @@ package build
 
 import (
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
-	"gopkg.in/yaml.v3"
 	"os"
 	"path"
+
+	"gopkg.in/yaml.v3"
+
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 type BuildConfig struct {

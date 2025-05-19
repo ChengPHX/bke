@@ -1,8 +1,9 @@
 package reset
 
 import (
-	"gitee.com/openfuyao/bkeadm/pkg/root"
 	"testing"
+
+	"gopkg.openfuyao.cn/bkeadm/pkg/root"
 )
 
 func TestReset(t *testing.T) {

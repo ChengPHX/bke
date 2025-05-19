@@ -3,10 +3,10 @@ package initialize
 import (
 	"testing"
 
-	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
+	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
 
-	"gitee.com/openfuyao/bkeadm/pkg/root"
-	"gitee.com/openfuyao/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/pkg/root"
+	"gopkg.openfuyao.cn/bkeadm/utils"
 )
 
 func TestInitialize(t *testing.T) {

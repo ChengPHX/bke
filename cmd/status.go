@@ -15,15 +15,15 @@ package cmd
 import (
 	"fmt"
 
-	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
-	"gitee.com/openfuyao/bkecommon/ntp/sntp"
 	"github.com/liushuochen/gotable"
 	"github.com/spf13/cobra"
+	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
+	"gopkg.openfuyao.cn/bkecommon/ntp/sntp"
 
-	econd "gitee.com/openfuyao/bkeadm/pkg/executor/containerd"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/pkg/infrastructure"
-	"gitee.com/openfuyao/bkeadm/utils"
+	econd "gopkg.openfuyao.cn/bkeadm/pkg/executor/containerd"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure"
+	"gopkg.openfuyao.cn/bkeadm/utils"
 )
 
 // statusCmd Displays the status of the local service started by bke.

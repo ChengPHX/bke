@@ -7,10 +7,10 @@ import (
 	"path"
 	"strings"
 
-	"gitee.com/openfuyao/bkecommon/cluster/validation"
+	"gopkg.openfuyao.cn/bkecommon/cluster/validation"
 
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 /*

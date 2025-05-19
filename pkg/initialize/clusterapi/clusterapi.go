@@ -4,14 +4,16 @@ import (
 	"context"
 	_ "embed"
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/pkg/executor/k8s"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	"os"
+	"time"
+
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/rand"
-	"os"
-	"time"
+
+	"gopkg.openfuyao.cn/bkeadm/pkg/executor/k8s"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 var (

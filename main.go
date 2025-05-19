@@ -16,8 +16,8 @@ limitations under the License.
 package main
 
 import (
-	"gitee.com/openfuyao/bkeadm/cmd"
-	"gitee.com/openfuyao/bkeadm/utils/version"
+	"gopkg.openfuyao.cn/bkeadm/cmd"
+	"gopkg.openfuyao.cn/bkeadm/utils/version"
 )
 
 var gitCommitId = "dev"

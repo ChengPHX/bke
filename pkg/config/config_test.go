@@ -1,7 +1,7 @@
 package config
 
 import (
-	"gitee.com/openfuyao/bkecommon/cluster/api/v1beta1"
+	"gopkg.openfuyao.cn/bkecommon/cluster/api/v1beta1"
 	"testing"
 )
 

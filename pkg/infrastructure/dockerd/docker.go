@@ -4,13 +4,15 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
-	"github.com/shirou/gopsutil/v3/host"
 	"os"
 	"time"
+
+	"github.com/shirou/gopsutil/v3/host"
+
+	"gopkg.openfuyao.cn/bkeadm/pkg/executor/docker"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 const (

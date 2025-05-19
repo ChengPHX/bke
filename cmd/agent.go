@@ -19,7 +19,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"gitee.com/openfuyao/bkeadm/pkg/agent"
+	"gopkg.openfuyao.cn/bkeadm/pkg/agent"
 )
 
 // commandCmd represents the agent command

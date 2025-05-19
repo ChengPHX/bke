@@ -5,13 +5,14 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/utils/log"
 	"io"
 	"os"
 	"os/exec"
 	"strings"
 	"syscall"
 	"time"
+
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 // Executor is the main interface for all the exec commands

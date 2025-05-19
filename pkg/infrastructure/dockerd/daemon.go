@@ -4,18 +4,20 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"gitee.com/openfuyao/bkeadm/pkg/executor/exec"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
-	"github.com/docker/docker/api/types"
-	"github.com/docker/docker/registry"
-	"github.com/pkg/errors"
-	"github.com/shirou/gopsutil/v3/host"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
+
+	"github.com/docker/docker/api/types"
+	"github.com/docker/docker/registry"
+	"github.com/pkg/errors"
+	"github.com/shirou/gopsutil/v3/host"
+
+	"gopkg.openfuyao.cn/bkeadm/pkg/executor/exec"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 var (

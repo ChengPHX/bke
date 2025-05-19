@@ -12,20 +12,20 @@ import (
 	"text/template"
 	"time"
 
-	"gitee.com/openfuyao/bkecommon"
-	configinit "gitee.com/openfuyao/bkecommon/cluster/initialize"
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/go-connections/nat"
+	"gopkg.openfuyao.cn/bkecommon"
+	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	econd "gitee.com/openfuyao/bkeadm/pkg/executor/containerd"
-	"gitee.com/openfuyao/bkeadm/pkg/executor/docker"
-	"gitee.com/openfuyao/bkeadm/pkg/executor/k8s"
-	"gitee.com/openfuyao/bkeadm/pkg/global"
-	"gitee.com/openfuyao/bkeadm/utils"
-	"gitee.com/openfuyao/bkeadm/utils/log"
+	econd "gopkg.openfuyao.cn/bkeadm/pkg/executor/containerd"
+	"gopkg.openfuyao.cn/bkeadm/pkg/executor/docker"
+	"gopkg.openfuyao.cn/bkeadm/pkg/executor/k8s"
+	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
 var (

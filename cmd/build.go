@@ -18,8 +18,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"gitee.com/openfuyao/bkeadm/pkg/build"
-	"gitee.com/openfuyao/bkeadm/utils"
+	"gopkg.openfuyao.cn/bkeadm/pkg/build"
+	"gopkg.openfuyao.cn/bkeadm/utils"
 )
 
 var buildOption build.Options
