@@ -61,7 +61,79 @@ repos:
       - name: pause
         tag:
           - 3.9
-  - architecture: # openfuyao 组件
+  - architecture:  # openfuyao 扩展组件, 除了npu operator
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/openfuyao
+    targetRepo: kubernetes
+    images:
+      - name: volcano-config-website   #volcano
+        tag:
+          - latest
+      - name: volcano-config-service   #volcano
+        tag:
+          - latest
+      - name: ray-website  #ray
+        tag:
+          - latest
+      - name: ray-service   #ray
+        tag:
+          - latest
+      - name: colocation-agent   #colocation
+        tag:
+          - latest
+      - name: rubik    #colocation
+        tag:
+          - latest
+      - name: colocation-service  #colocation
+        tag:
+          - latest
+      - name: colocation-operator  #colocation
+        tag:
+          - latest
+      - name: colocation-website  #colocation
+        tag:
+          - latest
+      - name: opm-agent  #colocation
+        tag:
+          - latest
+      - name: opm-webhook  #colocation
+        tag:
+          - latest
+      - name: oss-master  #colocation
+        tag:
+          - latest
+      - name: oss-agent  #colocation
+        tag:
+          - latest
+      - name: logging-operator  #logging
+        tag:
+          - latest
+      - name: logging-website  #logging
+        tag:
+          - latest
+      - name: multi-cluster-service   #multi-cluster
+        tag:
+          - latest
+      - name: multi-cluster-website   #multi-cluster
+        tag:
+          - latest
+      - name: monitoring-dashboard-service   #monitoring-dashboard
+        tag:
+          - latest
+      - name: monitoring-dashboard-website   #monitoring-dashboard
+        tag:
+          - latest
+      - name: npu-container-toolkit   #npu-operator
+        tag:
+          - latest
+      - name: npu-driver-installer  #npu-operator
+        tag:
+          - latest
+      - name: npu-operator  #npu-operator
+        tag:
+          - latest
+  - architecture: # openfuyao 核心组件
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao
