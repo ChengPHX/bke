@@ -12,7 +12,9 @@
 ###############################################################
 
 FUYAO_REPO="https://harbor.openfuyao.com/chartrepo/openfuyao"
+FUYAO_ADDON_REPO="https://harbor.openfuyao.com/chartrepo/openfuyao-catalog"
 OPENFUYAO_CHART_VERSION="0.0.0-latest"
+OPENFUYAO_ADDON_CHART_VERSION="0.13.0"
 LOCAL_HARBOR_CHART_VERSION="1.11.4"
 
 # oauth-webhook chart 版本
@@ -42,6 +44,20 @@ INSTALLER_SERVICE_CHART_VERSION="$OPENFUYAO_CHART_VERSION"
 # installer-website chart 版本
 INSTALLER_WEBSITE_CHART_VERSION="$OPENFUYAO_CHART_VERSION"
 
+# volcano
+VOLCANO_CONFIG_SERVICE_CHART_VERSION="$OPENFUYAO_ADDON_CHART_VERSION"
+# ray
+RAY_PACKAGE_CHART_VERSION="$OPENFUYAO_ADDON_CHART_VERSION"
+# colocation
+COLOCATION_PACKAGE_CHART_VERSION="$OPENFUYAO_ADDON_CHART_VERSION"
+# npu-operator
+NPU_OPERATOR_CHART_VERSION="$OPENFUYAO_ADDON_CHART_VERSION"
+# logging
+LOGGING_PACKAGE_CHART_VERSION="$OPENFUYAO_ADDON_CHART_VERSION"
+# multi-cluster
+MULTI_CLUSTER_SERVICE_CHART_VERSION="$OPENFUYAO_ADDON_CHART_VERSION"
+# monitoring-dashboard一个大包
+MONITORING_DASHBOARD_CHART_VERSION="$OPENFUYAO_ADDON_CHART_VERSION"
 
 # oauth-webhook chart name
 OAUTH_WEBHOOK_CHART_NAME="oauth-webhook"
@@ -70,6 +86,21 @@ INSTALLER_SERVICE_CHART_NAME="installer-service"
 # installer-website chart name
 INSTALLER_WEBSITE_CHART_NAME="installer-website"
 
+# volcano
+VOLCANO_CONFIG_SERVICE_CHART_NAME="volcano-config-service"
+# ray
+RAY_PACKAGE_CHART_NAME="ray-package"
+# colocation
+COLOCATION_PACKAGE_CHART_NAME="colocation-package"
+# npu-operator
+NPU_OPERATOR_CHART_NAME="npu-operator"
+# logging
+LOGGING_PACKAGE_CHART_NAME="logging-package"
+# multi-cluster
+MULTI_CLUSTER_SERVICE_CHART_NAME="multi-cluster-service"
+# monitoring-dashboard一个大包
+MONITORING_DASHBOARD_CHART_NAME="monitoring-dashboard"
+
 # 使用关联数组，key为chart名称，value为chart版本
 declare -A chart_map
 chart_map["${OAUTH_WEBHOOK_CHART_NAME}"]="${OAUTH_WEBHOOK_CHART_VERSION}"
@@ -85,6 +116,15 @@ chart_map["${USER_MANAGEMENT_OPERATOR_CHART_NAME}"]="${USER_MANAGEMENT_OPERATOR_
 chart_map["${WEB_TERMINAL_SERVICE_CHART_NAME}"]="${WEB_TERMINAL_SERVICE_CHART_VERSION}"
 chart_map["${INSTALLER_SERVICE_CHART_NAME}"]="${INSTALLER_SERVICE_CHART_VERSION}"
 chart_map["${INSTALLER_WEBSITE_CHART_NAME}"]="${INSTALLER_WEBSITE_CHART_VERSION}"
+
+declare -A addon_chart_map
+addon_chart_map["${VOLCANO_CONFIG_SERVICE_CHART_NAME}"]="${VOLCANO_CONFIG_SERVICE_CHART_VERSION}"
+addon_chart_map["${RAY_PACKAGE_CHART_NAME}"]="${RAY_PACKAGE_CHART_VERSION}"
+addon_chart_map["${COLOCATION_PACKAGE_CHART_NAME}"]="${COLOCATION_PACKAGE_CHART_VERSION}"
+addon_chart_map["${NPU_OPERATOR_CHART_NAME}"]="${NPU_OPERATOR_CHART_VERSION}"
+addon_chart_map["${LOGGING_PACKAGE_CHART_NAME}"]="${LOGGING_PACKAGE_CHART_VERSION}"
+addon_chart_map["${MULTI_CLUSTER_SERVICE_CHART_NAME}"]="${MULTI_CLUSTER_SERVICE_CHART_VERSION}"
+addon_chart_map["${MONITORING_DASHBOARD_CHART_NAME}"]="${MONITORING_DASHBOARD_CHART_VERSION}"
 
 for chart_name in "${!chart_map[@]}"; do
     echo "Start downloading chart ${chart_name}:${chart_map[$chart_name]}"
@@ -113,3 +153,33 @@ for chart_name in "${!chart_map[@]}"; do
         exit 1
     fi
 done
+
+# 下载扩展组件
+for chart_name in "${!addon_chart_map[@]}"; do
+    echo "Start downloading chart ${chart_name}:${addon_chart_map[$chart_name]}"
+    attempts=0
+    while [ $attempts -lt 3 ]; do
+        helm fetch ${chart_name} --repo ${FUYAO_ADDON_REPO} --version "${addon_chart_map[$chart_name]}"
+        if [ $? -eq 0 ]; then
+            break
+        else
+            ((attempts++))
+            sleep 2
+        fi
+    done
+
+    if [ $attempts -eq 3 ]; then
+        echo "Failed to download $addon_chart_name after 3 attempts."
+        exit 1
+    fi
+
+    # 检查保存到本地的chart是否存在
+    chart_file="${chart_name}-${addon_chart_map[$chart_name]}.tgz"
+    if [ -f "$chart_file" ]; then
+        echo "Chart $chart_file saved to $chart_file successfully."
+    else
+        echo "Failed to save chart $chart_file to $chart_file."
+        exit 1
+    fi
+done
+
