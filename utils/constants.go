@@ -50,3 +50,10 @@ const (
 	// MinDiskSpace defines the minimum disk space required for the init operation.
 	MinDiskSpace = 20
 )
+
+const (
+	// DefaultDirPermission Linux Default Dir Permission
+	DefaultDirPermission = 0755
+	// DefaultFilePermission Linux Default File Permission
+	DefaultFilePermission = 0644
+)

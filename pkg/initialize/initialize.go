@@ -4,7 +4,9 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"os"
 	"path"
+	"path/filepath"
 	"runtime"
 	"strings"
 
@@ -88,6 +90,8 @@ func (op *Options) Initialize() {
 	// Generating the Cluster Configuration
 	op.generateClusterConfig()
 	// Generating a Configuration File
+	// chmod /bke dir and file permission (reason: openEuler 20.03 umask 0077 need modify permission)
+	op.modifyPermission()
 	log.BKEFormat(log.INFO, "BKE initialization is complete")
 	op.deployCluster()
 }
@@ -419,6 +423,54 @@ func (op *Options) generateClusterConfig() {
 	c.Config(global.CustomExtra, repo, repo2, op.NtpServer)
 	log.BKEFormat(log.HINT, fmt.Sprintf("Run `bke cluster create -f %s/cluster/1master.yaml` "+
 		"command to deploy the cluster", global.Workspace))
+}
+
+func (op *Options) modifyPermission() {
+	var workDir string
+	if utils.IsFile("/opt/BKE_WORKSPACE") {
+		f, err := os.ReadFile("/opt/BKE_WORKSPACE")
+		if err == nil {
+			workDir = string(f)
+			workDir = strings.TrimSpace(workDir)
+			workDir = strings.TrimRight(workDir, "\n")
+			workDir = strings.TrimRight(workDir, "\r")
+			workDir = strings.TrimRight(workDir, "\t")
+		}
+	}
+
+	if os.Getenv("BKE_WORKSPACE") != "" {
+		workDir = os.Getenv("BKE_WORKSPACE")
+	}
+	if workDir == "" {
+		workDir = "/bke"
+	}
+
+	// modify permission: file 644 dir 755
+	err := filepath.Walk(workDir, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			log.BKEFormat(log.INFO, fmt.Sprintf("Walk %s err %v", workDir, err))
+			return err
+		}
+
+		if info.IsDir() {
+			err = os.Chmod(path, utils.DefaultDirPermission)
+			if err != nil {
+				log.BKEFormat(log.INFO, fmt.Sprintf("path %s mod dir permission err %v", path, err))
+			}
+		} else {
+			err = os.Chmod(path, utils.DefaultFilePermission)
+			if err != nil {
+				log.BKEFormat(log.INFO, fmt.Sprintf("path %s mod file permission err %v", path, err))
+			}
+		}
+		return nil
+	})
+
+	if err != nil {
+		log.BKEFormat(log.INFO, fmt.Sprintf("workDir %s mod permission err %v", workDir, err))
+	} else {
+		log.BKEFormat(log.INFO, fmt.Sprintf("workDir %s mod permission success", workDir))
+	}
 }
 
 func (op *Options) deployCluster() {
