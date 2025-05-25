@@ -103,7 +103,7 @@ func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepo
 		"--service-cidr=100.10.0.0/16", "--cluster-cidr=100.20.0.0/16", "--token=e65832d9d955473260d9247e7dd2879c",
 		fmt.Sprintf("--tls-san=%s", hostIP), fmt.Sprintf("--node-name=%s", utils.LocalKubernetesName),
 		fmt.Sprintf("--pause-image=%s", k3sPause),
-		"--disable=coredns,servicelb,traefik,local-storage,metrics-server"}
+		"--disable=servicelb,traefik,local-storage,metrics-server"}
 
 	err = econd.Run(k3sStartScript)
 	if err != nil {
