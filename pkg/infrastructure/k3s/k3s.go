@@ -95,7 +95,7 @@ func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepo
 	log.BKEFormat(log.INFO, "Start the local Kubernetes cluster...")
 	// step.1 start container
 	k3sStartScript := []string{"run", "-d", fmt.Sprintf("--name=%s", utils.LocalKubernetesName),
-		"-p", fmt.Sprintf("%s:6443", kubernetesPort), "--privileged", "--restart=always",
+		"-p", fmt.Sprintf("%s:6443", kubernetesPort), "--privileged", "--restart=always", "-p", "30010:30010",
 		"--add-host", fmt.Sprintf("%s:%s", imageRepo, imageRepoIP),
 		"-v", "/etc/rancher/k3s:/etc/rancher/k3s", "-v", "/etc/timezone:/etc/timezone",
 		"-v", "/etc/localtime:/etc/localtime", "-v", "/var/lib/rancher/k3s:/var/lib/rancher/k3s",
