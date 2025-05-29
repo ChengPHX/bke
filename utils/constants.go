@@ -57,3 +57,10 @@ const (
 	// DefaultFilePermission Linux Default File Permission
 	DefaultFilePermission = 0644
 )
+
+const (
+	// DefaultMinCheckSeconds min check time
+	DefaultMinCheckSeconds = 5
+	// DefaultMaxCheckSeconds max check time
+	DefaultMaxCheckSeconds = 20
+)
