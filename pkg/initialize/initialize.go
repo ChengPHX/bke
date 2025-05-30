@@ -26,6 +26,7 @@ import (
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/bkeagent"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/bkeconfig"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/clusterapi"
+	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/installer"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/repository"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/syscompat"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/timezone"
@@ -85,6 +86,11 @@ func (op *Options) Initialize() {
 	err = op.ensureClusterAPI()
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to start cluster API, %s", err.Error()))
+		return
+	}
+	err = op.ensureInstaller()
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to start installer, %s", err.Error()))
 		return
 	}
 	// Generating the Cluster Configuration
@@ -334,6 +340,20 @@ func (op *Options) ensureClusterAPI() error {
 		return err
 	}
 	log.BKEFormat(log.INFO, "The cluster-api deployment is complete")
+	return nil
+}
+
+func (op *Options) ensureInstaller() error {
+	repo := fmt.Sprintf("%s:%s/%s/", op.Domain, "443", bkecommon.ImageRegistryKubernetes)
+	if oc.Repo != "" {
+		repo = oc.Repo
+	}
+	err := installer.DeployInstaller(repo, op.ClusterAPI)
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to deploy installer %s", err.Error()))
+		return err
+	}
+	log.BKEFormat(log.INFO, "The installer deployment is complete")
 	return nil
 }
 
