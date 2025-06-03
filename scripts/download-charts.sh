@@ -175,11 +175,24 @@ for chart_name in "${!addon_chart_map[@]}"; do
 
     # 检查保存到本地的chart是否存在
     chart_file="${chart_name}-${addon_chart_map[$chart_name]}.tgz"
-    if [ -f "$chart_file" ]; then
+    if [ -f "${chart_file}" ]; then
+        temp_dir=$(mktemp -d)
+        echo "temp ${temp_dir}"
+        tar -xzf "${chart_file}" -C "${temp_dir}" || {
+            rm -rf "${temp_dir}"
+            exit 1
+        }
+        rm -f "${chart_file}"
+
+        find "${temp_dir}" -iname "values.yaml" | xargs sed -i 's/harbor.openfuyao.com\/openfuyao/deploy.bocloud.k8s:40443\/kubernetes/g'
+
+        pkg="${temp_dir}"/"${chart_name}"
+        helm package "${pkg}"
+
+        rm -rf ${temp_dir}
         echo "Chart $chart_file saved to $chart_file successfully."
     else
         echo "Failed to save chart $chart_file to $chart_file."
         exit 1
     fi
 done
-
