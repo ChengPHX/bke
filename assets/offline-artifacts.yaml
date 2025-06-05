@@ -61,7 +61,7 @@ repos:
       - name: pause
         tag:
           - 3.9
-  - architecture:  # openfuyao 扩展组件, 除了npu operator
+  - architecture:  # openfuyao 扩展组件,
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao
