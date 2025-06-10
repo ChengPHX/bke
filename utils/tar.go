@@ -41,13 +41,13 @@ func Tar(src, dst string, absolute bool) (err error) {
 		}
 
 		// 这里就不需要我们自己再 os.Stat 了，它已经做好了，我们直接使用 fi 即可
-		hdr, err := tar.FileInfoHeader(fi, "")
+		ftr, err := tar.FileInfoHeader(fi, "")
 		if err != nil {
 			return err
 		}
-		// 这里需要处理下 hdr 中的 Name，因为默认文件的名字是不带路径的，
+		// 这里需要处理下 ftr 中的 Name，因为默认文件的名字是不带路径的，
 		// 打包之后所有文件就会堆在一起，这样就破坏了原本的目录结果
-		// 例如： 将原本 hdr.Name 的 syslog 替换成 log/syslog
+		// 例如： 将原本 ftr.Name 的 syslog 替换成 log/syslog
 		// 这个其实也很简单，回调函数的 fileName 字段给我们返回来的就是完整路径的 log/syslog
 		// strings.TrimPrefix 将 fileName 的最左侧的 / 去掉，
 		// 熟悉 Linux 的都知道为什么要去掉这个
@@ -55,10 +55,10 @@ func Tar(src, dst string, absolute bool) (err error) {
 		if !absolute {
 			name = strings.TrimPrefix(fileName, src)
 		}
-		hdr.Name = strings.TrimPrefix(name, string(filepath.Separator))
+		ftr.Name = strings.TrimPrefix(name, string(filepath.Separator))
 
 		// 写入文件信息
-		if err := tw.WriteHeader(hdr); err != nil {
+		if err := tw.WriteHeader(ftr); err != nil {
 			return err
 		}
 
@@ -96,47 +96,46 @@ func UnTar(src, dst string) (err error) {
 	}
 	defer fr.Close()
 
-	// 将打开的文件先解压
+	// 解压打开的文件
 	gr, err := gzip.NewReader(fr)
 	if err != nil {
 		return
 	}
 	defer gr.Close()
 
-	// 通过 gr 创建 tar.Reader
+	//创建 tar.Reader
 	tr := tar.NewReader(gr)
-	// 现在已经获得了 tar.Reader 结构了，只需要循环里面的数据写入文件就可以了
+	// 循环写入文件
 	for {
-		hdr, err := tr.Next()
+		ftr, err := tr.Next()
 		switch {
 		case err == io.EOF:
 			return nil
 		case err != nil:
 			return err
-		case hdr == nil:
+		case ftr == nil:
 			continue
 		}
-		// 处理下保存路径，将要保存的目录加上 header 中的 Name
-		// 这个变量保存的有可能是目录，有可能是文件，所以就叫 FileDir 了……
-		dstFileDir := filepath.Join(dst, hdr.Name)
-		// 根据 header 的 Typeflag 字段，判断文件的类型
-		switch hdr.Typeflag {
+		// 处理保存路径，将要保存的目录加上header中的Name，可能为目录或文件
+		dstFileDir := filepath.Join(dst, ftr.Name)
+		// 根据 Typeflag 字段，判断文件类型
+		switch ftr.Typeflag {
 		case tar.TypeDir: // 如果是目录时候，创建目录
-			// 判断下目录是否存在，不存在就创建
+			// 判断目录是否存在，不存在就创建
 			if b := IsDir(dstFileDir); !b {
-				// 使用 MkdirAll 不使用 Mkdir ，就类似 Linux 终端下的 mkdir -p，
-				// 可以递归创建每一级目录
+				// 递归创建每一级目录，使用 MkdirAll，类似 Linux 命令的 mkdir -p，
 				if err := os.MkdirAll(dstFileDir, 0775); err != nil {
 					return err
 				}
 			}
-		case tar.TypeReg: // 如果是文件就写入到磁盘
+		case tar.TypeReg: // 如果是文件,写入磁盘
 			// 创建一个可以读写的文件，权限就使用 header 中记录的权限
-			// 因为操作系统的 FileMode 是 int32 类型的，hdr 中的是 int64，所以转换下
-			file, err := os.OpenFile(dstFileDir, os.O_CREATE|os.O_RDWR, os.FileMode(hdr.Mode))
+			// 因为操作系统的 FileMode 是 int32 类型的，ftr 中的是 int64，所以转换下
+			file, err := os.OpenFile(dstFileDir, os.O_CREATE|os.O_RDWR, os.FileMode(ftr.Mode))
 			if err != nil {
 				return err
 			}
+			// 将解压的文件内容写入到文件中
 			n, err := io.Copy(file, tr)
 			if err != nil {
 				return err

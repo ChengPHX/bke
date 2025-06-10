@@ -80,11 +80,12 @@ func getConnection(endPoints []string) (*grpc.ClientConn, error) {
 	if endPoints == nil || len(endPoints) == 0 {
 		return nil, fmt.Errorf("endpoint is not set")
 	}
-	endPointsLen := len(endPoints)
 	var conn *grpc.ClientConn
+	endPointsLen := len(endPoints)
+	// Traverse the endpoints and try to connect, if one fails, try the next one.
 	for indx, endPoint := range endPoints {
 		log.Debugf("connect using endpoint '%s' with '%s' timeout", endPoint, Timeout)
-		addr, dialer, err := GetAddressAndDialer(endPoint)
+		address, dialer, err := GetAddressAndDialer(endPoint)
 		if err != nil {
 			if indx == endPointsLen-1 {
 				return nil, err
@@ -92,7 +93,7 @@ func getConnection(endPoints []string) (*grpc.ClientConn, error) {
 			log.Error(err)
 			continue
 		}
-		conn, err = grpc.Dial(addr, grpc.WithInsecure(), grpc.WithBlock(), grpc.WithTimeout(Timeout), grpc.WithContextDialer(dialer))
+		conn, err = grpc.Dial(address, grpc.WithInsecure(), grpc.WithBlock(), grpc.WithTimeout(Timeout), grpc.WithContextDialer(dialer))
 		if err != nil {
 			errMsg := errors.Wrapf(err, "connect endpoint '%s', make sure you are running as root and the endpoint has been started", endPoint)
 			if indx == endPointsLen-1 {
@@ -108,8 +109,8 @@ func getConnection(endPoints []string) (*grpc.ClientConn, error) {
 }
 
 // GetAddressAndDialer returns the address parsed from the given endpoint and a context dialer.
-func GetAddressAndDialer(endpoint string) (string, func(ctx context.Context, addr string) (net.Conn, error), error) {
-	protocol, addr, err := parseEndpointWithFallbackProtocol(endpoint, unixProtocol)
+func GetAddressAndDialer(endpoint string) (string, func(ctx context.Context, address string) (net.Conn, error), error) {
+	protocol, address, err := parseEndpointWithFallbackProtocol(endpoint, unixProtocol)
 	if err != nil {
 		return "", nil, err
 	}
@@ -117,17 +118,17 @@ func GetAddressAndDialer(endpoint string) (string, func(ctx context.Context, add
 		return "", nil, fmt.Errorf("only support unix socket endpoint")
 	}
 
-	return addr, dial, nil
+	return address, dial, nil
 }
 
-func dial(ctx context.Context, addr string) (net.Conn, error) {
-	return (&net.Dialer{}).DialContext(ctx, unixProtocol, addr)
+func dial(ctx context.Context, address string) (net.Conn, error) {
+	return (&net.Dialer{}).DialContext(ctx, unixProtocol, address)
 }
 
-func parseEndpointWithFallbackProtocol(endpoint string, fallbackProtocol string) (protocol string, addr string, err error) {
-	if protocol, addr, err = parseEndpoint(endpoint); err != nil && protocol == "" {
+func parseEndpointWithFallbackProtocol(endpoint string, fallbackProtocol string) (protocol string, address string, err error) {
+	if protocol, address, err = parseEndpoint(endpoint); err != nil && protocol == "" {
 		fallbackEndpoint := fallbackProtocol + "://" + endpoint
-		protocol, addr, err = parseEndpoint(fallbackEndpoint)
+		protocol, address, err = parseEndpoint(fallbackEndpoint)
 		if err == nil {
 			log.Infof("Using this endpoint is deprecated, please consider using full URL format endpoint %s URL %s", endpoint, fallbackEndpoint)
 		}
@@ -136,22 +137,22 @@ func parseEndpointWithFallbackProtocol(endpoint string, fallbackProtocol string)
 }
 
 func parseEndpoint(endpoint string) (string, string, error) {
-	u, err := url.Parse(endpoint)
+	ul, err := url.Parse(endpoint)
 	if err != nil {
 		return "", "", err
 	}
 
-	switch u.Scheme {
+	switch ul.Scheme {
 	case "tcp":
-		return "tcp", u.Host, nil
+		return "tcp", ul.Host, nil
 
 	case "unix":
-		return "unix", u.Path, nil
+		return "unix", ul.Path, nil
 
 	case "":
 		return "", "", fmt.Errorf("using %q as endpoint is deprecated, please consider using full url format", endpoint)
 
 	default:
-		return u.Scheme, "", fmt.Errorf("protocol %q not supported", u.Scheme)
+		return ul.Scheme, "", fmt.Errorf("protocol %q not supported", ul.Scheme)
 	}
 }

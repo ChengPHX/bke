@@ -562,7 +562,7 @@ func removeFile(filePath string) error {
 	return os.Remove(filePath)
 }
 
-// unmountKubeletDirectory unmounts all paths that contain KubeletRunDirectory
+// unmountKubeletDirectory unmounts all directories that are mounted under the kubelet run directory.
 func unmountKubeletDirectory(absoluteKubeletRunDirectory string) error {
 	raw, err := os.ReadFile("/proc/mounts")
 	if err != nil {
@@ -570,7 +570,7 @@ func unmountKubeletDirectory(absoluteKubeletRunDirectory string) error {
 	}
 
 	if !strings.HasSuffix(absoluteKubeletRunDirectory, "/") {
-		// trailing "/" is needed to ensure that possibly mounted /var/lib/kubelet is skipped
+		// "/" 用于确保路径以斜杠结尾，防止匹配例如 "/var/lib/kubelet"
 		absoluteKubeletRunDirectory += "/"
 	}
 

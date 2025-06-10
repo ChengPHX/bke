@@ -303,10 +303,10 @@ type reader struct {
 	rdr     io.ReadCloser
 }
 
-// FormatReaders contains the stack of readers needed to get information from the input stream (io.ReadCloser)
+// FormatReaders maintains a stack of readers that are layered to extract and process information from the input stream (io.ReadCloser)
 type FormatReaders struct {
 	readers     []reader
-	buf         []byte // holds file headers
+	buf         []byte // buffer for reading headers
 	Convert     bool
 	Archived    bool
 	ArchiveXz   bool
@@ -314,6 +314,7 @@ type FormatReaders struct {
 	ArchiveZstd bool
 }
 
+// rdrType constants for the type of reader
 const (
 	rdrGz = iota
 	rdrMulti
@@ -321,14 +322,14 @@ const (
 	rdrStream
 )
 
-// map scheme and format to rdrType
+// map to rdrType
 var rdrTypM = map[string]int{
 	"gz":     rdrGz,
 	"xz":     rdrXz,
 	"stream": rdrStream,
 }
 
-// NewFormatReaders creates a new instance of FormatReaders using the input stream and content type passed in.
+// NewFormatReaders constructs a new FormatReaders instance, initializing the readers stack with the provided stream.
 func NewFormatReaders(stream io.ReadCloser, total uint64) (*FormatReaders, error) {
 	var err error
 	readers := &FormatReaders{
@@ -357,9 +358,11 @@ func (fr *FormatReaders) constructReaders(r io.ReadCloser) error {
 	return nil
 }
 
-// Append to the receiver's reader stack the passed in reader. If the reader type is multi-reader
-// then wrap a multi-reader around the passed in reader. If the reader is not a Closer then wrap a
-// nop closer.
+/*
+Append to the receiver's reader stack the passed in reader.
+If the reader type is multi-reader, then wrap a multi-reader around the passed in reader.
+If the reader is not a Closer, then wrap a nop closer.
+*/
 func (fr *FormatReaders) appendReader(rType int, x interface{}) {
 	if x == nil {
 		return
@@ -378,17 +381,18 @@ func (fr *FormatReaders) appendReader(rType int, x interface{}) {
 	fr.readers = append(fr.readers, reader{rdrType: rType, rdr: r.(io.ReadCloser)})
 }
 
-// TopReader return the top-level io.ReadCloser from the receiver Reader "stack".
+// TopReader returns the top-most reader in the readers stack.
 func (fr *FormatReaders) TopReader() io.ReadCloser {
 	return fr.readers[len(fr.readers)-1].rdr
 }
 
-// Based on the passed in header, append the format-specific reader to the readers stack,
-// and update the receiver Size field. Note: a bool is set in the receiver for qcow2 files.
+// Based on the passed in header, append the format-specific reader to the readers stack,and update the receiver Size field.
+// Note: a bool is set in the receiver for qcow2 files.
 func (fr *FormatReaders) fileFormatSelector(hdr *Header) {
-	var r io.Reader
 	var err error
+	var r io.Reader
 	fFmt := hdr.Format
+	// Based on the file format, create a reader.
 	switch fFmt {
 	case "gz":
 		r, err = fr.gzReader()
@@ -414,11 +418,10 @@ func (fr *FormatReaders) fileFormatSelector(hdr *Header) {
 	}
 }
 
-// Return the gz reader and the size of the endpoint "through the eye" of the previous reader.
-// Assumes a single file was gzipped.
-// NOTE: size in gz is stored in the last 4 bytes of the file. This probably requires the file
-//
-//	to be decompressed in order to get its original size. For now 0 is returned.
+/*
+Return the gzip reader and size of the endpoint "through the eye" of the previous reader.
+Note: size is stored in the gzip header, so it requires to be decompressed in order to get its original size.
+*/
 func (fr *FormatReaders) gzReader() (io.ReadCloser, error) {
 	gz, err := gzip.NewReader(fr.TopReader())
 	if err != nil {
@@ -437,14 +440,11 @@ func (fr *FormatReaders) zstReader() (io.ReadCloser, error) {
 	return zst.IOReadCloser(), nil
 }
 
-// Return the xz reader and size of the endpoint "through the eye" of the previous reader.
-// Assumes a single file was compressed. Note: the xz reader is not a closer so we wrap a
-// nop Closer around it.
-// NOTE: size is not stored in the xz header. This may require the file to be decompressed in
-//
-//	order to get its original size. For now 0 is returned.
-//
-// TODO: support gz size.
+/*
+Return the xz reader and size of the endpoint "through the eye" of the previous reader.
+Note: the xz reader is not a closer so we wrap a nop Closer around it.
+NOTE: size is stored in the xz header, so it requires to be decompressed in order to get its original size.
+*/
 func (fr *FormatReaders) xzReader() (io.Reader, error) {
 	xz, err := xz.NewReader(fr.TopReader())
 	if err != nil {
@@ -453,22 +453,24 @@ func (fr *FormatReaders) xzReader() (io.Reader, error) {
 	return xz, nil
 }
 
-// Return the matching header, if one is found, from the passed-in map of known headers. After a
-// successful read append a multi-reader to the receiver's reader stack.
-// Note: .iso files are not detected here but rather in the Size() function.
-// Note: knownHdrs is passed by reference and modified.
+/*
+Return the matching header, if one is found, from the passed-in map of known headers. After a
+successful read append a multi-reader to the receiver's reader stack.
+Note: .iso files are not detected here but rather in the Size() function.
+Note: knownHdrs is passed by reference and modified.
+*/
 func (fr *FormatReaders) matchHeader(knownHdrs *Headers) (*Header, error) {
 	_, err := fr.read(fr.buf) // read current header
 	if err != nil {
 		return nil, err
 	}
-	// append multi-reader so that the header data can be re-read by subsequent readers
+	// append a multi-reader to the reader stack to allow re-reading the header
 	fr.appendReader(rdrMulti, bytes.NewReader(fr.buf))
 
-	// loop through known headers until a match
+	// loop through the known headers and check if the current header matches any of them
 	for format, kh := range *knownHdrs {
 		if kh.Match(fr.buf) {
-			// delete this header format key so that it's not processed again
+			// delete this header format key to avoid matching it again
 			delete(*knownHdrs, format)
 			return &kh, nil
 		}
@@ -476,20 +478,22 @@ func (fr *FormatReaders) matchHeader(knownHdrs *Headers) (*Header, error) {
 	return nil, nil // no match
 }
 
-// Read from top-most reader. Note: ReadFull is needed since there may be intermediate,
-// smaller multi-readers in the reader stack, and we need to be able to fill buf.
+/*
+read from the top reader in the readers stack.
+readfull is used to ensure that the entire buffer is filled.
+*/
 func (fr *FormatReaders) read(buf []byte) (int, error) {
 	return io.ReadFull(fr.TopReader(), buf)
 }
 
-// Close Readers in reverse order.
-func (fr *FormatReaders) Close() (rtnerr error) {
+// Close Readers in reverse order, starting from the top-most reader.
+func (fr *FormatReaders) Close() (rterr error) {
 	var err error
 	for i := len(fr.readers) - 1; i >= 0; i-- {
 		err = fr.readers[i].rdr.Close()
 		if err != nil {
-			rtnerr = err // tracking last error
+			rterr = err
 		}
 	}
-	return rtnerr
+	return rterr
 }
