@@ -73,6 +73,12 @@ repos:
       - name: volcano-config-service   #volcano
         tag:
           - latest
+      - name: numa-tuning-operator   #volcano
+        tag:
+          - v25.03
+      - name: volcano/resource-exporter   #volcano
+        tag:
+          - latest
       - name: ray-website  #ray
         tag:
           - latest
@@ -84,7 +90,7 @@ repos:
           - latest
       - name: rubik    #colocation
         tag:
-          - latest
+          - 2.0.1
       - name: colocation-service  #colocation
         tag:
           - latest
