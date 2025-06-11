@@ -486,14 +486,14 @@ func (fr *FormatReaders) read(buf []byte) (int, error) {
 	return io.ReadFull(fr.TopReader(), buf)
 }
 
-// Close Readers in reverse order, starting from the top-most reader.
-func (fr *FormatReaders) Close() (rterr error) {
+func (fr *FormatReaders) Close() (rtnerr error) {
 	var err error
+	// Close Readers in reverse order, starting from the top-most reader.
 	for i := len(fr.readers) - 1; i >= 0; i-- {
 		err = fr.readers[i].rdr.Close()
 		if err != nil {
-			rterr = err
+			rtnerr = err
 		}
 	}
-	return rterr
+	return
 }
