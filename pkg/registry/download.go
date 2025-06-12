@@ -308,10 +308,10 @@ type FormatReaders struct {
 	readers     []reader
 	buf         []byte // buffer for reading headers
 	Convert     bool
+	ArchiveZstd bool
 	Archived    bool
 	ArchiveXz   bool
 	ArchiveGz   bool
-	ArchiveZstd bool
 }
 
 // rdrType constants for the type of reader
@@ -329,6 +329,25 @@ var rdrTypM = map[string]int{
 	"stream": rdrStream,
 }
 
+func (fr *FormatReaders) constructReaders(r io.ReadCloser) error {
+	fr.appendReader(rdrTypM["stream"], r)
+	knownHdrs := CopyKnownHdrs() // copy known headers to avoid modifying the original map
+	log.Debug("constructReaders: checking compression and archive formats")
+	for {
+		hdr, err := fr.matchHeader(&knownHdrs)
+		if err != nil {
+			return errors.New(fmt.Sprintf("could not process image header: %v", err))
+		}
+		if hdr == nil {
+			break
+		}
+		log.Debugf("constructReaders: found header of type %q\n", hdr.Format)
+
+		fr.fileFormatSelector(hdr)
+	}
+	return nil
+}
+
 // NewFormatReaders constructs a new FormatReaders instance, initializing the readers stack with the provided stream.
 func NewFormatReaders(stream io.ReadCloser, total uint64) (*FormatReaders, error) {
 	var err error
@@ -337,53 +356,6 @@ func NewFormatReaders(stream io.ReadCloser, total uint64) (*FormatReaders, error
 	}
 	err = readers.constructReaders(stream)
 	return readers, err
-}
-
-func (fr *FormatReaders) constructReaders(r io.ReadCloser) error {
-	fr.appendReader(rdrTypM["stream"], r)
-	knownHdrs := CopyKnownHdrs() // need local copy since keys are removed
-	log.Debug("constructReaders: checking compression and archive formats")
-	for {
-		hdr, err := fr.matchHeader(&knownHdrs)
-		if err != nil {
-			return errors.New(fmt.Sprintf("could not process image header: %v", err))
-		}
-		if hdr == nil {
-			break // done processing headers, we have the orig source file
-		}
-		log.Debugf("constructReaders: found header of type %q\n", hdr.Format)
-		// create format-specific reader and append it to dataStream readers stack
-		fr.fileFormatSelector(hdr)
-	}
-	return nil
-}
-
-/*
-Append to the receiver's reader stack the passed in reader.
-If the reader type is multi-reader, then wrap a multi-reader around the passed in reader.
-If the reader is not a Closer, then wrap a nop closer.
-*/
-func (fr *FormatReaders) appendReader(rType int, x interface{}) {
-	if x == nil {
-		return
-	}
-	r, ok := x.(io.Reader)
-	if !ok {
-		log.BKEFormat(log.ERROR, "internal error: unexpected reader type passed to appendReader()")
-		return
-	}
-	if rType == rdrMulti {
-		r = io.MultiReader(r, fr.TopReader())
-	}
-	if _, ok := r.(io.Closer); !ok {
-		r = io.NopCloser(r)
-	}
-	fr.readers = append(fr.readers, reader{rdrType: rType, rdr: r.(io.ReadCloser)})
-}
-
-// TopReader returns the top-most reader in the readers stack.
-func (fr *FormatReaders) TopReader() io.ReadCloser {
-	return fr.readers[len(fr.readers)-1].rdr
 }
 
 // Based on the passed in header, append the format-specific reader to the readers stack,and update the receiver Size field.
@@ -395,22 +367,19 @@ func (fr *FormatReaders) fileFormatSelector(hdr *Header) {
 	// Based on the file format, create a reader.
 	switch fFmt {
 	case "gz":
-		r, err = fr.gzReader()
-		if err == nil {
+		if r, err = fr.gzReader(); err == nil {
 			fr.Archived = true
 			fr.ArchiveGz = true
 		}
-	case "zst":
-		r, err = fr.zstReader()
-		if err == nil {
-			fr.Archived = true
-			fr.ArchiveZstd = true
-		}
 	case "xz":
-		r, err = fr.xzReader()
-		if err == nil {
+		if r, err = fr.xzReader(); err == nil {
 			fr.Archived = true
 			fr.ArchiveXz = true
+		}
+	case "zst":
+		if r, err = fr.zstReader(); err == nil {
+			fr.Archived = true
+			fr.ArchiveZstd = true
 		}
 	}
 	if err == nil && r != nil {
@@ -431,15 +400,6 @@ func (fr *FormatReaders) gzReader() (io.ReadCloser, error) {
 	return gz, nil
 }
 
-// Return the zst reader.
-func (fr *FormatReaders) zstReader() (io.ReadCloser, error) {
-	zst, err := zstd.NewReader(fr.TopReader())
-	if err != nil {
-		return nil, errors.New(fmt.Sprintf("could not create zst reader: %v", err))
-	}
-	return zst.IOReadCloser(), nil
-}
-
 /*
 Return the xz reader and size of the endpoint "through the eye" of the previous reader.
 Note: the xz reader is not a closer so we wrap a nop Closer around it.
@@ -451,6 +411,15 @@ func (fr *FormatReaders) xzReader() (io.Reader, error) {
 		return nil, errors.New(fmt.Sprintf("could not create xz reader: %v", err))
 	}
 	return xz, nil
+}
+
+// Return the zst reader.
+func (fr *FormatReaders) zstReader() (io.ReadCloser, error) {
+	zst, err := zstd.NewReader(fr.TopReader())
+	if err != nil {
+		return nil, errors.New(fmt.Sprintf("could not create zst reader: %v", err))
+	}
+	return zst.IOReadCloser(), nil
 }
 
 /*
@@ -484,6 +453,43 @@ readfull is used to ensure that the entire buffer is filled.
 */
 func (fr *FormatReaders) read(buf []byte) (int, error) {
 	return io.ReadFull(fr.TopReader(), buf)
+}
+
+// TopReader returns the top-most reader in the readers stack.
+func (fr *FormatReaders) TopReader() io.ReadCloser {
+	rdlength := len(fr.readers)
+	return fr.readers[rdlength-1].rdr
+}
+
+/*
+Append to the receiver's reader stack the passed in reader.
+If the reader type is multi-reader, then wrap a multi-reader around the passed in reader.
+If the reader is not a Closer, then wrap a nop closer.
+*/
+func (fr *FormatReaders) appendReader(rType int, x interface{}) {
+	if x == nil {
+		return
+	}
+	var r io.Reader
+	switch v := x.(type) {
+	case io.ReadCloser:
+		r = v
+	case io.Reader:
+		r = v
+	default:
+		log.BKEFormat(log.ERROR, "internal error: unexpected reader type passed to appendReader()")
+		return
+	}
+	if rType == rdrMulti {
+		r = io.MultiReader(r, fr.TopReader())
+	}
+	var rc io.ReadCloser
+	if c, ok := r.(io.ReadCloser); ok {
+		rc = c
+	} else {
+		rc = io.NopCloser(r)
+	}
+	fr.readers = append(fr.readers, reader{rdrType: rType, rdr: rc.(io.ReadCloser)})
 }
 
 func (fr *FormatReaders) Close() (rtnerr error) {
