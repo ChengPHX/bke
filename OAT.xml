@@ -16,7 +16,8 @@
 
         <policylist>
             <policy name="projectPolicy">
-                <policyitem type="compatibility" name="MulanPSL-2.0" path=".*"/>
+                <policyitem type="compatibility" name="MulanPSL-2.0" path=".*" rule="may" defaultGroup="defaultGroup" filefilter="defaultFilter"/>
+                <policyitem type="compatibility" name="Apache-2.0" path=".*" rule="may" defaultGroup="defaultGroup" filefilter="defaultFilter"/>
                 <policyitem type="license" name="MulanPSL-2.0" path=".*"rule="may" defaultGroup="defaultGroup" filefilter="defaultFilter"/>
                 <policyitem type="license" name="Apache-2.0" path=".*" rule="may" defaultGroup="defaultGroup" filefilter="defaultFilter"/>
                 <policyitem type="copyright" name="Bocloud Technologies Co., Ltd." path=".*" rule="may" group="defaultGroup" filefilter="copyrightPolicyFilter"/>

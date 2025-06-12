@@ -186,3 +186,8 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
     ```shell
     bke registry sync --dest-tls-verify --src-tls-verify  --multi-arch --source  deploy.bocloud.k8s:40443/openfuyao/cluster-api-provider-bke:latest    --target deploy.bocloud.k8s:40443/kubernetes/cluster-api-provider-bke:latest
     ```
+## 许可证
+- 本项目基于木兰许可证（Mulan License），但包含部分 Apache License 2.0 代码（Kubelet）。
+
+utils\tar.go 代码基于 Apache License 2.0 授权。
+pkg\registry\download.go 代码基于 Apache License 2.0 授权。
