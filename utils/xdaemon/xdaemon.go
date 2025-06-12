@@ -19,10 +19,10 @@ var runIdx int = 0
 
 // Daemon 守护进程
 type Daemon struct {
-	LogFile     string //日志文件路径, 若不为空, 则子进程的标准输出和错误输出将记入此文件
-	MaxCount    int    //循环重启最大次数, 0表示不限制, 只要子进程异常退出就重启
-	MaxError    int    //子进程异常退出最大次数, 超过此次数则退出守护进程
-	MinExitTime int64  //子进程最小运行时间, 小于此时间则认为是异常退出, 单位秒
+	LogFile     string // 日志文件路径, 若不为空, 则子进程的标准输出和错误输出将记入此文件
+	MaxCount    int    // 循环重启最大次数, 0表示不限制, 只要子进程异常退出就重启
+	MaxError    int    // 子进程异常退出最大次数, 超过此次数则退出守护进程
+	MinExitTime int64  // 子进程最小运行时间, 小于此时间则认为是异常退出, 单位秒
 }
 
 /*
@@ -70,7 +70,6 @@ func NewDaemon(logFile string) *Daemon {
 	}
 }
 
-// 启动后台守护进程
 func (d *Daemon) Run() {
 	//启动一个守护进程后退出
 	_, _ = Background(d.LogFile, true)
@@ -109,12 +108,12 @@ func (d *Daemon) Run() {
 
 		// 父进程: 等待子进程退出
 		err = cmd.Wait()
-		//子进程运行秒数
+		// 子进程运行秒数
 		dat := time.Now().Unix() - t
-		//异常退出
+		// 异常退出
 		if dat < d.MinExitTime {
 			errNum++
-		} else { //正常退出
+		} else { // 正常退出
 			errNum = 0
 		}
 		log.BKEFormat(log.INFO, fmt.Sprintf("%s Listen to child process (%d) exit, run for %d seconds: %v\n", dInfo, cmd.ProcessState.Pid(), dat, err))
