@@ -3,9 +3,10 @@ package docker
 import (
 	"bytes"
 	"context"
+	"io"
+
 	"github.com/docker/docker/api/types"
 	"github.com/docker/docker/pkg/stdcopy"
-	"io"
 )
 
 type ExecResult struct {
@@ -35,16 +36,16 @@ func (c *Client) Exec(containerID string, command []string) (ExecResult, error) 
 	}
 	defer resp.Close()
 
-	// read the output
+	// Create buffers to capture stdout and stderr
 	var outBuf, errBuf bytes.Buffer
 	outputDone := make(chan error)
 
 	go func() {
-		// StdCopy demultiplexes the stream into two buffers
+		// Use stdcopy to copy the output from the exec response to the buffers
 		_, err = stdcopy.StdCopy(&outBuf, &errBuf, resp.Reader)
 		outputDone <- err
 	}()
-
+	// Wait for the output to finish or context to be done
 	select {
 	case err = <-outputDone:
 		if err != nil {
@@ -69,9 +70,11 @@ func (c *Client) Exec(containerID string, command []string) (ExecResult, error) 
 	if err != nil {
 		return execResult, err
 	}
-
-	execResult.ExitCode = res.ExitCode
-	execResult.StdOut = string(stdout)
-	execResult.StdErr = string(stderr)
+	// Populate the ExecResult with the output and exit code
+	execResult = ExecResult{
+		StdOut:   string(stdout),
+		StdErr:   string(stderr),
+		ExitCode: res.ExitCode,
+	}
 	return execResult, nil
 }

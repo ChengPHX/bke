@@ -80,8 +80,9 @@ func getConnection(endPoints []string) (*grpc.ClientConn, error) {
 	if endPoints == nil || len(endPoints) == 0 {
 		return nil, fmt.Errorf("endpoint is not set")
 	}
-	endPointsLen := len(endPoints)
 	var conn *grpc.ClientConn
+	endPointsLen := len(endPoints)
+	// Traverse the endpoints and try to connect, if one fails, try the next one.
 	for indx, endPoint := range endPoints {
 		log.Debugf("connect using endpoint '%s' with '%s' timeout", endPoint, Timeout)
 		addr, dialer, err := GetAddressAndDialer(endPoint)
@@ -113,6 +114,7 @@ func GetAddressAndDialer(endpoint string) (string, func(ctx context.Context, add
 	if err != nil {
 		return "", nil, err
 	}
+	// If the protocol is not unix, return an error.
 	if protocol != unixProtocol {
 		return "", nil, fmt.Errorf("only support unix socket endpoint")
 	}
@@ -120,13 +122,16 @@ func GetAddressAndDialer(endpoint string) (string, func(ctx context.Context, add
 	return addr, dial, nil
 }
 
+// dial is a context dialer for unix sockets.
 func dial(ctx context.Context, addr string) (net.Conn, error) {
 	return (&net.Dialer{}).DialContext(ctx, unixProtocol, addr)
 }
 
 func parseEndpointWithFallbackProtocol(endpoint string, fallbackProtocol string) (protocol string, addr string, err error) {
-	if protocol, addr, err = parseEndpoint(endpoint); err != nil && protocol == "" {
+	protocol, addr, err = parseEndpoint(endpoint)
+	if err != nil && protocol == "" {
 		fallbackEndpoint := fallbackProtocol + "://" + endpoint
+		// Parse the endpoint with the fallback protocol.
 		protocol, addr, err = parseEndpoint(fallbackEndpoint)
 		if err == nil {
 			log.Infof("Using this endpoint is deprecated, please consider using full URL format endpoint %s URL %s", endpoint, fallbackEndpoint)
@@ -136,22 +141,22 @@ func parseEndpointWithFallbackProtocol(endpoint string, fallbackProtocol string)
 }
 
 func parseEndpoint(endpoint string) (string, string, error) {
-	u, err := url.Parse(endpoint)
+	ul, err := url.Parse(endpoint)
 	if err != nil {
 		return "", "", err
 	}
-
-	switch u.Scheme {
+	// Handle different endpoint schemes.
+	switch ul.Scheme {
 	case "tcp":
-		return "tcp", u.Host, nil
+		return "tcp", ul.Host, nil
 
 	case "unix":
-		return "unix", u.Path, nil
+		return "unix", ul.Path, nil
 
 	case "":
 		return "", "", fmt.Errorf("using %q as endpoint is deprecated, please consider using full url format", endpoint)
 
 	default:
-		return u.Scheme, "", fmt.Errorf("protocol %q not supported", u.Scheme)
+		return ul.Scheme, "", fmt.Errorf("protocol %q not supported", ul.Scheme)
 	}
 }
