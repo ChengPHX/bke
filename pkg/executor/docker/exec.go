@@ -71,8 +71,10 @@ func (c *Client) Exec(containerID string, command []string) (ExecResult, error) 
 		return execResult, err
 	}
 	// Populate the ExecResult with the output and exit code
-	execResult.StdOut = string(stdout)
-	execResult.StdErr = string(stderr)
-	execResult.ExitCode = res.ExitCode
+	execResult = ExecResult{
+		StdOut:   string(stdout),
+		StdErr:   string(stderr),
+		ExitCode: res.ExitCode,
+	}
 	return execResult, nil
 }
