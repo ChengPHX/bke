@@ -193,3 +193,6 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 
   - utils\tar.go 代码基于 Apache License 2.0 授权。
   - pkg\registry\download.go 代码基于 Apache License 2.0 授权。
+  - utils\xdaemon\xdaemon.go 代码基于 MIT 授权。
+  - utils\log\logger.go 代码基于 Apache License 2.0 授权。
+  - pkg\executor\exec\exec.go 代码基于 Apache License 2.0 授权。

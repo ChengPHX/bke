@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"time"
 
 	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
@@ -17,12 +18,34 @@ import (
 )
 
 var (
-	//go:embed Shanghai
-	localtime     []byte
 	localtimePath = "/etc/localtime"
 	timezone      = "Asia/Shanghai"
 	timezonePath  = "/etc/timezone"
+	zoneDirs      = []string{
+		"/usr/share/zoneinfo",
+		"/usr/lib/zoneinfo",
+		"/usr/local/share/zoneinfo",
+		"/system/usr/share/zoneinfo",
+	}
 )
+
+func findTimezoneFile(zone string) (string, error) {
+	for _, dir := range zoneDirs {
+		path := filepath.Join(dir, zone)
+		if _, err := os.Stat(path); err == nil {
+			return path, nil
+		}
+	}
+	return "", fmt.Errorf("timezone file not found for %s", zone)
+}
+
+func copyFile(src, dst string) error {
+	data, err := os.ReadFile(src)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(dst, data, utils.DefaultFilePermission)
+}
 
 func SetTimeZone() error {
 	if utils.Exists(timezonePath) {
@@ -34,17 +57,27 @@ func SetTimeZone() error {
 			return nil
 		}
 	}
-	_ = os.Remove(localtimePath)
-	err := os.WriteFile(localtimePath, localtime, 0644)
+
+	zoneInfoPath, err := findTimezoneFile(timezone)
 	if err != nil {
 		return err
 	}
 
-	err = os.WriteFile(timezonePath, []byte(timezone), 0644)
-	if err != nil {
-		return err
+	if _, err = os.Stat(localtimePath); err == nil {
+		if err = os.Rename(localtimePath, localtimePath+".bak"); err != nil {
+			fmt.Printf("rename file err: %v", err)
+		}
 	}
-	return nil
+
+	if err = os.Symlink(zoneInfoPath, localtimePath); err == nil {
+		return os.WriteFile(timezonePath, []byte(timezone), utils.DefaultFilePermission)
+	}
+
+	if err = copyFile(zoneInfoPath, localtimePath); err != nil {
+		return fmt.Errorf("sym link and copy file both fail: %v", err)
+	}
+
+	return os.WriteFile(timezonePath, []byte(timezone), utils.DefaultFilePermission)
 }
 
 func NTPServer(ntpServer, hostIP string, online bool) (string, error) {

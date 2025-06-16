@@ -534,16 +534,18 @@ func removeDir(filePath string) error {
 		return errors.New(fmt.Sprintf("path %s is not a directory", filePath))
 	}
 
-	d, err := os.Open(filePath)
+	f, err := os.Open(filePath)
 	if err != nil {
 		return err
 	}
-	defer d.Close()
-	names, err := d.Readdirnames(-1)
+	defer f.Close()
+	// Read the names of all files and directories in the directory
+	dirnames, err := f.Readdirnames(-1)
 	if err != nil {
 		return err
 	}
-	for _, name := range names {
+	// Remove all files and directories in the directory
+	for _, name := range dirnames {
 		if err = os.RemoveAll(filepath.Join(filePath, name)); err != nil {
 			return err
 		}
