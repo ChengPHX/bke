@@ -764,8 +764,8 @@ gopkg.in/yaml.v3 v3.0.0-20210107192922-496545a6307b/go.mod h1:K4uyk7z7BCEPqu6E+C
 gopkg.in/yaml.v3 v3.0.0/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=
 gopkg.in/yaml.v3 v3.0.1 h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
 gopkg.in/yaml.v3 v3.0.1/go.mod h1:K4uyk7z7BCEPqu6E+C64Yfv1cQ7kz7rIZviUmN+EgEM=
-gopkg.openfuyao.cn/bkecommon v0.0.12 h1:Dck5n1q3kTBPN6W5ruY+kiBKC/z7T0/1G8jWduS618Y=
-gopkg.openfuyao.cn/bkecommon v0.0.12/go.mod h1:nYsoMymOtPnIxx30Rfk3R8Xx+XDK6+KWSfde4yuHrw8=
+gopkg.openfuyao.cn/bkecommon v0.0.13 h1:GFCekScroBqau619PDl8zdF0eJ3NoFulmLxbYsy8qAc=
+gopkg.openfuyao.cn/bkecommon v0.0.13/go.mod h1:nYsoMymOtPnIxx30Rfk3R8Xx+XDK6+KWSfde4yuHrw8=
 gotest.tools v2.2.0+incompatible h1:VsBPFP1AI068pPrMxtb/S8Zkgf9xEmTLJjfM+P5UIEo=
 gotest.tools v2.2.0+incompatible/go.mod h1:DsYFclhRJ6vuDpmuTbkuFWG+y2sxOXAzmJt81HFBacw=
 gotest.tools/v3 v3.4.0 h1:ZazjZUfuVeZGLAmlKKuyv3IKP5orXcwtOwDQH6YVr6o=
