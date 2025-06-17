@@ -61,7 +61,7 @@ repos:
       - name: pause
         tag:
           - 3.9
-  - architecture:  # openfuyao 扩展组件, 除了npu operator
+  - architecture:  # openfuyao 扩展组件
       - amd64
       - arm64
     sourceRepo: harbor.openfuyao.com/openfuyao
@@ -130,13 +130,43 @@ repos:
       - name: monitoring-dashboard-website   #monitoring-dashboard
         tag:
           - latest
-      - name: npu-container-toolkit   #npu-operator
+      - name: npu-operator   #npu-operator
         tag:
           - latest
       - name: npu-driver-installer  #npu-operator
         tag:
           - latest
-      - name: npu-operator  #npu-operator
+      - name: npu-container-toolkit  #npu-operator
+        tag:
+          - latest
+      - name: ascend-image/ascend-operator   #npu-operator
+        tag:
+          - v6.0.0
+      - name: ascend-image/ascend-k8sdeviceplugin  #npu-operator
+        tag:
+          - v6.0.0
+      - name: ascend-image/noded  #npu-operator
+        tag:
+          - v6.0.0
+      - name: ascend-image/vc-controller-manager   #npu-operator
+        tag:
+          - v1.9.0-v6.0.0
+      - name: ascend-image/vc-scheduler  #npu-operator
+        tag:
+          - v1.9.0-v6.0.0
+      - name: ascend-image/clusterd  #npu-operator
+        tag:
+          - v6.0.0
+      - name: ascend-image/resilience-controller   #npu-operator
+        tag:
+          - v6.0.0
+      - name: ascend-image/npu-exporter  #npu-operator
+        tag:
+          - v6.0.0
+      - name: npu-node-provision  #npu-operator
+        tag:
+          - latest
+      - name: npu-feature-discovery   #npu-operator
         tag:
           - latest
   - architecture: # openfuyao 核心组件
