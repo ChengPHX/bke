@@ -144,7 +144,6 @@ func RepoUpdate() error {
 		// yum makecache
 		output, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", fmt.Sprintf("%s makecache", packageManager))
 		if err != nil {
-			log.Errorf("update packages failed, err: %v, out: %s", err, output)
 			return nil
 		}
 	default:
