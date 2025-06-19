@@ -186,6 +186,8 @@ for chart_name in "${!addon_chart_map[@]}"; do
 
         find "${temp_dir}" -iname "values.yaml" | xargs sed -i 's/harbor.openfuyao.com\/openfuyao/deploy.bocloud.k8s:40443\/kubernetes/g'
 
+        find "${temp_dir}" -iname "values.yaml" | xargs sed -i 's/harbor.openfuyao.com\/docker.io/deploy.bocloud.k8s:40443\/kubernetes/g'
+
         pkg="${temp_dir}"/"${chart_name}"
         helm package "${pkg}"
 

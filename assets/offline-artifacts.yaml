@@ -139,6 +139,9 @@ repos:
       - name: npu-container-toolkit  #npu-operator
         tag:
           - latest
+      - name: ascend-image/ascend-docker-runtime   #npu-operator
+        tag:
+          - v6.0.0
       - name: ascend-image/ascend-operator   #npu-operator
         tag:
           - v6.0.0
@@ -167,6 +170,15 @@ repos:
         tag:
           - latest
       - name: npu-feature-discovery   #npu-operator
+        tag:
+          - latest
+  - architecture: # openfuyao npu-operator扩展组件
+      - amd64
+      - arm64
+    sourceRepo: harbor.openfuyao.com/docker.io
+    targetRepo: kubernetes
+    images:
+      - name: library/busybox
         tag:
           - latest
   - architecture: # openfuyao 核心组件
