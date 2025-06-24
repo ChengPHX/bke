@@ -189,10 +189,13 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 
 ## 许可证
 
-- 本项目基于木兰许可证（Mulan License），但包含部分 Apache License 2.0 代码（Kubelet）。
+- 本项目基于木兰宽松许可证（MulanPSL2），详见 [LICENSE](LICENSE)。
+- 本项目部分代码基于 Apache License 2.0 许可，具体包括以下文件/模块：
+  - `utils\tar.go` 代码基于 Apache License 2.0 授权。
+  - `pkg\registry\download.go` 代码基于 Apache License 2.0 授权。
 
-  - utils\tar.go 代码基于 Apache License 2.0 授权。
-  - pkg\registry\download.go 代码基于 Apache License 2.0 授权。
-  - utils\xdaemon\xdaemon.go 代码基于 MIT 授权。
-  - utils\log\logger.go 代码基于 Apache License 2.0 授权。
-  - pkg\executor\exec\exec.go 代码基于 Apache License 2.0 授权。
+  上述文件遵循 [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0) 许可协议。相关版权和许可声明已保留在对应文件头部。
+- 本项目部分代码基于 MIT 许可，具体包括以下文件/模块：
+  - `utils\xdaemon\xdaemon.go` 代码基于 MIT 授权。
+
+  上述文件遵循 MIT 许可协议。相关版权和许可声明已保留在对应文件头部。
