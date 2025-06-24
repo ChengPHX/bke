@@ -92,6 +92,10 @@ func StartLocalKubernetes(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPo
 		if err != nil {
 			return err
 		}
+		err = k3s.ModK3sCorednsImage(otherRepo, imageRepo)
+		if err != nil {
+			return err
+		}
 	}
 	return nil
 }
