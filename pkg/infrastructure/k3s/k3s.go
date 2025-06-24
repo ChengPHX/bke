@@ -32,9 +32,10 @@ var (
 	//go:embed registries.yaml
 	registries string
 	//go:embed tls
-	files    embed.FS
-	k3sImage = utils.DefaultLocalK3sRegistry
-	k3sPause = utils.DefaultK3sPause
+	files      embed.FS
+	k3sImage   = utils.DefaultLocalK3sRegistry
+	k3sPause   = utils.DefaultK3sPause
+	k3sCoredns = utils.DefaultK3sCorednsPause
 )
 
 func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort string) error {
@@ -45,9 +46,11 @@ func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepo
 	if otherRepo != "" {
 		k3sImage = fmt.Sprintf("%s%s", otherRepo, k3sImage)
 		k3sPause = fmt.Sprintf("%s%s", otherRepo, k3sPause)
+		k3sCoredns = fmt.Sprintf("%s%s", "docker.io/rancher/", k3sCoredns)
 	} else {
 		k3sImage = fmt.Sprintf("0.0.0.0:%s/%s/%s", imageRepoPort, bkecommon.ImageRegistryKubernetes, k3sImage)
 		k3sPause = fmt.Sprintf("%s:443/%s/%s", imageRepo, bkecommon.ImageRegistryKubernetes, k3sPause)
+		k3sCoredns = fmt.Sprintf("%s:443/%s/%s", imageRepo, bkecommon.ImageRegistryKubernetes, "kubernetes/coredns:v1.10.1")
 	}
 	err := econd.EnsureImageExists(k3sImage)
 	if err != nil {
@@ -189,6 +192,15 @@ func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepo
 	if err != nil {
 		return err
 	}
+	// step.10 Modify coredns images
+	k3sModCorednsImageScript := []string{"exec", utils.LocalKubernetesName, "kubectl",
+		"-n", "kube-system", "set", "image", "deployment/coredns", fmt.Sprintf("coredns=%s", k3sCoredns)}
+	err = econd.Run(k3sModCorednsImageScript)
+	if err != nil {
+		log.BKEFormat(log.INFO, fmt.Sprintf("mod k3s coredns err: %v", err))
+		return err
+	}
+
 	log.BKEFormat(log.INFO, "The local Kubernetes startup succeeded")
 	return nil
 }
