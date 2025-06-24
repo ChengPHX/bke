@@ -32,9 +32,10 @@ var (
 	//go:embed registries.yaml
 	registries string
 	//go:embed tls
-	files    embed.FS
-	k3sImage = utils.DefaultLocalK3sRegistry
-	k3sPause = utils.DefaultK3sPause
+	files      embed.FS
+	k3sImage   = utils.DefaultLocalK3sRegistry
+	k3sPause   = utils.DefaultK3sPause
+	k3sCoredns = utils.DefaultK3sCorednsPause
 )
 
 func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort string) error {
@@ -190,6 +191,29 @@ func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepo
 		return err
 	}
 	log.BKEFormat(log.INFO, "The local Kubernetes startup succeeded")
+	return nil
+}
+
+func ModK3sCorednsImage(otherRepo, imageRepo string) error {
+	if isKubernetesAvailable() {
+		log.BKEFormat(log.INFO, "A kubernetes cluster already exists.")
+		return nil
+	}
+	if otherRepo != "" {
+		k3sCoredns = fmt.Sprintf("%s%s", "docker.io/rancher/", k3sCoredns)
+	} else {
+		k3sCoredns = fmt.Sprintf("%s:443/%s/%s", imageRepo, bkecommon.ImageRegistryKubernetes, "kubernetes/coredns:v1.10.1")
+	}
+
+	// Modify coredns images
+	k3sModCorednsImageScript := []string{"exec", utils.LocalKubernetesName, "kubectl",
+		"-n", "kube-system", "set", "image", "deployment/coredns", fmt.Sprintf("coredns=%s", k3sCoredns)}
+	err := econd.Run(k3sModCorednsImageScript)
+	if err != nil {
+		log.BKEFormat(log.INFO, fmt.Sprintf("mod k3s coredns err: %v", err))
+		return err
+	}
+	log.BKEFormat(log.INFO, "mod k3s coredns image tag succeeded")
 	return nil
 }
 

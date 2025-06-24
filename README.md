@@ -14,38 +14,10 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 
 2. 初始化引导节点
 
-    - 该功能将拉起镜像仓库、chart仓库、NFS服务端、HTTP服务、repo仓库，并安装k3s集群，在k3s集群内部署cluster-api与cluster-api-provider-bke
+    - 该功能会在引导节点上部署一个轻量级的K3s集群，集群会部署cluster-api、provider-bke以及openFuyao安装部署相关的Pod。
 
     ```shell
     bke init --otherRepo harbor.openfuyao.com/openfuyao/bke-online-installed:v0.0.4
-    ```
-
-3. 在线部署
-
-    - 修改集群配置文件
-
-    ```shell
-    vi /bke/cluster/1master.yaml
-    ```
-
-    - 修改项如下：
-
-    ```yaml
-    nodes:
-    - hostname: master-1  # 修改项
-      ip: 89.0.142.86     # 修改项
-      password: "123456"  # 修改项
-      port: "22"          # 修改项
-      role:
-      - master/node
-      - etcd
-      username: root
-    ```
-
-    - 安装集群
-
-    ```shell
-    bke cluster create -f 1mater.yaml
     ```
 
 ### 离线安装
@@ -62,13 +34,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 
     > 要求解压后根目录存储空间大于29GB，否则不能初始化成功
 
-4. 关闭引导节点防火墙
-
-    ```shell
-    systemctl stop firewalld && systemctl disable firewalld
-    ```
-
-5. 修改bke安装工具名字并初始化引导节点
+4. 修改bke安装工具名字并初始化引导节点
 
     - 要求引导节点干净，未提前安装docker、containerd等组件
 
@@ -85,49 +51,10 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
     bke init 
     ```
 
-6. 修改修改集群配置文件
+5. 修改修改集群配置文件
 
     ```shell
     vi /bke/cluster/1master.yaml
-    ```
-
-    - 修改项如下：
-
-    ```yaml
-   ...
-    addons:
-    - name: kubeproxy
-      param:
-        clusterNetworkMode: calico
-      version: v1.28.8
-    - name: calico
-      param:
-        calicoMode: vxlan
-        ipAutoDetectionMethod: skip-interface=nerdctl*
-      version: v3.25.0
-    - name: coredns
-      version: v1.10.1
-    - name: openfuyao-system-controller
-      param:
-        helmRepo: https://harbor.openfuyao.com/chartrepo/openfuyao  # 修改项，修改为 http://init节点ip:38080
-      version: latest
-   ...
-    nodes:
-    - hostname: master-1  # 修改项
-      ip: 89.0.142.86     # 修改项
-      password: "123456"  # 修改项
-      port: "22"          # 修改项
-      role:
-      - master/node
-      - etcd
-      username: root
-   ...
-    ```
-
-7. 离线安装集群
-
-    ```shell
-    bke cluster create -f 1mater.yaml
     ```
 
 ## 构建部署包
@@ -136,25 +63,13 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 - 要求构建在线部署依赖环境提前安装好docker与buildx，可参考[docker官方文档](https://docs.docker.com/engine/install/)安装  
 - 要求构建离线部署制品环境提前安装好docker  
 - 完成docker安装后需要在docker配置文件中增加如下配置：
-    - 编辑`/etc/docker/daemon.json`
+    - 编辑`/etc/docker/daemon.json`，在docker配置文件中增加以下配置
 
     ```shell
     "insecure-registries": [
     "deploy.bocloud.k8s:40443",
     "0.0.0.0/0"
     ],
-    ```
-
-    - 修改后配置文件示例如下：
-
-    ```shell
-    {
-    "insecure-registries": [
-      "deploy.bocloud.k8s:40443",
-      "0.0.0.0/0"
-    ],
-    "registry-mirrors": ["https://dockerhub.icu"]
-    }
     ```
 
     - 修改后重启docker
