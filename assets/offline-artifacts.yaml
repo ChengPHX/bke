@@ -61,126 +61,126 @@ repos:
       - name: pause
         tag:
           - 3.9
-  - architecture:  # openfuyao 扩展组件
-      - amd64
-      - arm64
-    sourceRepo: harbor.openfuyao.com/openfuyao
-    targetRepo: kubernetes
-    images:
-      - name: volcano-config-website   #volcano
-        tag:
-          - v25.06
-      - name: volcano-config-service   #volcano
-        tag:
-          - v25.06
-      - name: numa-tuning-operator   #volcano
-        tag:
-          - v25.03
-      - name: volcano/resource-exporter   #volcano
-        tag:
-          - v25.06
-      - name: ray-website  #ray
-        tag:
-          - v25.06
-      - name: ray-service   #ray
-        tag:
-          - v25.06
-      - name: colocation-agent   #colocation
-        tag:
-          - v25.06
-      - name: rubik    #colocation
-        tag:
-          - 2.0.1
-      - name: colocation-service  #colocation
-        tag:
-          - v25.06
-      - name: colocation-operator  #colocation
-        tag:
-          - v25.06
-      - name: colocation-website  #colocation
-        tag:
-          - v25.06
-      - name: opm-agent  #colocation
-        tag:
-          - v25.06
-      - name: opm-webhook  #colocation
-        tag:
-          - v25.06
-      - name: oss-master  #colocation
-        tag:
-          - v25.06
-      - name: oss-agent  #colocation
-        tag:
-          - v25.06
-      - name: logging-operator  #logging
-        tag:
-          - v25.06
-      - name: logging-website  #logging
-        tag:
-          - v25.06
-      - name: multi-cluster-service   #multi-cluster
-        tag:
-          - v25.06
-      - name: multi-cluster-website   #multi-cluster
-        tag:
-          - v25.06
-      - name: monitoring-dashboard-service   #monitoring-dashboard
-        tag:
-          - v25.06
-      - name: monitoring-dashboard-website   #monitoring-dashboard
-        tag:
-          - v25.06
-      - name: npu-operator   #npu-operator
-        tag:
-          - v25.06
-      - name: npu-driver-installer  #npu-operator
-        tag:
-          - v25.06
-      - name: npu-container-toolkit  #npu-operator
-        tag:
-          - v25.06
-      - name: ascend-image/ascend-docker-runtime   #npu-operator
-        tag:
-          - v6.0.0
-      - name: ascend-image/ascend-operator   #npu-operator
-        tag:
-          - v6.0.0
-      - name: ascend-image/ascend-k8sdeviceplugin  #npu-operator
-        tag:
-          - v6.0.0
-      - name: ascend-image/noded  #npu-operator
-        tag:
-          - v6.0.0
-      - name: ascend-image/vc-controller-manager   #npu-operator
-        tag:
-          - v1.9.0-v6.0.0
-      - name: ascend-image/vc-scheduler  #npu-operator
-        tag:
-          - v1.9.0-v6.0.0
-      - name: ascend-image/clusterd  #npu-operator
-        tag:
-          - v6.0.0
-      - name: ascend-image/resilience-controller   #npu-operator
-        tag:
-          - v6.0.0
-      - name: ascend-image/npu-exporter  #npu-operator
-        tag:
-          - v6.0.0
-      - name: npu-node-provision  #npu-operator
-        tag:
-          - v25.06
-      - name: npu-feature-discovery   #npu-operator
-        tag:
-          - v25.06
-  - architecture: # openfuyao npu-operator扩展组件
-      - amd64
-      - arm64
-    sourceRepo: harbor.openfuyao.com/docker.io
-    targetRepo: kubernetes
-    images:
-      - name: library/busybox
-        tag:
-          - latest
+#  - architecture:  # openfuyao 扩展组件
+#      - amd64
+#      - arm64
+#    sourceRepo: harbor.openfuyao.com/openfuyao
+#    targetRepo: kubernetes
+#    images:
+#      - name: volcano-config-website   #volcano
+#        tag:
+#          - v25.06
+#      - name: volcano-config-service   #volcano
+#        tag:
+#          - v25.06
+#      - name: numa-tuning-operator   #volcano
+#        tag:
+#          - v25.03
+#      - name: volcano/resource-exporter   #volcano
+#        tag:
+#          - v25.06
+#      - name: ray-website  #ray
+#        tag:
+#          - v25.06
+#      - name: ray-service   #ray
+#        tag:
+#          - v25.06
+#      - name: colocation-agent   #colocation
+#        tag:
+#          - v25.06
+#      - name: rubik    #colocation
+#        tag:
+#          - 2.0.1
+#      - name: colocation-service  #colocation
+#        tag:
+#          - v25.06
+#      - name: colocation-operator  #colocation
+#        tag:
+#          - v25.06
+#      - name: colocation-website  #colocation
+#        tag:
+#          - v25.06
+#      - name: opm-agent  #colocation
+#        tag:
+#          - v25.06
+#      - name: opm-webhook  #colocation
+#        tag:
+#          - v25.06
+#      - name: oss-master  #colocation
+#        tag:
+#          - v25.06
+#      - name: oss-agent  #colocation
+#        tag:
+#          - v25.06
+#      - name: logging-operator  #logging
+#        tag:
+#          - v25.06
+#      - name: logging-website  #logging
+#        tag:
+#          - v25.06
+#      - name: multi-cluster-service   #multi-cluster
+#        tag:
+#          - v25.06
+#      - name: multi-cluster-website   #multi-cluster
+#        tag:
+#          - v25.06
+#      - name: monitoring-dashboard-service   #monitoring-dashboard
+#        tag:
+#          - v25.06
+#      - name: monitoring-dashboard-website   #monitoring-dashboard
+#        tag:
+#          - v25.06
+#      - name: npu-operator   #npu-operator
+#        tag:
+#          - v25.06
+#      - name: npu-driver-installer  #npu-operator
+#        tag:
+#          - v25.06
+#      - name: npu-container-toolkit  #npu-operator
+#        tag:
+#          - v25.06
+#      - name: ascend-image/ascend-docker-runtime   #npu-operator
+#        tag:
+#          - v6.0.0
+#      - name: ascend-image/ascend-operator   #npu-operator
+#        tag:
+#          - v6.0.0
+#      - name: ascend-image/ascend-k8sdeviceplugin  #npu-operator
+#        tag:
+#          - v6.0.0
+#      - name: ascend-image/noded  #npu-operator
+#        tag:
+#          - v6.0.0
+#      - name: ascend-image/vc-controller-manager   #npu-operator
+#        tag:
+#          - v1.9.0-v6.0.0
+#      - name: ascend-image/vc-scheduler  #npu-operator
+#        tag:
+#          - v1.9.0-v6.0.0
+#      - name: ascend-image/clusterd  #npu-operator
+#        tag:
+#          - v6.0.0
+#      - name: ascend-image/resilience-controller   #npu-operator
+#        tag:
+#          - v6.0.0
+#      - name: ascend-image/npu-exporter  #npu-operator
+#        tag:
+#          - v6.0.0
+#      - name: npu-node-provision  #npu-operator
+#        tag:
+#          - v25.06
+#      - name: npu-feature-discovery   #npu-operator
+#        tag:
+#          - v25.06
+#  - architecture: # openfuyao npu-operator扩展组件
+#      - amd64
+#      - arm64
+#    sourceRepo: harbor.openfuyao.com/docker.io
+#    targetRepo: kubernetes
+#    images:
+#      - name: library/busybox
+#        tag:
+#          - latest
   - architecture: # openfuyao 核心组件
       - amd64
       - arm64
