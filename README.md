@@ -9,7 +9,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 1. 下载并自动安装bkeadm
 
     ```shell
-    curl -sfL https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/bkeadm/releases/download/latest/download.sh | bash
+    curl -sfL https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/bkeadm/releases/download/v25.06/download.sh | bash
     ```
 
 2. 初始化引导节点

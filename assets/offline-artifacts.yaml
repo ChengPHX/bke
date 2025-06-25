@@ -69,76 +69,76 @@ repos:
     images:
       - name: volcano-config-website   #volcano
         tag:
-          - latest
+          - v25.06
       - name: volcano-config-service   #volcano
         tag:
-          - latest
+          - v25.06
       - name: numa-tuning-operator   #volcano
         tag:
           - v25.03
       - name: volcano/resource-exporter   #volcano
         tag:
-          - latest
+          - v25.06
       - name: ray-website  #ray
         tag:
-          - latest
+          - v25.06
       - name: ray-service   #ray
         tag:
-          - latest
+          - v25.06
       - name: colocation-agent   #colocation
         tag:
-          - latest
+          - v25.06
       - name: rubik    #colocation
         tag:
           - 2.0.1
       - name: colocation-service  #colocation
         tag:
-          - latest
+          - v25.06
       - name: colocation-operator  #colocation
         tag:
-          - latest
+          - v25.06
       - name: colocation-website  #colocation
         tag:
-          - latest
+          - v25.06
       - name: opm-agent  #colocation
         tag:
-          - latest
+          - v25.06
       - name: opm-webhook  #colocation
         tag:
-          - latest
+          - v25.06
       - name: oss-master  #colocation
         tag:
-          - latest
+          - v25.06
       - name: oss-agent  #colocation
         tag:
-          - latest
+          - v25.06
       - name: logging-operator  #logging
         tag:
-          - latest
+          - v25.06
       - name: logging-website  #logging
         tag:
-          - latest
+          - v25.06
       - name: multi-cluster-service   #multi-cluster
         tag:
-          - latest
+          - v25.06
       - name: multi-cluster-website   #multi-cluster
         tag:
-          - latest
+          - v25.06
       - name: monitoring-dashboard-service   #monitoring-dashboard
         tag:
-          - latest
+          - v25.06
       - name: monitoring-dashboard-website   #monitoring-dashboard
         tag:
-          - latest
+          - v25.06
       - name: npu-operator   #npu-operator
         tag:
-          - latest
+          - v25.06
       - name: npu-driver-installer  #npu-operator
         tag:
-          - latest
+          - v25.06
       - name: npu-container-toolkit  #npu-operator
         tag:
-          - latest
+          - v25.06
       - name: ascend-image/ascend-docker-runtime   #npu-operator
         tag:
           - v6.0.0
@@ -168,10 +168,10 @@ repos:
           - v6.0.0
       - name: npu-node-provision  #npu-operator
         tag:
-          - latest
+          - v25.06
       - name: npu-feature-discovery   #npu-operator
         tag:
-          - latest
+          - v25.06
   - architecture: # openfuyao npu-operator扩展组件
       - amd64
       - arm64
@@ -189,23 +189,23 @@ repos:
     images:
       - name: installer-website
         tag:
-          - latest
+          - v25.06
       - name: installer-service
         tag:
-          - latest
+          - v25.06
       - name: application-management-service
         tag:
-          - latest
+          - v25.06
       - name: cluster-api-provider-bke  # kubernetes
         tag:
-          - latest
+          - v25.06
       - name: console-service
         tag:
-          - latest
+          - v25.06
           - multi-cluster
       - name: console-website
         tag:
-          - latest
+          - v25.06
           - multi-cluster
       - name: etcd
         tag:
@@ -232,41 +232,41 @@ repos:
           - v1.28.8
       - name: marketplace-service
         tag:
-          - latest
+          - v25.06
       - name: monitoring-service
         tag:
-          - latest
+          - v25.06
       - name: oauth-proxy
         tag:
-          - latest
+          - v25.06
       - name: oauth-server
         tag:
-          - latest
+          - v25.06
           - multi-cluster
       - name: oauth-webhook
         tag:
-          - latest
+          - v25.06
       - name: openfuyao-system-controller
         tag:
-          - latest
+          - v25.06
       - name: pause  # kubernetes base path
         tag:
           - 3.9
       - name: plugin-management-service
         tag:
-          - latest
+          - v25.06
       - name: user-management-operator
         tag:
-          - latest
+          - v25.06
       - name: web-terminal-service
         tag:
-          - latest
+          - v25.06
       - name: bke-manifests  #   # kubernetes
         tag:
           - latest
       - name: kubectl-openfuyao
         tag:
-          - latest
+          - v25.06
   - architecture: # bke 组件
       - amd64
       - arm64
@@ -275,7 +275,7 @@ repos:
     images:
       - name: bkeagent-launcher
         tag:
-          - latest
+          - v25.06
   - architecture: # brancz 组件
       - amd64
       - arm64
@@ -486,13 +486,13 @@ files:
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/rpm/releases/download/v0.0.1/
     files:
       - rpm.tar.gz
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/charts/releases/download/latest/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/charts/releases/download/v25.06/
     files:
       - charts.tar.gz
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/nfs/
     files:
       - nfsshare.tar.gz
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/bkeadm/releases/download/latest/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/bkeadm/releases/download/v25.06/
     files:
       - bkeadm_linux_amd64
       - bkeadm_linux_arm64
