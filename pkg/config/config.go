@@ -158,7 +158,7 @@ func (op *Options) product(cfg *confv1beta1.BKEConfig, yumRepo confv1beta1.Repo)
 			},
 			confv1beta1.Product{
 				Name:    "openfuyao-system-controller",
-				Version: "latest",
+				Version: "v25.06",
 				Param: map[string]string{
 					"helmRepo": "https://harbor.openfuyao.com/chartrepo/openfuyao",
 				},
@@ -179,7 +179,7 @@ func (op *Options) product(cfg *confv1beta1.BKEConfig, yumRepo confv1beta1.Repo)
 				},
 			},
 			confv1beta1.Product{
-				Version: "latest",
+				Version: "v25.06",
 				Name:    "openfuyao-system-controller",
 				Param: map[string]string{
 					"helmRepo": "https://harbor.openfuyao.com/chartrepo/openfuyao",
