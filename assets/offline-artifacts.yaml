@@ -275,7 +275,7 @@ repos:
     images:
       - name: bkeagent-launcher
         tag:
-          - v25.06
+          - latest
   - architecture: # brancz 组件
       - amd64
       - arm64
