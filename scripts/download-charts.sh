@@ -13,8 +13,8 @@
 
 FUYAO_REPO="https://harbor.openfuyao.com/chartrepo/openfuyao"
 FUYAO_ADDON_REPO="https://harbor.openfuyao.com/chartrepo/openfuyao-catalog-pre"
-OPENFUYAO_CHART_VERSION="0.0.0-latest"
-OPENFUYAO_ADDON_CHART_VERSION="0.0.0-latest"
+OPENFUYAO_CHART_VERSION="0.14.0"
+OPENFUYAO_ADDON_CHART_VERSION="0.14.0"
 LOCAL_HARBOR_CHART_VERSION="1.11.4"
 
 # oauth-webhook chart 版本
