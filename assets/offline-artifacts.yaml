@@ -78,7 +78,7 @@ repos:
 #          - v25.03
 #      - name: volcano/resource-exporter   #volcano
 #        tag:
-#          - v25.06
+#          - latest
 #      - name: ray-website  #ray
 #        tag:
 #          - v25.06

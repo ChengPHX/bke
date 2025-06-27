@@ -51,12 +51,6 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
     bke init 
     ```
 
-5. 修改修改集群配置文件
-
-    ```shell
-    vi /bke/cluster/1master.yaml
-    ```
-
 ## 构建部署包
 
 - 要求构建机器已安装tar、pigz工具与bkeadm   
