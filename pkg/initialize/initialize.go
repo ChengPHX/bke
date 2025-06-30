@@ -94,7 +94,6 @@ func (op *Options) Initialize() {
 		return
 	}
 	// Generating the Cluster Configuration
-	op.generateClusterConfig()
 	// Generating a Configuration File
 	// chmod /bke dir and file permission (reason: openEuler 20.03 umask 0077 need modify permission)
 	op.modifyPermission()
