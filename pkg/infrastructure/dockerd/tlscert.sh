@@ -9,7 +9,6 @@ fi
 #============================================#
 #   下面为证书密钥及相关信息配置，注意修改   #
 #============================================#
-PASSWORD="Beyond#11"
 COUNTRY=CN
 PROVINCE=jiangsu
 CITY=suzhou
@@ -22,10 +21,10 @@ SUBJ="/C=$COUNTRY/ST=$PROVINCE/L=$CITY/O=$ORGANIZATION/OU=$GROUP/CN=$HOST"
 echo "your host is: $1"
 
 # 1.生成根证书RSA私钥，PASSWORD作为私钥文件的密码
-openssl genrsa -passout pass:$PASSWORD -aes256 -out ca-key.pem 4096
+openssl genrsa -out ca-key.pem 4096
 
 # 2.用根证书RSA私钥生成自签名的根证书
-openssl req -passin pass:$PASSWORD -new -x509 -days 36500 -key ca-key.pem -sha256 -out ca.pem -subj $SUBJ
+openssl req -new -x509 -days 36500 -key ca-key.pem -sha256 -out ca.pem -subj $SUBJ
 
 #============================================#
 #          用根证书签发server端证书          #
@@ -41,8 +40,7 @@ openssl req -new -sha256 -key server-key.pem -out server.csr -subj "/CN=$HOST"
 echo subjectAltName = IP:127.0.0.1,IP:$HOST > extfile.cnf
 
 # 6.使用根证书签发服务端证书
-openssl x509 -passin pass:$PASSWORD -req -days 36500 -sha256 -in server.csr -CA ca.pem -CAkey ca-key.pem -CAcreateserial -out server-cert.pem -extfile extfile.cnf
-
+openssl x509 -req -days 36500 -sha256 -in server.csr -CA ca.pem -CAkey ca-key.pem -CAcreateserial -out server-cert.pem -extfile extfile.cnf
 
 #============================================#
 #          用根证书签发client端证书          #
@@ -58,7 +56,7 @@ openssl req -subj '/CN=client' -new -key key.pem -out client.csr
 echo extendedKeyUsage = clientAuth > extfile.cnf
 
 # 10.使用根证书签发客户端证书
-openssl x509 -passin pass:$PASSWORD -req -days 36500 -sha256 -in client.csr -CA ca.pem -CAkey ca-key.pem -CAcreateserial -out cert.pem -extfile extfile.cnf
+openssl x509 -req -days 36500 -sha256 -in client.csr -CA ca.pem -CAkey ca-key.pem -CAcreateserial -out cert.pem -extfile extfile.cnf
 
 #============================================#
 #                    清理                    #

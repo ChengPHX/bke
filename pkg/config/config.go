@@ -306,10 +306,10 @@ func master1(directory string, cluster configv1beta1.BKECluster, cfg *confv1beta
 	cfg1 := cfg.DeepCopy()
 	cfg1.Nodes = []confv1beta1.Node{
 		{
-			Hostname: "master-1",
-			IP:       "89.0.142.86",
-			Username: "root",
-			Password: "123456",
+			Hostname: "m1",
+			IP:       "127.0.0.2",
+			Username: "user",
+			Password: "******",
 			Port:     "22",
 			Role: []string{
 				"master/node",
@@ -336,10 +336,10 @@ func master1node1(directory string, cluster configv1beta1.BKECluster, cfg *confv
 	cfg1 := cfg.DeepCopy()
 	cfg1.Nodes = []confv1beta1.Node{
 		{
-			Hostname: "master-1",
-			IP:       "89.0.142.86",
-			Username: "root",
-			Password: "123456",
+			Hostname: "m1",
+			IP:       "127.0.0.1",
+			Username: "u1",
+			Password: "******",
 			Port:     "22",
 			Role: []string{
 				"master/node",
@@ -347,10 +347,10 @@ func master1node1(directory string, cluster configv1beta1.BKECluster, cfg *confv
 			},
 		},
 		{
-			Hostname: "node-1",
-			IP:       "89.0.142.88",
-			Username: "root",
-			Password: "123456",
+			Hostname: "n1",
+			IP:       "127.0.0.2",
+			Username: "user2",
+			Password: "******",
 			Port:     "22",
 			Role: []string{
 				"node",
@@ -377,9 +377,9 @@ func master3(directory string, cluster configv1beta1.BKECluster, cfg *confv1beta
 	cfg1.Nodes = []confv1beta1.Node{
 		{
 			Hostname: "master-1",
-			IP:       "89.0.142.86",
-			Username: "root",
-			Password: "123456",
+			IP:       "127.0.0.1",
+			Username: "user1",
+			Password: "******",
 			Port:     "22",
 			Role: []string{
 				"master/node",
@@ -388,9 +388,9 @@ func master3(directory string, cluster configv1beta1.BKECluster, cfg *confv1beta
 		},
 		{
 			Hostname: "master-2",
-			IP:       "89.0.142.88",
-			Username: "root",
-			Password: "123456",
+			IP:       "127.0.0.2",
+			Username: "user2",
+			Password: "******",
 			Port:     "22",
 			Role: []string{
 				"master/node",
@@ -399,9 +399,9 @@ func master3(directory string, cluster configv1beta1.BKECluster, cfg *confv1beta
 		},
 		{
 			Hostname: "master-3",
-			IP:       "89.0.142.89",
-			Username: "root",
-			Password: "123456",
+			IP:       "127.0.0.3",
+			Username: "user3",
+			Password: "******",
 			Port:     "22",
 			Role: []string{
 				"master/node",

@@ -74,6 +74,79 @@ const (
 		"&& sudo rm -rf /etc/systemd/system/kubelet.service"
 )
 
+func cleanIpRoute() {
+	// clean ip route about boc0 and cali
+	cmd := `ip route show all | awk '($1 != "default" && $3 ~ /^(boc0|cali.*)$/) {printf "%s %s %s\n", $1, $2, $3}'`
+	output, err := global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", cmd)
+	if err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("get route failed: %v", err))
+		log.Debugf("get route output: %s", output)
+		return
+	}
+	routes := strings.Split(output, "\n")
+	for _, route := range routes {
+		// delete route
+		if route != "" {
+			output, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c",
+				"ip route del "+route)
+			if err != nil {
+				log.Debugf("delete route output: %s", output)
+			}
+		}
+	}
+}
+
+func cleanIpNeighbor() {
+	// clean ip neighbor about boc0 and cali
+	cmd := `ip neigh show all | awk '($3~/^(boc0|cali.*)$/) {print}' | awk '$4 == "lladdr" || 
+$4 == "FAILED" {printf "%s %s %s\n", $1, $2, $3}'`
+	output, err := global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", cmd)
+	if err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("delete neighbor failed: %v", err))
+		log.Debugf("delete neighbor output: %s", output)
+		return
+	}
+	neighbors := strings.Split(output, "\n")
+	for _, neighbor := range neighbors {
+		// delete neighbor
+		if neighbor != "" {
+			output, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c",
+				"ip neigh del "+neighbor)
+			if err != nil {
+				log.Debugf("delete neighbor output: %s", output)
+			}
+		}
+	}
+}
+
+func cleanIpLink() {
+	needRemoveInters := []string{"vxlan_sys_4789", "gre_sys", "genev_sys_6081", "erspan_sys", "vxlan.calico"}
+	cmd := `ip link | awk '/state/ {gsub(/:/, ""); print $2}'`
+	output, err := global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", cmd)
+	if err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("get interface failed: %v", err))
+		log.Debugf("get interface output: %s", output)
+		return
+	}
+	inters := strings.Split(output, "\n")
+	for _, inter := range inters {
+		if utils.ContainsString(needRemoveInters, inter) {
+			log.BKEFormat(log.INFO, fmt.Sprintf("down interface: %s", inter))
+			output, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c",
+				"ip link set "+inter+" down")
+			if err != nil {
+				log.Debugf("down interface output: %s", output)
+			}
+			log.BKEFormat(log.INFO, fmt.Sprintf("delete interface: %s", inter))
+			output, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c",
+				"ip link del "+inter)
+			if err != nil {
+				log.Debugf("delete interface output: %s", output)
+			}
+		}
+	}
+}
+
 func cleanNetwork() {
 	log.BKEFormat(log.INFO, "clean network...")
 	// clean iptables rule
@@ -84,85 +157,24 @@ func cleanNetwork() {
 		log.Debugf("clean iptables rule output: %s", output)
 	}
 
-	// clean ip route about boc0 and cali
-	cmd = "ip route show all | awk '($1!=\"default\" && $3~/^(boc0|cali.*)$/) {printf \"%s %s %s\\n\",$1,$2,$3}'"
-	output, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", cmd)
-	if err != nil {
-		log.BKEFormat(log.WARN, fmt.Sprintf("get route failed: %v", err))
-		log.Debugf("get route output: %s", output)
-	} else {
-		routes := strings.Split(output, "\n")
-		for _, route := range routes {
-			// delete route
-			if route != "" {
-				output, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", "ip route del "+route)
-				if err != nil {
-					log.BKEFormat(log.WARN, fmt.Sprintf("delete route failed: %v", err))
-					log.Debugf("delete route output: %s", output)
-				}
-			}
-		}
-	}
+	// clean ip route
+	cleanIpRoute()
 
 	// clean ip neighbor about boc0 and cali
-	cmd = "ip neigh show all | awk '($3~/^(boc0|cali.*)$/) {print}' | awk '$4 == \"lladdr\" || $4 == \"FAILED\" {printf \"%s %s %s\\n\",$1,$2,$3}'"
-	output, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", cmd)
-	if err != nil {
-		log.BKEFormat(log.WARN, fmt.Sprintf("delete neighbor failed: %v", err))
-		log.Debugf("delete neighbor output: %s", output)
-	} else {
-		neighbors := strings.Split(output, "\n")
-		for _, neighbor := range neighbors {
-			// delete neighbor
-			if neighbor != "" {
-				output, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", "ip neigh del "+neighbor)
-				if err != nil {
-					log.BKEFormat(log.WARN, fmt.Sprintf("delete neighbor failed: %v", err))
-					log.Debugf("delete neighbor output: %s", output)
-				}
-			}
-		}
-	}
+	cleanIpNeighbor()
 
 	// clean virtual interface about calico and fabric
 	// fabric interface name vxlan_sys_4789 gre_sys genev_sys_6081 erspan_sys
 	// calico interface name
-
-	needRemoveInters := []string{"vxlan_sys_4789", "gre_sys", "genev_sys_6081", "erspan_sys", "vxlan.calico"}
-	cmd = "ip link | awk '/state/ {gsub(/:/, \"\"); print $2}'"
-	output, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", cmd)
-	if err != nil {
-		log.BKEFormat(log.WARN, fmt.Sprintf("get interface failed: %v", err))
-		log.Debugf("get interface output: %s", output)
-	} else {
-		inters := strings.Split(output, "\n")
-		for _, inter := range inters {
-			if utils.ContainsString(needRemoveInters, inter) {
-				log.BKEFormat(log.INFO, fmt.Sprintf("down interface: %s", inter))
-				output, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", "ip link set "+inter+" down")
-				if err != nil {
-					log.BKEFormat(log.WARN, fmt.Sprintf("down interface failed: %v", err))
-					log.Debugf("down interface output: %s", output)
-				}
-				log.BKEFormat(log.INFO, fmt.Sprintf("delete interface: %s", inter))
-				output, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", "ip link del "+inter)
-				if err != nil {
-					log.BKEFormat(log.WARN, fmt.Sprintf("delete interface failed: %v", err))
-					log.Debugf("delete interface output: %s", output)
-				}
-			}
-		}
-	}
+	cleanIpLink()
 
 	output, err = global.Command.ExecuteCommandWithOutput("/bin/sh", "-c", "ip link del nerdctl0")
 	if err != nil {
-		log.BKEFormat(log.WARN, fmt.Sprintf("delete interface failed: %v", err))
 		log.Debugf("delete interface output: %s", output)
 	}
 
 	output, err = global.Command.ExecuteCommandWithOutput("/bin/sh", "-c", "ip link del docker0")
 	if err != nil {
-		log.BKEFormat(log.WARN, fmt.Sprintf("delete interface failed: %v", err))
 		log.Debugf("delete interface output: %s", output)
 	}
 
@@ -180,7 +192,6 @@ func cleanKubeletBin() {
 
 	out, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", StopKubeletBin)
 	if err != nil {
-		log.BKEFormat(log.WARN, fmt.Sprintf("stop kubelet container failed: %v", err))
 		log.Debugf("stop kubelet container output: %s", out)
 	} else {
 		out, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", RemoveKubeletBin)
@@ -424,45 +435,31 @@ containerd:
 	}
 }
 
-func cleanContainerRuntime() {
-	log.BKEFormat(log.INFO, "clean container runtime...")
-
-	needRemoveDocker := false
-	if infrastructure.IsDocker() || infrastructure.IsContainerd() {
-		if infrastructure.IsDocker() {
-			needRemoveDocker = true
-		}
-
-		output, err := global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", "systemctl stop docker")
-		if err != nil {
-			log.BKEFormat(log.WARN, fmt.Sprintf("stop docker failed: %v", err))
-			log.Debugf("stop docker output: %s, %s", output, err.Error())
-		}
-		output, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", "systemctl disable docker")
-		if err != nil {
-			log.BKEFormat(log.WARN, fmt.Sprintf("disable docker failed: %v", err))
-			log.Debugf("disable docker output: %s, %s", output, err.Error())
-		}
-
-		out, err := global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", "systemctl stop containerd")
-		if err != nil {
-			log.BKEFormat(log.WARN, fmt.Sprintf("stop containerd failed: %v", err))
-			log.Debugf("stop containerd output: %s, %s", out, err.Error())
-		}
-		out, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", "systemctl disable containerd")
-		if err != nil {
-			log.BKEFormat(log.WARN, fmt.Sprintf("disable containerd failed: %v", err))
-			log.Debugf("disable containerd output: %s, %s", out, err.Error())
-		}
+func disableDocker() {
+	output, err := global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", "systemctl stop docker")
+	if err != nil {
+		log.Debugf("stop docker output: %s, %s", output, err.Error())
 	}
-
-	if needRemoveDocker {
-		//  remove docker-ce docker-ce-cli containerd.io
-		if err := repoRemove("docker*", "containerd.io"); err != nil {
-			log.Errorf("remove docker failed: %v", err)
-		}
+	output, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", "systemctl disable docker")
+	if err != nil {
+		log.Debugf("disable docker output: %s, %s", output, err.Error())
 	}
+}
 
+func disableContainerd() {
+	out, err := global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", "systemctl stop containerd")
+	if err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("stop containerd failed: %v", err))
+		log.Debugf("stop containerd output: %s, %s", out, err.Error())
+	}
+	out, err = global.Command.ExecuteCommandWithCombinedOutput("/bin/sh", "-c", "systemctl disable containerd")
+	if err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("disable containerd failed: %v", err))
+		log.Debugf("disable containerd output: %s, %s", out, err.Error())
+	}
+}
+
+func addNeedDeleteFile() {
 	needDeleteFile = append(needDeleteFile, []string{
 		bkeinit.DefaultCRIDockerDataRootDir,
 		"/etc/docker",
@@ -498,6 +495,34 @@ func cleanContainerRuntime() {
 		"/usr/bin/runc",
 		"/usr/lib/systemd/system/docker.service",
 	}...)
+}
+
+func cleanContainerRuntime() {
+	log.BKEFormat(log.INFO, "clean container runtime...")
+
+	needRemoveDocker := false
+	if infrastructure.IsDocker() || infrastructure.IsContainerd() {
+		if infrastructure.IsDocker() {
+			needRemoveDocker = true
+		}
+
+		if infrastructure.IsDocker() {
+			disableDocker()
+		}
+
+		if infrastructure.IsContainerd() {
+			disableContainerd()
+		}
+	}
+
+	if needRemoveDocker {
+		//  remove docker-ce docker-ce-cli containerd.io
+		if err := repoRemove("docker*", "containerd.io"); err != nil {
+			log.Errorf("remove docker failed: %v", err)
+		}
+	}
+
+	addNeedDeleteFile()
 }
 
 func cleanNeedDeleteFile() {

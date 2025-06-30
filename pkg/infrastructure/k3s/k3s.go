@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"text/template"
 	"time"
@@ -22,6 +23,7 @@ import (
 
 	econd "gopkg.openfuyao.cn/bkeadm/pkg/executor/containerd"
 	"gopkg.openfuyao.cn/bkeadm/pkg/executor/docker"
+	"gopkg.openfuyao.cn/bkeadm/pkg/executor/exec"
 	"gopkg.openfuyao.cn/bkeadm/pkg/executor/k8s"
 	"gopkg.openfuyao.cn/bkeadm/pkg/global"
 	"gopkg.openfuyao.cn/bkeadm/utils"
@@ -32,10 +34,17 @@ var (
 	//go:embed registries.yaml
 	registries string
 	//go:embed tls
-	files      embed.FS
-	k3sImage   = utils.DefaultLocalK3sRegistry
-	k3sPause   = utils.DefaultK3sPause
-	k3sCoredns = utils.DefaultK3sCorednsPause
+	files embed.FS
+	//go:embed generate-custom-ca-certs.sh
+	k3sCertScript string
+	k3sImage      = utils.DefaultLocalK3sRegistry
+	k3sPause      = utils.DefaultK3sPause
+	k3sCoredns    = utils.DefaultK3sCorednsPause
+)
+
+const (
+	// DefaultK3sDataDir k3s证书相关数据路径
+	DefaultK3sDataDir = "/var/lib/rancher/k3s"
 )
 
 func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort string) error {
@@ -468,15 +477,46 @@ func StartK3sWithDocker(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort
 	return nil
 }
 
+func generateK3sCert() error {
+	var (
+		output string
+		err    error
+	)
+	err = os.RemoveAll(DefaultK3sDataDir)
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Unable to delete %s file %s", DefaultK3sDataDir, err.Error()))
+	}
+	// save generate-custom-ca-certs.sh to /var/lib/rancher/k3s/generate-custom-ca-certs.sh
+	if !utils.Exists(DefaultK3sDataDir) {
+		err = os.MkdirAll(DefaultK3sDataDir, utils.DefaultDirPermission)
+		if err != nil {
+			return fmt.Errorf("create k3s certs dir failed: %w", err)
+		}
+	}
+	genShFile := filepath.Join(DefaultK3sDataDir, "generate-custom-ca-certs.sh")
+	err = os.WriteFile(genShFile, []byte(k3sCertScript), utils.DefaultFilePermission)
+	if err != nil {
+		return fmt.Errorf("write generate-custom-ca-certs.sh failed: %w", err)
+	}
+
+	executor := &exec.CommandExecutor{}
+	output, err = executor.ExecuteCommandWithCombinedOutput("/bin/bash", "-c",
+		fmt.Sprintf("cd %s && chmod +x ./generate-custom-ca-certs.sh && ./generate-custom-ca-certs.sh &&"+
+			"chmod -x ./generate-custom-ca-certs.sh", DefaultK3sDataDir))
+	if err != nil {
+		return fmt.Errorf("generate k3s tls cert failed, output: %s, err: %w", output, err)
+	}
+
+	return nil
+}
+
 func customCA() error {
-	dataDirectory := "/var/lib/rancher/k3s"
-	tls := "/var/lib/rancher/k3s/server/tls"
-	etcd := "/var/lib/rancher/k3s/server/tls/etcd"
-	_ = os.RemoveAll(dataDirectory)
-	err := os.MkdirAll(etcd, 0755)
+	err := generateK3sCert()
 	if err != nil {
 		return err
 	}
+
+	tlsPath := filepath.Join(DefaultK3sDataDir, "server/tls")
 	fs, err := files.ReadDir("tls")
 	if err != nil {
 		return err
@@ -489,24 +529,11 @@ func customCA() error {
 		if err != nil {
 			return err
 		}
-		err = os.WriteFile(tls+"/"+f.Name(), b, 0644)
+		err = os.WriteFile(tlsPath+"/"+f.Name(), b, utils.DefaultFilePermission)
 		if err != nil {
 			return err
 		}
 	}
-	fs, err = files.ReadDir("tls/etcd")
-	for _, f := range fs {
-		if f.IsDir() {
-			continue
-		}
-		b, err := files.ReadFile("tls/etcd/" + f.Name())
-		if err != nil {
-			return err
-		}
-		err = os.WriteFile(etcd+"/"+f.Name(), b, 0644)
-		if err != nil {
-			return err
-		}
-	}
+
 	return nil
 }
