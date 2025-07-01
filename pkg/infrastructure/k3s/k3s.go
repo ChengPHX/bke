@@ -3,7 +3,6 @@ package k3s
 import (
 	"bytes"
 	"context"
-	"embed"
 	_ "embed"
 	"errors"
 	"fmt"
@@ -33,8 +32,6 @@ import (
 var (
 	//go:embed registries.yaml
 	registries string
-	//go:embed tls
-	files embed.FS
 	//go:embed generate-custom-ca-certs.sh
 	k3sCertScript string
 	k3sImage      = utils.DefaultLocalK3sRegistry
