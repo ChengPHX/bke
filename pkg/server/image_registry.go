@@ -107,12 +107,7 @@ func StartImageRegistry(name, image, imageRegistryPort, imageDataDirectory strin
 
 func startImageRegistryWithContainerd(name, image, imageRegistryPort, imageDataDirectory string) error {
 	certPath := fmt.Sprintf("/etc/docker/%s", name)
-	err := generateConfig(certPath, imageRegistryPort)
-	if err != nil {
-		log.BKEFormat(log.ERROR, "Failed to generate config.")
-		return err
-	}
-	err = econd.EnsureImageExists(image)
+	err := econd.EnsureImageExists(image)
 	if err != nil {
 		return err
 	}
