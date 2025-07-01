@@ -36,6 +36,8 @@ var (
 	installerNamespace []byte
 	//go:embed installer-service-sa.yaml
 	installerServiceSa []byte
+	//go:embed installer-service-service.yaml
+	installerServiceService []byte
 	//go:embed installer-service-deployment.yaml
 	installerServiceDeployment []byte
 	//go:embed installer-website-service.yaml
@@ -72,9 +74,14 @@ func DeployInstallerService(repo, version string) error {
 	var err error
 
 	serviceSaFile := fmt.Sprintf("%s/tmpl/installer-service-sa.yaml", global.Workspace)
+	serviceServiceFile := fmt.Sprintf("%s/tmpl/installer-service-service.yaml", global.Workspace)
 	serviceDeploymentFile := fmt.Sprintf("%s/tmpl/installer-service-deployment.yaml", global.Workspace)
 
 	err = os.WriteFile(serviceSaFile, installerServiceSa, utils.DefaultFilePermission)
+	if err != nil {
+		return err
+	}
+	err = os.WriteFile(serviceServiceFile, installerServiceService, utils.DefaultFilePermission)
 	if err != nil {
 		return err
 	}
@@ -90,6 +97,12 @@ func DeployInstallerService(repo, version string) error {
 	err = global.K8s.InstallYaml(serviceSaFile, nil, "")
 	if err != nil {
 		log.BKEFormat(log.INFO, fmt.Sprintf("Install Installer Service Sa error: %v", err))
+		return err
+	}
+
+	err = global.K8s.InstallYaml(serviceServiceFile, nil, "")
+	if err != nil {
+		log.BKEFormat(log.INFO, fmt.Sprintf("Install Installer Service Service error: %v", err))
 		return err
 	}
 
