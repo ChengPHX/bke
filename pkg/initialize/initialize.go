@@ -95,6 +95,7 @@ func (op *Options) Initialize() {
 	}
 	// Generating the Cluster Configuration
 	// Generating a Configuration File
+	op.generateClusterConfigMap()
 	// chmod /bke dir and file permission (reason: openEuler 20.03 umask 0077 need modify permission)
 	op.modifyPermission()
 	log.BKEFormat(log.INFO, "BKE initialization is complete")
@@ -442,6 +443,42 @@ func (op *Options) generateClusterConfig() {
 	c.Config(global.CustomExtra, repo, repo2, op.NtpServer)
 	log.BKEFormat(log.HINT, fmt.Sprintf("Run `bke cluster create -f %s/cluster/1master.yaml` "+
 		"command to deploy the cluster", global.Workspace))
+}
+
+func (op *Options) generateClusterConfigMap() {
+	data := map[string]string{
+		"chartRepoPort":   fmt.Sprintf("%s", op.ChartRepoPort),
+		"clusterapi":      op.ClusterAPI,
+		"domain":          op.Domain,
+		"host":            op.HostIP,
+		"httpDomain":      configinit.DefaultYumRepo,
+		"httpIp":          "",
+		"httpRepo":        oc.Source,
+		"imageRepoPort":   fmt.Sprintf("%s", op.ImageRepoPort),
+		"imageRepoPrefix": bkecommon.ImageRegistryKubernetes,
+		"ntpServer":       op.NtpServer,
+		"otherRepo":       oc.Repo,
+		"otherRepoIp":     oc.RepoIP,
+		"runtime":         op.Runtime,
+		"yumRepoPort":     fmt.Sprintf("%s", op.YumRepoPort),
+	}
+
+	if oc.Source != "" {
+		httpRepo := strings.TrimLeft(oc.Source, "http://")
+		httpRepoArray := strings.Split(httpRepo, ":")
+		if net.ParseIP(httpRepoArray[0]) == nil {
+			global.CustomExtra["httpIp"] = httpRepoArray[0]
+
+		}
+	}
+	// create configmap in cluster
+	for k, v := range global.CustomExtra {
+		data[k] = v
+	}
+
+	if err := bkeconfig.SetBKEConfig(data); err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to generate the cluster config map %s", err.Error()))
+	}
 }
 
 func (op *Options) modifyPermission() {
