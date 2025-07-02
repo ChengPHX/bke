@@ -133,6 +133,9 @@ health:
     interval: 10s
     threshold: 3
 `
+
+	defaultDirPerm  = 0755
+	defaultFilePerm = 0644
 )
 
 func generateContainerdConfig(certPath, port string) error {
@@ -140,14 +143,14 @@ func generateContainerdConfig(certPath, port string) error {
 		certPath = "/etc/docker/registry"
 	}
 	if !utils.Exists(certPath) {
-		err := os.MkdirAll(certPath, 0755)
+		err := os.MkdirAll(certPath, defaultDirPerm)
 		if err != nil {
 			return err
 		}
 	}
 	conf := path.Join(certPath, "config.yml")
 	if !utils.Exists(conf) {
-		f, err := os.OpenFile(conf, os.O_WRONLY|os.O_CREATE, 0644)
+		f, err := os.OpenFile(conf, os.O_WRONLY|os.O_CREATE, defaultFilePerm)
 		if err != nil {
 			return err
 		}
@@ -155,7 +158,10 @@ func generateContainerdConfig(certPath, port string) error {
 		if err != nil {
 			return err
 		}
-		f.Close()
+		err = f.Close()
+		if err != nil {
+			return err
+		}
 	}
 	return nil
 }
