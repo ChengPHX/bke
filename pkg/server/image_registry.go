@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"path"
 	"time"
 
 	"github.com/docker/docker/api/types/container"
@@ -107,7 +108,12 @@ func StartImageRegistry(name, image, imageRegistryPort, imageDataDirectory strin
 
 func startImageRegistryWithContainerd(name, image, imageRegistryPort, imageDataDirectory string) error {
 	certPath := fmt.Sprintf("/etc/docker/%s", name)
-	err := econd.EnsureImageExists(image)
+	err := generateContainerdConfig(certPath, imageRegistryPort)
+	if err != nil {
+		log.BKEFormat(log.ERROR, "Failed to generate config.")
+		return err
+	}
+	err = econd.EnsureImageExists(image)
 	if err != nil {
 		return err
 	}
@@ -176,6 +182,60 @@ func RemoveImageRegistry(name string) error {
 			}
 		}
 		return nil
+	}
+	return nil
+}
+
+const (
+	registryConf = `
+version: 0.1
+log:
+  fields:
+    service: registry
+storage:
+  delete:
+    enabled: true
+  cache:
+    blobdescriptor: inmemory
+  filesystem:
+    rootdirectory: /var/lib/registry
+#http:
+#  addr: 0.0.0.0:5000
+#  headers:
+#    X-Content-Type-Options: [nosniff]
+http:
+  addr: 0.0.0.0:443
+  tls:
+    insecure_skip_verify: true
+health:
+  storagedriver:
+    enabled: true
+    interval: 10s
+    threshold: 3
+`
+)
+
+func generateContainerdConfig(certPath, port string) error {
+	if len(certPath) == 0 {
+		certPath = "/etc/docker/registry"
+	}
+	if !utils.Exists(certPath) {
+		err := os.MkdirAll(certPath, 0755)
+		if err != nil {
+			return err
+		}
+	}
+	conf := path.Join(certPath, "config.yml")
+	if !utils.Exists(conf) {
+		f, err := os.OpenFile(conf, os.O_WRONLY|os.O_CREATE, 0644)
+		if err != nil {
+			return err
+		}
+		_, err = f.WriteString(registryConf)
+		if err != nil {
+			return err
+		}
+		f.Close()
 	}
 	return nil
 }
