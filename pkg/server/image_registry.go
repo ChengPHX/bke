@@ -4,13 +4,11 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"path"
 	"time"
 
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/go-connections/nat"
-	"gopkg.openfuyao.cn/bkecommon/warehouse"
 
 	econd "gopkg.openfuyao.cn/bkeadm/pkg/executor/containerd"
 	"gopkg.openfuyao.cn/bkeadm/pkg/executor/docker"
@@ -106,69 +104,9 @@ func StartImageRegistry(name, image, imageRegistryPort, imageDataDirectory strin
 	return nil
 }
 
-const (
-	registryConf = `
-version: 0.1
-log:
-  fields:
-    service: registry
-storage:
-  delete:
-    enabled: true
-  cache:
-    blobdescriptor: inmemory
-  filesystem:
-    rootdirectory: /var/lib/registry
-#http:
-#  addr: 0.0.0.0:5000
-#  headers:
-#    X-Content-Type-Options: [nosniff]
-http:
-  addr: 0.0.0.0:443
-  tls:
-    insecure_skip_verify: true
-health:
-  storagedriver:
-    enabled: true
-    interval: 10s
-    threshold: 3
-`
-
-	defaultDirPerm  = 0755
-	defaultFilePerm = 0644
-)
-
-func generateContainerdConfig(certPath, port string) error {
-	if len(certPath) == 0 {
-		certPath = "/etc/docker/registry"
-	}
-	if !utils.Exists(certPath) {
-		err := os.MkdirAll(certPath, defaultDirPerm)
-		if err != nil {
-			return err
-		}
-	}
-	conf := path.Join(certPath, "config.yml")
-	if !utils.Exists(conf) {
-		f, err := os.OpenFile(conf, os.O_WRONLY|os.O_CREATE, defaultFilePerm)
-		if err != nil {
-			return err
-		}
-		_, err = f.WriteString(registryConf)
-		if err != nil {
-			return err
-		}
-		err = f.Close()
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 func startImageRegistryWithContainerd(name, image, imageRegistryPort, imageDataDirectory string) error {
 	certPath := fmt.Sprintf("/etc/docker/%s", name)
-	err := generateContainerdConfig(certPath, imageRegistryPort)
+	err := generateConfig(certPath, imageRegistryPort)
 	if err != nil {
 		log.BKEFormat(log.ERROR, "Failed to generate config.")
 		return err
@@ -247,19 +185,19 @@ func RemoveImageRegistry(name string) error {
 }
 
 func generateConfig(certPath, port string) error {
-	err := warehouse.SetRegistryConfig(certPath)
+	err := SetRegistryConfig(certPath)
 	if err != nil {
 		return err
 	}
-	err = warehouse.SetServerCertificate(certPath)
+	err = SetServerCertificate(certPath)
 	if err != nil {
 		return err
 	}
-	err = warehouse.SetClientCertificate(port)
+	err = SetClientCertificate(port)
 	if err != nil {
 		return err
 	}
-	err = warehouse.SetClientLocalCertificate(port)
+	err = SetClientLocalCertificate(port)
 	if err != nil {
 		return err
 	}
