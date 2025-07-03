@@ -3,6 +3,7 @@ package k3s
 import (
 	"bytes"
 	"context"
+	"embed"
 	_ "embed"
 	"errors"
 	"fmt"
@@ -32,6 +33,8 @@ import (
 var (
 	//go:embed registries.yaml
 	registries string
+	//go:embed tls
+	files embed.FS
 	//go:embed generate-custom-ca-certs.sh
 	k3sCertScript string
 	k3sImage      = utils.DefaultLocalK3sRegistry
@@ -508,5 +511,29 @@ func generateK3sCert() error {
 }
 
 func customCA() error {
-	return generateK3sCert()
+	err := generateK3sCert()
+	if err != nil {
+		return err
+	}
+
+	tlsPath := filepath.Join(DefaultK3sDataDir, "server/tls")
+	fs, err := files.ReadDir("tls")
+	if err != nil {
+		return err
+	}
+	for _, f := range fs {
+		if f.IsDir() {
+			continue
+		}
+		b, err := files.ReadFile("tls/" + f.Name())
+		if err != nil {
+			return err
+		}
+		err = os.WriteFile(tlsPath+"/"+f.Name(), b, utils.DefaultFilePermission)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
