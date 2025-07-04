@@ -14,8 +14,10 @@ package cmd
 
 import (
 	"fmt"
+	"os"
+	"strings"
+	"text/tabwriter"
 
-	"github.com/liushuochen/gotable"
 	"github.com/spf13/cobra"
 	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
 	"gopkg.openfuyao.cn/bkecommon/ntp/sntp"
@@ -45,11 +47,9 @@ func init() {
 }
 
 func display() {
-	table, err := gotable.Create("server", "name", "default", "status", "mount")
-	if err != nil {
-		fmt.Println("Create table failed: ", err.Error())
-		return
-	}
+	headers := []string{"server", "name", "default", "status", "mount"}
+
+	var rows [][]string
 
 	containerServers := [][]string{
 		{"container", utils.LocalKubernetesName, fmt.Sprintf("tcp://0.0.0.0:%s", utils.DefaultKubernetesPort), "notCreated", ""},
@@ -69,11 +69,7 @@ func display() {
 				newServer[0] = "docker"
 				newServer[3] = info.State.Status
 			}
-			err = table.AddRow(newServer)
-			if err != nil {
-				fmt.Println(fmt.Sprintf("table add row failed %s", err.Error()))
-				return
-			}
+			rows = append(rows, newServer)
 		}
 	}
 
@@ -85,11 +81,7 @@ func display() {
 			if info, err := econd.ContainerInspect(server[1]); err == nil && len(info.Id) > 0 {
 				newServer[3] = info.State.Status
 			}
-			err = table.AddRow(newServer)
-			if err != nil {
-				fmt.Println(fmt.Sprintf("table add row failed %s", err.Error()))
-				return
-			}
+			rows = append(rows, newServer)
 		}
 	}
 
@@ -103,12 +95,13 @@ func display() {
 			if utils.Exists("/etc/systemd/system/ntpserver.service") {
 				newServer[0] = "systemd"
 			}
-			err = table.AddRow(newServer)
-			if err != nil {
-				fmt.Println(fmt.Sprintf("table add row failed %s", err.Error()))
-				return
-			}
+			rows = append(rows, newServer)
 		}
 	}
-	fmt.Println(table)
+	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+	fmt.Fprintln(w, strings.Join(headers, "\t"))
+	for _, row := range rows {
+		fmt.Fprintln(w, strings.Join(row, "\t"))
+	}
+	w.Flush()
 }

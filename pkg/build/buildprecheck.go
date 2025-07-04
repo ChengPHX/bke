@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"text/tabwriter"
 
-	"github.com/liushuochen/gotable"
 	"gopkg.in/yaml.v3"
 
 	reg "gopkg.openfuyao.cn/bkeadm/pkg/registry"
@@ -41,11 +41,8 @@ func (bp *PreCheckOptions) PreCheck() {
 	}
 
 	// table
-	table, err := gotable.Create("IMAGE", "TAGS", "ARCHITECTURE", "CREATE_TIME", "SIZE")
-	if err != nil {
-		fmt.Println("Create table failed: ", err.Error())
-		return
-	}
+	headers := []string{"IMAGE", "TAGS", "ARCHITECTURE", "CREATE_TIME", "SIZE"}
+	var rows [][]string
 
 	for _, cr := range cfg.Repos {
 		// 切分出仓库地址
@@ -76,11 +73,7 @@ func (bp *PreCheckOptions) PreCheck() {
 			return
 		}
 		for _, v := range res {
-			err = table.AddRow(v)
-			if err != nil {
-				fmt.Println("Add row failed: ", err.Error())
-				return
-			}
+			rows = append(rows, v)
 		}
 	}
 	// 读取文件名称
@@ -91,7 +84,14 @@ func (bp *PreCheckOptions) PreCheck() {
 		name = strings.Join(fileName[0:len(fileName)-1], ".")
 	}
 	// 以表格形式输出到文本中
-	err = os.WriteFile(name+"-config-check.txt", []byte(table.String()), 0644)
+	w := &strings.Builder{}
+	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	fmt.Fprintln(tw, strings.Join(headers, "\t"))
+	for _, row := range rows {
+		fmt.Fprintln(tw, strings.Join(row, "\t"))
+	}
+	tw.Flush()
+	err = os.WriteFile(name+"-config-check.txt", []byte(w.String()), 0644)
 	if err != nil {
 		fmt.Println("export txt failed: ", err.Error())
 		return

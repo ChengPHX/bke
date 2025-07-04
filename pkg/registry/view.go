@@ -8,9 +8,8 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"text/tabwriter"
 	"time"
-
-	"github.com/liushuochen/gotable"
 
 	"gopkg.openfuyao.cn/bkeadm/utils"
 	"gopkg.openfuyao.cn/bkeadm/utils/log"
@@ -52,11 +51,8 @@ func (op *Options) View() {
 	}
 
 	// table
-	table, err := gotable.Create("IMAGE", "TAGS", "ARCHITECTURE", "CREATE TIME", "SIZE")
-	if err != nil {
-		fmt.Println("Create table failed: ", err.Error())
-		return
-	}
+	headers := []string{"IMAGE", "TAGS", "ARCHITECTURE", "CREATE TIME", "SIZE"}
+	var rows [][]string
 	// export file
 	exportList := map[string]string{}
 
@@ -244,11 +240,10 @@ func (op *Options) View() {
 				arch = blob.Architecture
 			}
 
-			err = table.AddRow([]string{img, tag, strings.TrimRight(arch, ","), createTime, fmt.Sprintf("%dM", size/1024/1024)})
-			if err != nil {
-				log.Warnf("%s:%s add table failed %s", img, tag, err.Error())
-				continue
-			}
+			// 最终添加到 rows
+			row := []string{img, tag, strings.TrimRight(arch, ","), createTime, fmt.Sprintf("%dM", size/1024/1024)}
+			rows = append(rows, row)
+
 			key := strings.ReplaceAll(strings.TrimRight(arch, ","), ",", "-") + "_image-list.txt"
 			exportList[key] += img + ":" + tag + "\n"
 		}
@@ -263,7 +258,13 @@ func (op *Options) View() {
 		}
 		fmt.Println("export success")
 	} else {
-		fmt.Println(table)
+		// 使用tabwriter输出表格
+		w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+		fmt.Fprintln(w, strings.Join(headers, "\t"))
+		for _, row := range rows {
+			fmt.Fprintln(w, strings.Join(row, "\t"))
+		}
+		w.Flush()
 	}
 }
 

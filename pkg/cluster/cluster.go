@@ -6,8 +6,8 @@ import (
 	"os"
 	"path"
 	"strings"
+	"text/tabwriter"
 
-	"github.com/liushuochen/gotable"
 	configv1beta1 "gopkg.openfuyao.cn/bkecommon/cluster/api/v1beta1"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -63,11 +63,8 @@ func (op *Options) List() {
 		return
 	}
 
-	table, err := gotable.Create("namespace", "name", "endpoint", "master", "worker", "pause", "dryRun", "reset")
-	if err != nil {
-		fmt.Println("Create table failed: ", err.Error())
-		return
-	}
+	headers := []string{"namespace", "name", "endpoint", "master", "worker", "pause", "dryRun", "reset"}
+	var rows [][]string
 	for _, bc := range bclusterlist.Items {
 		master := 0
 		worker := 0
@@ -89,13 +86,14 @@ func (op *Options) List() {
 			fmt.Sprintf("%t", bc.Spec.DryRun),
 			fmt.Sprintf("%t", bc.Spec.Reset),
 		}
-		err = table.AddRow(line)
-		if err != nil {
-			log.Error(err)
-			return
-		}
+		rows = append(rows, line)
 	}
-	fmt.Println(table)
+	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+	fmt.Fprintln(w, strings.Join(headers, "\t"))
+	for _, row := range rows {
+		fmt.Fprintln(w, strings.Join(row, "\t"))
+	}
+	w.Flush()
 }
 
 func (op *Options) Remove() {
