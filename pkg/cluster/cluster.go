@@ -88,12 +88,17 @@ func (op *Options) List() {
 		}
 		rows = append(rows, line)
 	}
-	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+	const tabPadding = 2 // 列之间的最小空格数，用于tabwriter对齐
+	// 使用tabwriter输出表格
+	w := tabwriter.NewWriter(os.Stdout, 0, 0, tabPadding, ' ', 0)
 	fmt.Fprintln(w, strings.Join(headers, "\t"))
 	for _, row := range rows {
 		fmt.Fprintln(w, strings.Join(row, "\t"))
 	}
-	w.Flush()
+	err = w.Flush()
+	if err != nil {
+		fmt.Println("flush tablewriter failed:", err.Error())
+	}
 }
 
 func (op *Options) Remove() {

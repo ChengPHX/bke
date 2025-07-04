@@ -83,15 +83,21 @@ func (bp *PreCheckOptions) PreCheck() {
 	if len(fileName) > 2 {
 		name = strings.Join(fileName[0:len(fileName)-1], ".")
 	}
+	const tabPadding = 2 // 列之间的最小空格数，用于tabwriter对齐
 	// 以表格形式输出到文本中
 	w := &strings.Builder{}
-	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
+	tw := tabwriter.NewWriter(w, 0, 0, tabPadding, ' ', 0)
 	fmt.Fprintln(tw, strings.Join(headers, "\t"))
 	for _, row := range rows {
 		fmt.Fprintln(tw, strings.Join(row, "\t"))
 	}
-	tw.Flush()
-	err = os.WriteFile(name+"-config-check.txt", []byte(w.String()), 0644)
+	err = tw.Flush()
+	if err != nil {
+		fmt.Println("flush tablewriter failed:", err.Error())
+	}
+
+	const filePerm = 0644 // 导出文件的权限，rw-r--r--
+	err = os.WriteFile(name+"-config-check.txt", []byte(w.String()), filePerm)
 	if err != nil {
 		fmt.Println("export txt failed: ", err.Error())
 		return

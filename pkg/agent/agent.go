@@ -164,8 +164,8 @@ func (op *Options) List() {
 		log.Error(err.Error())
 		return
 	}
-
-	w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+	const tabPadding = 2 // 列之间的最小空格数，用于tabwriter对齐
+	w := tabwriter.NewWriter(os.Stdout, 0, 0, tabPadding, ' ', 0)
 	fmt.Fprintln(w, "name\tsuspend\tnode\tLastStartTime\tCompletionTime\tPhase\tStatus")
 	for _, bc := range commandList.Items {
 		for node, v := range bc.Status {
@@ -184,7 +184,10 @@ func (op *Options) List() {
 			)
 		}
 	}
-	w.Flush()
+	err = w.Flush()
+	if err != nil {
+		fmt.Println("flush tablewriter failed:", err.Error())
+	}
 }
 
 func (op *Options) Info() {
@@ -205,9 +208,10 @@ func (op *Options) Info() {
 		return
 	}
 
+	const tabPadding = 2 // 列之间的最小空格数，用于tabwriter对齐
 	for node, v := range commands.Status {
 		for _, c := range v.Conditions {
-			w := tabwriter.NewWriter(os.Stdout, 0, 0, 2, ' ', 0)
+			w := tabwriter.NewWriter(os.Stdout, 0, 0, tabPadding, ' ', 0)
 			fmt.Fprintln(w, "name\tsuspend\tnode\tID\tSTATUS")
 			fmt.Fprintf(w, "%s/%s\t%s\t%s\t%s\t%s\n",
 				commands.Namespace, commands.Name,
@@ -216,7 +220,10 @@ func (op *Options) Info() {
 				c.ID,
 				string(c.Status),
 			)
-			w.Flush()
+			err = w.Flush()
+			if err != nil {
+				fmt.Println("flush tablewriter failed:", err.Error())
+			}
 
 			output := ""
 			if len(c.StdOut) > 0 {
