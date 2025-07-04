@@ -48,7 +48,6 @@ func init() {
 
 func display() {
 	headers := []string{"server", "name", "default", "status", "mount"}
-
 	var rows [][]string
 
 	containerServers := [][]string{
@@ -88,7 +87,7 @@ func display() {
 	for _, server := range procServers {
 		newServer := server
 		if server[1] == "ntpserver" {
-			_, err = sntp.Client(fmt.Sprintf("127.0.0.1:%d", utils.DefaultNTPServerPort))
+			_, err := sntp.Client(fmt.Sprintf("127.0.0.1:%d", utils.DefaultNTPServerPort))
 			if err == nil {
 				newServer[3] = "running"
 			}
