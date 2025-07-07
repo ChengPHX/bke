@@ -17,22 +17,21 @@ import (
 	"fmt"
 	"os"
 	"path"
+	"path/filepath"
 
+	"gopkg.openfuyao.cn/bkeadm/pkg/executor/exec"
 	"gopkg.openfuyao.cn/bkeadm/utils"
 )
 
 var (
 	//go:embed config.yml
 	configYml string
-	//go:embed k8s.crt
-	k8sCrt string
-	//go:embed k8s.key
-	k8sKey string
+	//go:embed generate-registry-certs.sh
+	certGen string
 )
 
 const (
 	serverCrtFile = "deploy.bocloud.k8s.crt"
-	serverKeyFile = "deploy.bocloud.k8s.key"
 )
 
 // fileExists check file exist or not
@@ -47,7 +46,7 @@ func fileExists(filename string) bool {
 	return false
 }
 
-func writeCommonCert(file, cert string) error {
+func writeCommon(file, cert string) error {
 	f, err := os.OpenFile(file, os.O_WRONLY|os.O_CREATE, utils.DefaultFilePermission)
 	if err != nil {
 		return fmt.Errorf("failed to open file %s: %w", file, err)
@@ -69,15 +68,29 @@ func writeCommonCert(file, cert string) error {
 	return nil
 }
 
-func setCommonCert(crt string) error {
-	if !fileExists(crt) {
-		err := os.MkdirAll(crt, utils.DefaultDirPermission)
+func getCertContent(path string) (string, error) {
+	filePath := filepath.Join(path, serverCrtFile)
+	// 读取文件内容
+	data, err := os.ReadFile(filePath)
+	if err != nil {
+		return "", fmt.Errorf("failed to read certificate file: %v", err)
+	}
+	return string(data), nil
+}
+
+func setCommonCert(srcPath, dstPath string) error {
+	if !fileExists(dstPath) {
+		err := os.MkdirAll(dstPath, utils.DefaultDirPermission)
 		if err != nil {
 			return err
 		}
 	}
-	if !fileExists(crt + "/ca.crt") {
-		err := writeCommonCert(crt+"/ca.crt", k8sCrt)
+	if !fileExists(dstPath + "/ca.crt") {
+		srcString, err := getCertContent(srcPath)
+		if err != nil {
+			return err
+		}
+		err = writeCommon(dstPath+"/ca.crt", srcString)
 		if err != nil {
 			return err
 		}
@@ -86,41 +99,39 @@ func setCommonCert(crt string) error {
 }
 
 // SetClientCertificate write client certificate
-func SetClientCertificate(port string) error {
+func SetClientCertificate(certPath, port string) error {
 	clientCrt := fmt.Sprintf("/etc/docker/certs.d/deploy.bocloud.k8s:%s", port)
-	return setCommonCert(clientCrt)
+	return setCommonCert(certPath, clientCrt)
 }
 
 // SetClientLocalCertificate write client certificate
-func SetClientLocalCertificate(port string) error {
+func SetClientLocalCertificate(certPath, port string) error {
 	clientCrt := fmt.Sprintf("/etc/docker/certs.d/0.0.0.0:%s", port)
-	return setCommonCert(clientCrt)
+	return setCommonCert(certPath, clientCrt)
 }
 
 // SetServerCertificate write server certificate
 func SetServerCertificate(certPath string) error {
+	var (
+		output string
+		err    error
+	)
+
 	if len(certPath) == 0 {
 		certPath = "/etc/docker/registry"
 	}
-	if !fileExists(certPath) {
-		err := os.MkdirAll(certPath, utils.DefaultDirPermission)
-		if err != nil {
-			return err
-		}
+	genShFile := filepath.Join(certPath, "generate-registry-certs.sh")
+	err = os.WriteFile(genShFile, []byte(certGen), utils.DefaultFilePermission)
+	if err != nil {
+		return fmt.Errorf("write generate-registry-certs.sh failed: %w", err)
 	}
-	crt := path.Join(certPath, serverCrtFile)
-	if !fileExists(crt) {
-		err := writeCommonCert(crt, k8sCrt)
-		if err != nil {
-			return err
-		}
-	}
-	key := path.Join(certPath, serverKeyFile)
-	if !fileExists(key) {
-		err := writeCommonCert(key, k8sKey)
-		if err != nil {
-			return err
-		}
+
+	executor := &exec.CommandExecutor{}
+	output, err = executor.ExecuteCommandWithCombinedOutput("/bin/bash", "-c",
+		fmt.Sprintf("cd %s && chmod +x ./generate-registry-certs.sh && ./generate-registry-certs.sh &&"+
+			"chmod -x ./generate-registry-certs.sh", certPath))
+	if err != nil {
+		return fmt.Errorf("generate registry tls cert failed, output: %s, err: %w", output, err)
 	}
 	return nil
 }
@@ -138,7 +149,7 @@ func SetRegistryConfig(certPath string) error {
 	}
 	conf := path.Join(certPath, "config.yml")
 	if !fileExists(conf) {
-		err := writeCommonCert(conf, configYml)
+		err := writeCommon(conf, configYml)
 		if err != nil {
 			return err
 		}
