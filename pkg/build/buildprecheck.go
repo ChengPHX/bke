@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"text/tabwriter"
 
-	"github.com/liushuochen/gotable"
 	"gopkg.in/yaml.v3"
 
 	reg "gopkg.openfuyao.cn/bkeadm/pkg/registry"
@@ -41,11 +41,8 @@ func (bp *PreCheckOptions) PreCheck() {
 	}
 
 	// table
-	table, err := gotable.Create("IMAGE", "TAGS", "ARCHITECTURE", "CREATE_TIME", "SIZE")
-	if err != nil {
-		fmt.Println("Create table failed: ", err.Error())
-		return
-	}
+	headers := []string{"IMAGE", "TAGS", "ARCHITECTURE", "CREATE_TIME", "SIZE"}
+	var rows [][]string
 
 	for _, cr := range cfg.Repos {
 		// 切分出仓库地址
@@ -76,25 +73,49 @@ func (bp *PreCheckOptions) PreCheck() {
 			return
 		}
 		for _, v := range res {
-			err = table.AddRow(v)
-			if err != nil {
-				fmt.Println("Add row failed: ", err.Error())
-				return
-			}
+			rows = append(rows, v)
 		}
 	}
-	// 读取文件名称
-	fileName := strings.Split(bp.File, "/")
-	fileName = strings.Split(fileName[len(fileName)-1], ".")
-	name := fileName[0]
-	if len(fileName) > 2 {
-		name = strings.Join(fileName[0:len(fileName)-1], ".")
-	}
-	// 以表格形式输出到文本中
-	err = os.WriteFile(name+"-config-check.txt", []byte(table.String()), 0644)
+	//将表格数据导出到文本文件
+	err = exportTableToFile(bp.File, headers, rows)
 	if err != nil {
-		fmt.Println("export txt failed: ", err.Error())
 		return
 	}
-	fmt.Println(fmt.Sprintf("Check the configuration is successful, check the file %s", name+"-config-check.txt"))
+}
+
+// exportTableToFile 将表格数据导出到文本文件
+func exportTableToFile(filePath string, headers []string, rows [][]string) error {
+	// 读取文件名称
+	fileName := strings.Split(filePath, "/")
+	fileName = strings.Split(fileName[len(fileName)-1], ".")
+	name := fileName[0]
+	// 文件名长度，用于判断是否需要拼接
+	const fileLen = 2
+	if len(fileName) > fileLen {
+		name = strings.Join(fileName[0:len(fileName)-1], ".")
+	}
+
+	const tabPadding = 2 // 列之间的最小空格数，用于tabwriter对齐
+	// 以表格形式输出到文本中
+	w := &strings.Builder{}
+	tw := tabwriter.NewWriter(w, 0, 0, tabPadding, ' ', 0)
+	fmt.Fprintln(tw, strings.Join(headers, "\t"))
+	for _, row := range rows {
+		fmt.Fprintln(tw, strings.Join(row, "\t"))
+	}
+	err := tw.Flush()
+	if err != nil {
+		fmt.Println("flush tablewriter failed:", err.Error())
+		return err
+	}
+	// 导出文件的权限，rw-r--r--
+	const filePerm = 0644
+	outputFileName := name + "-config-check.txt"
+	err = os.WriteFile(outputFileName, []byte(w.String()), filePerm)
+	if err != nil {
+		fmt.Println("export txt failed: ", err.Error())
+		return err
+	}
+	fmt.Println(fmt.Sprintf("Check the configuration is successful, check the file %s", outputFileName))
+	return nil
 }
