@@ -6,9 +6,9 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"text/tabwriter"
 	"time"
 
-	"github.com/liushuochen/gotable"
 	agentv1beta1 "gopkg.openfuyao.cn/bkecommon/agent/api/v1beta1"
 	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
 	"gopkg.openfuyao.cn/bkecommon/ntp"
@@ -164,35 +164,30 @@ func (op *Options) List() {
 		log.Error(err.Error())
 		return
 	}
-
-	table, err := gotable.Create("name", "suspend", "node", "LastStartTime", "CompletionTime", "Phase", "Status")
-	if err != nil {
-		fmt.Println("Create table failed: ", err.Error())
-		return
-	}
+	const tabPadding = 2 // 列之间的最小空格数，用于tabwriter对齐
+	w := tabwriter.NewWriter(os.Stdout, 0, 0, tabPadding, ' ', 0)
+	fmt.Fprintln(w, "name\tsuspend\tnode\tLastStartTime\tCompletionTime\tPhase\tStatus")
 	for _, bc := range commandList.Items {
 		for node, v := range bc.Status {
 			completionTime := ""
 			if v.CompletionTime != nil {
 				completionTime = v.CompletionTime.String()
 			}
-			line := []string{
-				fmt.Sprintf("%s/%s", bc.Namespace, bc.Name),
+			fmt.Fprintf(w, "%s/%s\t%s\t%s\t%s\t%s\t%s\t%s\n",
+				bc.Namespace, bc.Name,
 				strconv.FormatBool(bc.Spec.Suspend),
 				node,
 				v.LastStartTime.String(),
 				completionTime,
 				string(v.Phase),
 				string(v.Status),
-			}
-			err = table.AddRow(line)
-			if err != nil {
-				log.Error(err)
-				return
-			}
+			)
 		}
 	}
-	fmt.Println(table)
+	err = w.Flush()
+	if err != nil {
+		fmt.Println("flush tablewriter failed:", err.Error())
+	}
 }
 
 func (op *Options) Info() {
@@ -213,27 +208,23 @@ func (op *Options) Info() {
 		return
 	}
 
+	const tabPadding = 2 // 列之间的最小空格数，用于tabwriter对齐
 	for node, v := range commands.Status {
 		for _, c := range v.Conditions {
-
-			table, err := gotable.Create("name", "suspend", "node", "ID", "STATUS")
-			if err != nil {
-				fmt.Println("Create table failed: ", err.Error())
-				return
-			}
-			line := []string{
-				fmt.Sprintf("%s/%s", commands.Namespace, commands.Name),
+			w := tabwriter.NewWriter(os.Stdout, 0, 0, tabPadding, ' ', 0)
+			fmt.Fprintln(w, "name\tsuspend\tnode\tID\tSTATUS")
+			fmt.Fprintf(w, "%s/%s\t%s\t%s\t%s\t%s\n",
+				commands.Namespace, commands.Name,
 				strconv.FormatBool(commands.Spec.Suspend),
 				node,
 				c.ID,
 				string(c.Status),
-			}
-			err = table.AddRow(line)
+			)
+			err = w.Flush()
 			if err != nil {
-				log.Error(err)
-				return
+				fmt.Println("flush tablewriter failed:", err.Error())
 			}
-			fmt.Print(table)
+
 			output := ""
 			if len(c.StdOut) > 0 {
 				output = strings.Join(c.StdOut, "")
