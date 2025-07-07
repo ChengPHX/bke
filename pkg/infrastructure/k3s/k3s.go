@@ -3,7 +3,6 @@ package k3s
 import (
 	"bytes"
 	"context"
-	"embed"
 	_ "embed"
 	"errors"
 	"fmt"
@@ -33,8 +32,6 @@ import (
 var (
 	//go:embed registries.yaml
 	registries string
-	//go:embed tls
-	files embed.FS
 	//go:embed generate-custom-ca-certs.sh
 	k3sCertScript string
 	k3sImage      = utils.DefaultLocalK3sRegistry
@@ -107,7 +104,7 @@ func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepo
 	k3sStartScript := []string{"run", "-d", fmt.Sprintf("--name=%s", utils.LocalKubernetesName),
 		"-p", fmt.Sprintf("%s:6443", kubernetesPort), "--privileged", "--restart=always", "-p", "30010:30010",
 		"--add-host", fmt.Sprintf("%s:%s", imageRepo, imageRepoIP),
-		"-v", "/etc/rancher/k3s:/etc/rancher/k3s", "-v", "/etc/timezone:/etc/timezone",
+		"-v", "/etc/rancher/k3s:/etc/rancher/k3s", "-v", "/etc/timezone:/etc/timezone", "-v", "/etc/docker:/etc/docker",
 		"-v", "/etc/localtime:/etc/localtime", "-v", "/var/lib/rancher/k3s:/var/lib/rancher/k3s",
 		k3sImage, "server", "--snapshotter=native",
 		"--service-cidr=100.10.0.0/16", "--cluster-cidr=100.20.0.0/16", "--token=e65832d9d955473260d9247e7dd2879c",
@@ -477,7 +474,7 @@ func StartK3sWithDocker(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort
 	return nil
 }
 
-func generateK3sCert() error {
+func customCA() error {
 	var (
 		output string
 		err    error
@@ -505,34 +502,6 @@ func generateK3sCert() error {
 			"chmod -x ./generate-custom-ca-certs.sh", DefaultK3sDataDir))
 	if err != nil {
 		return fmt.Errorf("generate k3s tls cert failed, output: %s, err: %w", output, err)
-	}
-
-	return nil
-}
-
-func customCA() error {
-	err := generateK3sCert()
-	if err != nil {
-		return err
-	}
-
-	tlsPath := filepath.Join(DefaultK3sDataDir, "server/tls")
-	fs, err := files.ReadDir("tls")
-	if err != nil {
-		return err
-	}
-	for _, f := range fs {
-		if f.IsDir() {
-			continue
-		}
-		b, err := files.ReadFile("tls/" + f.Name())
-		if err != nil {
-			return err
-		}
-		err = os.WriteFile(tlsPath+"/"+f.Name(), b, utils.DefaultFilePermission)
-		if err != nil {
-			return err
-		}
 	}
 
 	return nil

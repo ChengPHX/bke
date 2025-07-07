@@ -193,11 +193,11 @@ func generateConfig(certPath, port string) error {
 	if err != nil {
 		return err
 	}
-	err = SetClientCertificate(port)
+	err = SetClientCertificate(certPath, port)
 	if err != nil {
 		return err
 	}
-	err = SetClientLocalCertificate(port)
+	err = SetClientLocalCertificate(certPath, port)
 	if err != nil {
 		return err
 	}
