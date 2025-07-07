@@ -76,13 +76,23 @@ func (bp *PreCheckOptions) PreCheck() {
 			rows = append(rows, v)
 		}
 	}
+	//将表格数据导出到文本文件
+	err = exportTableToFile(bp.File, headers, rows)
+	if err != nil {
+		return
+	}
+}
+
+// exportTableToFile 将表格数据导出到文本文件
+func exportTableToFile(filePath string, headers []string, rows [][]string) error {
 	// 读取文件名称
-	fileName := strings.Split(bp.File, "/")
+	fileName := strings.Split(filePath, "/")
 	fileName = strings.Split(fileName[len(fileName)-1], ".")
 	name := fileName[0]
 	if len(fileName) > 2 {
 		name = strings.Join(fileName[0:len(fileName)-1], ".")
 	}
+
 	const tabPadding = 2 // 列之间的最小空格数，用于tabwriter对齐
 	// 以表格形式输出到文本中
 	w := &strings.Builder{}
@@ -91,16 +101,19 @@ func (bp *PreCheckOptions) PreCheck() {
 	for _, row := range rows {
 		fmt.Fprintln(tw, strings.Join(row, "\t"))
 	}
-	err = tw.Flush()
+	err := tw.Flush()
 	if err != nil {
 		fmt.Println("flush tablewriter failed:", err.Error())
+		return err
 	}
 
 	const filePerm = 0644 // 导出文件的权限，rw-r--r--
-	err = os.WriteFile(name+"-config-check.txt", []byte(w.String()), filePerm)
+	outputFileName := name + "-config-check.txt"
+	err = os.WriteFile(outputFileName, []byte(w.String()), filePerm)
 	if err != nil {
 		fmt.Println("export txt failed: ", err.Error())
-		return
+		return err
 	}
-	fmt.Println(fmt.Sprintf("Check the configuration is successful, check the file %s", name+"-config-check.txt"))
+	fmt.Println(fmt.Sprintf("Check the configuration is successful, check the file %s", outputFileName))
+	return nil
 }

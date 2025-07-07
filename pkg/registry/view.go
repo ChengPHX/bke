@@ -64,13 +64,17 @@ func (op *Options) View() {
 			if err != nil {
 				continue
 			}
+			// 构建请求参数
+			request := &ImageProcessRequest{HTTPClient: httpClient, BaseURL: args1, Image: img, Tag: tag, Manifest: manifest, Schema: mest, Arch: arch}
 			// 处理镜像层信息
-			mest, size, err = processImageLayers(httpClient, args1, img, tag, manifest, mest, arch)
+			mest, size, err = processImageLayers(request)
 			if err != nil {
 				continue
 			}
+			// 更新结构体中的Schema
+			request.Schema = mest
 			// 获取创建时间和最终架构信息
-			arch, createTime, err = fetchImageMetadata(httpClient, args1, img, tag, mest, arch)
+			arch, createTime, err = fetchImageMetadata(request)
 			if err != nil {
 				continue
 			}
@@ -241,92 +245,97 @@ func fetchImageLayers(httpClient *http.Client, req *http.Request, img, tag strin
 }
 
 // processImageLayers 处理镜像层信息，包括兼容性处理和大小计算
-func processImageLayers(httpClient *http.Client, baseURL, img, tag string, manifest *DockerV2List, mest *DockerV2Schema, arch string) (*DockerV2Schema, int, error) {
+func processImageLayers(req *ImageProcessRequest) (*DockerV2Schema, int, error) {
 	// 如果没有层信息，尝试使用不同的manifest获取
-	if len(mest.Layers) == 0 {
-		t := tag
-		if len(manifest.Manifests) > 0 {
-			t = manifest.Manifests[0].Digest
+	if len(req.Schema.Layers) == 0 {
+		t := req.Tag
+		if len(req.Manifest.Manifests) > 0 {
+			t = req.Manifest.Manifests[0].Digest
 		}
-		manifestURL2 := fmt.Sprintf("%s/v2/%s/manifests/%s", baseURL, img, t)
+		manifestURL2 := fmt.Sprintf("%s/v2/%s/manifests/%s", req.BaseURL, req.Image, t)
 		req2, err := http.NewRequest("GET", manifestURL2, nil)
 		if err != nil {
-			log.Warnf("%s:%s get arch failed %s", img, tag, err.Error())
+			log.Warnf("%s:%s get arch failed %s", req.Image, req.Tag, err.Error())
 			return nil, 0, err
 		}
 		// 探查 v1 manifest
 		req2.Header.Set("Accept", DockerV1Schema2MediaType)
-		resp, err := httpClient.Do(req2)
+		resp, err := req.HTTPClient.Do(req2)
 		if err != nil {
-			log.Warnf("%s:%s get image layers %s", img, tag, err.Error())
+			log.Warnf("%s:%s get image layers %s", req.Image, req.Tag, err.Error())
 			return nil, 0, err
 		}
 		defer resp.Body.Close()
 
 		body, err := io.ReadAll(resp.Body)
 		if err != nil {
-			log.Warnf("%s:%s get image layers failed %s", img, tag, err.Error())
+			log.Warnf("%s:%s get image layers failed %s", req.Image, req.Tag, err.Error())
 			return nil, 0, err
 		}
-		err = json.Unmarshal(body, mest)
+		err = json.Unmarshal(body, req.Schema)
 		if err != nil {
-			log.Warnf("%s:%s get image layers failed %s", img, tag, err.Error())
+			log.Warnf("%s:%s get image layers failed %s", req.Image, req.Tag, err.Error())
 			return nil, 0, err
 		}
 	}
 
-	if len(mest.Layers) == 0 {
-		log.Warnf("%s:%s image layers is nil", img, tag)
+	if len(req.Schema.Layers) == 0 {
+		log.Warnf("%s:%s image layers is nil", req.Image, req.Tag)
 		return nil, 0, fmt.Errorf("no layers found")
 	}
 
 	// 获取镜像每一层的大小
 	size := 0
-	for _, m := range mest.Layers {
+	for _, m := range req.Schema.Layers {
 		size += m.Size
 	}
-	if len(arch) > 0 {
+	if len(req.Arch) > 0 {
+		// 多架构镜像需要乘以2，因为需要存储每个架构的镜像层数据
 		size = size * 2
 	}
 
-	return mest, size, nil
+	return req.Schema, size, nil
 }
 
 // fetchImageMetadata 获取镜像的创建时间和架构信息
-func fetchImageMetadata(httpClient *http.Client, baseURL, img, tag string, mest *DockerV2Schema, arch string) (string, string, error) {
-	configDigest := mest.Config.Digest
-	configBlobURL := fmt.Sprintf("%s/v2/%s/blobs/%s", baseURL, img, configDigest)
-	req, err := http.NewRequest("GET", configBlobURL, nil)
+func fetchImageMetadata(req *ImageProcessRequest) (string, string, error) {
+	configDigest := req.Schema.Config.Digest
+	configBlobURL := fmt.Sprintf("%s/v2/%s/blobs/%s", req.BaseURL, req.Image, configDigest)
+	httpReq, err := http.NewRequest("GET", configBlobURL, nil)
 	if err != nil {
-		log.Warnf("%s:%s get create time failed %s", img, tag, err.Error())
+		log.Warnf("%s:%s get create time failed %s", req.Image, req.Tag, err.Error())
 		return "", "", err
 	}
-	req.Header.Set("Accept", DockerV2Schema2MediaType)
-	resp, err := httpClient.Do(req)
+	httpReq.Header.Set("Accept", DockerV2Schema2MediaType)
+	resp, err := req.HTTPClient.Do(httpReq)
 	if err != nil {
-		log.Warnf("%s:%s get create time failed %s", img, tag, err.Error())
+		log.Warnf("%s:%s get create time failed %s", req.Image, req.Tag, err.Error())
 		return "", "", err
 	}
 	defer resp.Body.Close()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		log.Warnf("%s:%s get create time failed %s", img, tag, err.Error())
+		log.Warnf("%s:%s get create time failed %s", req.Image, req.Tag, err.Error())
 		return "", "", err
 	}
 	var blob blobResponse
 	err = json.Unmarshal(body, &blob)
 	if err != nil {
-		log.Warnf("%s:%s get create time failed %s", img, tag, err.Error())
+		log.Warnf("%s:%s get create time failed %s", req.Image, req.Tag, err.Error())
 		return "", "", err
 	}
-
-	t, _ := time.Parse(time.RFC3339Nano, blob.Created)
+	t, err := time.Parse(time.RFC3339Nano, blob.Created)
+	if err != nil {
+		log.Warnf("%s:%s parse create time failed %s", req.Image, req.Tag, err.Error())
+		return "", "", err
+	}
+	// 此处8 * time.Hour用于转换为北京时间（UTC+8）并格式化为可读格式
 	createTime := t.Add(8 * time.Hour).Format("2006-01-02 15:04:05")
 
 	// 如果没有架构信息，使用blob中的架构
-	finalArch := arch
-	if len(arch) == 0 {
+	finalArch := req.Arch
+	if len(req.Arch) == 0 {
 		finalArch = blob.Architecture
 	}
 
@@ -337,6 +346,7 @@ func fetchImageMetadata(httpClient *http.Client, baseURL, img, tag string, mest 
 func outputResults(export bool, exportList map[string]string, headers []string, rows [][]string) {
 	if export {
 		for k, v := range exportList {
+			// 写入文件，权限0644表示：所有者可读写(6)，群组可读(4)，其他用户可读(4)
 			err := os.WriteFile(k, []byte(v), 0644)
 			if err != nil {
 				fmt.Println(err.Error())
@@ -345,18 +355,34 @@ func outputResults(export bool, exportList map[string]string, headers []string, 
 		}
 		fmt.Println("export success")
 	} else {
-		const tabPadding = 2 // 列之间的最小空格数，用于tabwriter对齐
-		// 使用tabwriter输出表格
-		w := tabwriter.NewWriter(os.Stdout, 0, 0, tabPadding, ' ', 0)
-		fmt.Fprintln(w, strings.Join(headers, "\t"))
-		for _, row := range rows {
-			fmt.Fprintln(w, strings.Join(row, "\t"))
-		}
-		err := w.Flush()
-		if err != nil {
-			fmt.Println("flush tablewriter failed:", err.Error())
-		}
+		PrintTable(headers, rows)
 	}
+}
+
+// PrintTable 使用tabwriter输出表格到标准输出
+func PrintTable(headers []string, rows [][]string) {
+	// 2是列之间空格数用于tabwriter输出表格
+	const padding = 2
+	write := tabwriter.NewWriter(os.Stdout, 0, 0, padding, ' ', 0)
+	fmt.Fprintln(write, strings.Join(headers, "\t"))
+	for _, row := range rows {
+		fmt.Fprintln(write, strings.Join(row, "\t"))
+	}
+	err := write.Flush()
+	if err != nil {
+		fmt.Println("flush tablewriter failed:", err.Error())
+	}
+}
+
+// ImageProcessRequest 镜像处理请求参数结构体
+type ImageProcessRequest struct {
+	HTTPClient *http.Client
+	BaseURL    string
+	Image      string
+	Tag        string
+	Manifest   *DockerV2List
+	Schema     *DockerV2Schema
+	Arch       string
 }
 
 type repo struct {
@@ -401,13 +427,17 @@ func ViewRepoImage(address string, images map[string][]string) (map[string][]str
 			if err != nil {
 				continue
 			}
+			// 创建请求结构体
+			request := &ImageProcessRequest{HTTPClient: httpClient, BaseURL: httpPrefix, Image: img, Tag: tag, Manifest: manifest, Schema: mest, Arch: arch}
 			// 处理镜像层信息和计算大小
-			mest, size, err = processImageLayers(httpClient, httpPrefix, img, tag, manifest, mest, arch)
+			mest, size, err = processImageLayers(request)
 			if err != nil {
 				continue
 			}
+			// 更新结构体中的Schema
+			request.Schema = mest
 			// 获取创建时间和最终架构信息
-			arch, createTime, err = fetchImageMetadata(httpClient, httpPrefix, img, tag, mest, arch)
+			arch, createTime, err = fetchImageMetadata(request)
 			if err != nil {
 				continue
 			}
