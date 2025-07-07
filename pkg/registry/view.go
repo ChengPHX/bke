@@ -291,7 +291,8 @@ func processImageLayers(req *ImageProcessRequest) (*DockerV2Schema, int, error) 
 	}
 	if len(req.Arch) > 0 {
 		// 多架构镜像需要乘以2，因为需要存储每个架构的镜像层数据
-		size = size * 2
+		const mutiSize = 2
+		size = size * mutiSize
 	}
 
 	return req.Schema, size, nil
@@ -331,7 +332,8 @@ func fetchImageMetadata(req *ImageProcessRequest) (string, string, error) {
 		return "", "", err
 	}
 	// 此处8 * time.Hour用于转换为北京时间（UTC+8）并格式化为可读格式
-	createTime := t.Add(8 * time.Hour).Format("2006-01-02 15:04:05")
+	const timeZoneOffset = 8
+	createTime := t.Add(timeZoneOffset * time.Hour).Format("2006-01-02 15:04:05")
 
 	// 如果没有架构信息，使用blob中的架构
 	finalArch := req.Arch
@@ -345,9 +347,10 @@ func fetchImageMetadata(req *ImageProcessRequest) (string, string, error) {
 // outputResults 输出结果，支持导出到文件或在控制台显示表格
 func outputResults(export bool, exportList map[string]string, headers []string, rows [][]string) {
 	if export {
+		// 导出文件的权限，rw-r--r--
+		const filePerm = 0644
 		for k, v := range exportList {
-			// 写入文件，权限0644表示：所有者可读写(6)，群组可读(4)，其他用户可读(4)
-			err := os.WriteFile(k, []byte(v), 0644)
+			err := os.WriteFile(k, []byte(v), filePerm)
 			if err != nil {
 				fmt.Println(err.Error())
 				return

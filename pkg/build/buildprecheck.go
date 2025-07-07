@@ -89,7 +89,9 @@ func exportTableToFile(filePath string, headers []string, rows [][]string) error
 	fileName := strings.Split(filePath, "/")
 	fileName = strings.Split(fileName[len(fileName)-1], ".")
 	name := fileName[0]
-	if len(fileName) > 2 {
+	// 文件名长度，用于判断是否需要拼接
+	const fileLen = 2
+	if len(fileName) > fileLen {
 		name = strings.Join(fileName[0:len(fileName)-1], ".")
 	}
 
@@ -106,8 +108,8 @@ func exportTableToFile(filePath string, headers []string, rows [][]string) error
 		fmt.Println("flush tablewriter failed:", err.Error())
 		return err
 	}
-
-	const filePerm = 0644 // 导出文件的权限，rw-r--r--
+	// 导出文件的权限，rw-r--r--
+	const filePerm = 0644
 	outputFileName := name + "-config-check.txt"
 	err = os.WriteFile(outputFileName, []byte(w.String()), filePerm)
 	if err != nil {
