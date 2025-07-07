@@ -14,8 +14,10 @@ package cmd
 
 import (
 	"fmt"
+	"os"
+	"strings"
+	"text/tabwriter"
 
-	"github.com/liushuochen/gotable"
 	"github.com/spf13/cobra"
 	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
 	"gopkg.openfuyao.cn/bkecommon/ntp/sntp"
@@ -45,11 +47,8 @@ func init() {
 }
 
 func display() {
-	table, err := gotable.Create("server", "name", "default", "status", "mount")
-	if err != nil {
-		fmt.Println("Create table failed: ", err.Error())
-		return
-	}
+	headers := []string{"server", "name", "default", "status", "mount"}
+	var rows [][]string
 
 	containerServers := [][]string{
 		{"container", utils.LocalKubernetesName, fmt.Sprintf("tcp://0.0.0.0:%s", utils.DefaultKubernetesPort), "notCreated", ""},
@@ -69,11 +68,7 @@ func display() {
 				newServer[0] = "docker"
 				newServer[3] = info.State.Status
 			}
-			err = table.AddRow(newServer)
-			if err != nil {
-				fmt.Println(fmt.Sprintf("table add row failed %s", err.Error()))
-				return
-			}
+			rows = append(rows, newServer)
 		}
 	}
 
@@ -85,30 +80,31 @@ func display() {
 			if info, err := econd.ContainerInspect(server[1]); err == nil && len(info.Id) > 0 {
 				newServer[3] = info.State.Status
 			}
-			err = table.AddRow(newServer)
-			if err != nil {
-				fmt.Println(fmt.Sprintf("table add row failed %s", err.Error()))
-				return
-			}
+			rows = append(rows, newServer)
 		}
 	}
 
 	for _, server := range procServers {
 		newServer := server
 		if server[1] == "ntpserver" {
-			_, err = sntp.Client(fmt.Sprintf("127.0.0.1:%d", utils.DefaultNTPServerPort))
+			_, err := sntp.Client(fmt.Sprintf("127.0.0.1:%d", utils.DefaultNTPServerPort))
 			if err == nil {
 				newServer[3] = "running"
 			}
 			if utils.Exists("/etc/systemd/system/ntpserver.service") {
 				newServer[0] = "systemd"
 			}
-			err = table.AddRow(newServer)
-			if err != nil {
-				fmt.Println(fmt.Sprintf("table add row failed %s", err.Error()))
-				return
-			}
+			rows = append(rows, newServer)
 		}
 	}
-	fmt.Println(table)
+	const tabPadding = 2 // 列之间的最小空格数，用于tabwriter对齐
+	w := tabwriter.NewWriter(os.Stdout, 0, 0, tabPadding, ' ', 0)
+	fmt.Fprintln(w, strings.Join(headers, "\t"))
+	for _, row := range rows {
+		fmt.Fprintln(w, strings.Join(row, "\t"))
+	}
+	err := w.Flush()
+	if err != nil {
+		fmt.Println("flush tablewriter failed:", err.Error())
+	}
 }
