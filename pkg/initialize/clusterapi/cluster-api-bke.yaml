@@ -2920,6 +2920,9 @@ spec:
               name: localtime
             - mountPath: /manifests
               name: manifests
+            - mountPath: /etc/docker
+              name: registry
+              readOnly: true
       initContainers:
         - command:
             - /bin/sh
@@ -2949,6 +2952,10 @@ spec:
           name: localtime
         - emptyDir: {}
           name: manifests
+        - hostPath:
+            path: /etc/docker
+            type: Directory
+          name: registry
 #---
 #apiVersion: monitoring.coreos.com/v1
 #kind: ServiceMonitor

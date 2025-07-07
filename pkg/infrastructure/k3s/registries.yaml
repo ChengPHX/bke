@@ -5,4 +5,4 @@ mirrors:
 configs:
   "{{.repo}}":
     tls:
-      ca_file: /var/lib/rancher/k3s/server/tls/registry-ca.crt
+      insecure_skip_verify: true
