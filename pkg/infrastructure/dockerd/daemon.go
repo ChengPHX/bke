@@ -9,7 +9,7 @@ import (
 	"runtime"
 	"strings"
 
-	"github.com/docker/docker/api/types"
+	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/registry"
 	"github.com/pkg/errors"
 	"github.com/shirou/gopsutil/v3/host"
@@ -48,9 +48,9 @@ type LogConfig struct {
 // CommonUnixConfig defines configuration of a docker daemon that is
 // common across Unix platforms.
 type CommonUnixConfig struct {
-	Runtimes          map[string]types.Runtime `json:"runtimes,omitempty"`
-	DefaultRuntime    string                   `json:"default-runtime,omitempty"`
-	DefaultInitBinary string                   `json:"default-init,omitempty"`
+	Runtimes          map[string]container.HostConfig `json:"runtimes,omitempty"`
+	DefaultRuntime    string                          `json:"default-runtime,omitempty"`
+	DefaultInitBinary string                          `json:"default-init,omitempty"`
 }
 
 func initConfig() *configMirror {

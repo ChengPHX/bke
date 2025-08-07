@@ -15,12 +15,22 @@ import (
 
 	"github.com/docker/docker/api/types"
 	"github.com/docker/docker/api/types/container"
+	"github.com/docker/docker/api/types/image"
 	"github.com/docker/docker/api/types/network"
+	"github.com/docker/docker/api/types/registry"
 	dockerapi "github.com/docker/docker/client"
 	specs "github.com/opencontainers/image-spec/specs-go/v1"
 
 	"gopkg.openfuyao.cn/bkeadm/utils"
 	"gopkg.openfuyao.cn/bkeadm/utils/log"
+)
+
+const (
+	platformOSIndex      = 0
+	platformArchIndex    = 1
+	platformVariantIndex = 2
+	minPlatformParts     = 2 // OS/Arch
+	maxPlatformParts     = 3 // OS/Arch/Variant
 )
 
 // DockerClient is the interface for Docker client.
@@ -93,13 +103,13 @@ func (c *Client) ImageList() ([]ImageRef, error) {
 	// docker images
 	var localImages []ImageRef
 
-	images, err := c.Client.ImageList(c.ctx, types.ImageListOptions{})
+	images, err := c.Client.ImageList(c.ctx, image.ListOptions{})
 	if err != nil {
 		return nil, err
 	}
 
-	for _, image := range images {
-		for _, name := range image.RepoTags {
+	for _, img := range images {
+		for _, name := range img.RepoTags {
 			localImages = append(localImages, ImageRef{name, "", "", ""})
 		}
 	}
@@ -137,8 +147,8 @@ func (c *Client) ContainerExists(containerName string) (types.ContainerJSON, boo
 }
 func (c *Client) ContainerRemove(containerId string) error {
 	// docker rm
-	containerRemoveOptions := types.ContainerRemoveOptions{Force: true}
-	if err := c.Client.ContainerRemove(c.ctx, containerId, containerRemoveOptions); err != nil {
+	containerRmvOpt := container.RemoveOptions{Force: true}
+	if err := c.Client.ContainerRemove(c.ctx, containerId, containerRmvOpt); err != nil {
 		log.Debugf("remove container %s error: %v", containerId, err)
 		return err
 	}
@@ -189,7 +199,7 @@ func (c *Client) Load(image string) (string, error) {
 	return imageSource, nil
 }
 
-func (c *Client) imagePull(image string, imagePullOptions types.ImagePullOptions,
+func (c *Client) imagePull(image string, imagePullOptions image.PullOptions,
 	retryOptions utils.RetryOptions) (io.ReadCloser, error) {
 	var reader io.ReadCloser
 	var err error
@@ -225,12 +235,12 @@ func (c *Client) imageInspectWithRaw(image string, retryOptions utils.RetryOptio
 }
 
 // Pull pulls the image from the registry.
-func (c *Client) Pull(image ImageRef, retryOptions utils.RetryOptions) error {
-	imagePullOptions := types.ImagePullOptions{}
-	if len(image.Username) != 0 && len(image.Password) != 0 {
-		authConfig := types.AuthConfig{
-			Username: image.Username,
-			Password: image.Password,
+func (c *Client) Pull(img ImageRef, retryOptions utils.RetryOptions) error {
+	imagePullOptions := image.PullOptions{}
+	if len(img.Username) != 0 && len(img.Password) != 0 {
+		authConfig := registry.AuthConfig{
+			Username: img.Username,
+			Password: img.Password,
 		}
 		encodedJSON, err := json.Marshal(authConfig)
 		if err != nil {
@@ -239,11 +249,11 @@ func (c *Client) Pull(image ImageRef, retryOptions utils.RetryOptions) error {
 		authStr := base64.URLEncoding.EncodeToString(encodedJSON)
 		imagePullOptions.RegistryAuth = authStr
 	}
-	if len(image.Platform) > 0 {
-		imagePullOptions.Platform = image.Platform
+	if len(img.Platform) > 0 {
+		imagePullOptions.Platform = img.Platform
 	}
 
-	reader, err := c.imagePull(image.Image, imagePullOptions, retryOptions)
+	reader, err := c.imagePull(img.Image, imagePullOptions, retryOptions)
 	if err != nil {
 		return err
 	}
@@ -254,36 +264,48 @@ func (c *Client) Pull(image ImageRef, retryOptions utils.RetryOptions) error {
 	}()
 	_, _ = io.Copy(wt, reader)
 	_ = wt.Flush()
-	if image.Platform != "" {
-		inspect, err := c.imageInspectWithRaw(image.Image, retryOptions)
+	if img.Platform != "" {
+		inspect, err := c.imageInspectWithRaw(img.Image, retryOptions)
 		if err != nil {
 			return err
 		}
-		if !strings.Contains(inspect.Architecture, image.Platform) {
+		if !strings.Contains(inspect.Architecture, img.Platform) {
 			return errors.New(fmt.Sprintf("Image %s Architecture %s is different from the expected architecture %s",
-				image.Image, inspect.Architecture, image.Platform))
+				img.Image, inspect.Architecture, img.Platform))
 		}
 	}
 	return nil
 }
 
 // Push pushes the image to the registry.
-func (c *Client) Push(image ImageRef) error {
-	authConfig := types.AuthConfig{
-		Username: image.Username,
-		Password: image.Password,
+func (c *Client) Push(img ImageRef) error {
+	authConfig := registry.AuthConfig{
+		Username: img.Username,
+		Password: img.Password,
 	}
 	encodedJSON, err := json.Marshal(authConfig)
 	if err != nil {
 		return err
 	}
 	authStr := base64.URLEncoding.EncodeToString(encodedJSON)
-	imagePushOptions := types.ImagePushOptions{All: true, RegistryAuth: authStr}
-	if len(image.Platform) > 0 {
-		imagePushOptions.Platform = image.Platform
+	imagePushOptions := image.PushOptions{All: true, RegistryAuth: authStr}
+	if len(img.Platform) > 0 {
+		parts := strings.Split(img.Platform, "/")
+		if len(parts) < minPlatformParts || len(parts) > maxPlatformParts {
+			return fmt.Errorf("invalid platform: %s (expected 'os/arch' or 'os/arch/variant')", img.Platform)
+		}
+
+		platform := specs.Platform{OS: parts[platformOSIndex]}
+		if len(parts) > platformArchIndex {
+			platform.Architecture = parts[platformArchIndex]
+		}
+		if len(parts) > platformVariantIndex {
+			platform.Variant = parts[platformVariantIndex]
+		}
+		imagePushOptions.Platform = &platform
 	}
 
-	closer, err := c.Client.ImagePush(c.ctx, image.Image, imagePushOptions)
+	closer, err := c.Client.ImagePush(c.ctx, img.Image, imagePushOptions)
 	if err != nil {
 		return err
 	}
@@ -299,7 +321,7 @@ func (c *Client) Push(image ImageRef) error {
 
 // Remove removes the image from the local registry.
 func (c *Client) Remove(ref ImageRef) error {
-	_, err := c.Client.ImageRemove(c.ctx, ref.Image, types.ImageRemoveOptions{Force: true})
+	_, err := c.Client.ImageRemove(c.ctx, ref.Image, image.RemoveOptions{Force: true})
 	if err != nil {
 		return err
 	}
@@ -312,10 +334,8 @@ func (c *Client) Run(config *container.Config, hostConfig *container.HostConfig,
 	if err != nil {
 		return err
 	}
-	if err := c.Client.ContainerStart(c.ctx, resp.ID, types.ContainerStartOptions{}); err != nil {
-		if err != nil {
-			return err
-		}
+	if err = c.Client.ContainerStart(c.ctx, resp.ID, container.StartOptions{}); err != nil {
+		return err
 	}
 	log.Debugf("container ID %s", resp.ID)
 	return nil
@@ -345,12 +365,12 @@ func (c *Client) EnsureContainerRun(containerId string) (bool, error) {
 		if containerInfo.State.Running {
 			return true, nil
 		}
-		err := c.Client.ContainerStart(c.ctx, containerInfo.ID, types.ContainerStartOptions{})
+		err := c.Client.ContainerStart(c.ctx, containerInfo.ID, container.StartOptions{})
 		if err == nil {
 			log.BKEFormat(log.INFO, "The image registry service already running")
 			return true, nil
 		}
-		err = c.Client.ContainerRemove(c.ctx, containerInfo.ID, types.ContainerRemoveOptions{Force: true})
+		err = c.Client.ContainerRemove(c.ctx, containerInfo.ID, container.RemoveOptions{Force: true})
 		if err != nil {
 			log.BKEFormat(log.ERROR, "Failed to delete the image registry service")
 			return false, err
