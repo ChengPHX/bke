@@ -7,12 +7,14 @@ repos:
   - architecture: # openfuyao 组件
       - amd64
       - arm64
-    sourceRepo: harbor.openfuyao.com/openfuyao
-    targetRepo: kubernetes
-    images:
-      - name: registry
-        tag:
-          - 2.8.1
+    needDownload: true
+    subImages:
+      - sourceRepo: harbor.openfuyao.com/openfuyao
+        targetRepo: kubernetes
+        images:
+          - name: registry
+            tag:
+              - 2.8.1
 rpms:
 debs: []
 files:
@@ -61,3 +63,4 @@ files:
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/nfs/
     files:
       - nfsshare.tar.gz
+charts: []

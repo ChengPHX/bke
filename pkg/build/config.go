@@ -17,6 +17,7 @@ type BuildConfig struct {
 	Rpms     []Rpm    `yaml:"rpms"`
 	Debs     []Deb    `yaml:"debs"`
 	Files    []File   `yaml:"files"`
+	Charts   []File   `yaml:"charts"`
 }
 
 // The image files of the image repository need to be packaged into bke
@@ -27,9 +28,14 @@ type registry struct {
 
 // Repo All defined images are collected into the image repository
 type Repo struct {
-	Architecture []string `yaml:"architecture"`
-	SourceRepo   string   `yaml:"sourceRepo"`
-	TargetRepo   string   `yaml:"targetRepo"`
+	Architecture []string   `yaml:"architecture"`
+	NeedDownload bool       `yaml:"needDownload"`
+	SubImages    []SubImage `yaml:"subImages"`
+}
+
+type SubImage struct {
+	SourceRepo string `yaml:"sourceRepo"`
+	TargetRepo string `yaml:"targetRepo"`
 	// The following types of mirrors exist，each build needs to get the most recent commit
 	// ex: alpine:v4.0-amd64-202502051112
 	// so the field will be the url of a mirrored repository, as shown below
@@ -84,42 +90,44 @@ type File struct {
 }
 
 func (o *Options) Config() {
-	cfg := BuildConfig{
+	cfg := o.buildConfig()
+	b, err := yaml.Marshal(cfg)
+	if err != nil {
+		log.Errorf("Description Failed to parse the configuration file %v", err)
+		return
+	}
+
+	curPath, _ := os.Getwd()
+	err = os.WriteFile(path.Join(curPath, "build.yaml"), b, utils.DefaultFilePermission)
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to write the configuration file. Procedure %v", err))
+		return
+	}
+	fmt.Println("The sample file is generated in the current directory and is called build.yaml")
+}
+
+func (o *Options) buildConfig() BuildConfig {
+	return BuildConfig{
 		Registry: registry{
 			ImageAddress: fmt.Sprintf("registry.bocloud.com/kubernetes/%s", utils.DefaultLocalImageRegistry),
 			Architecture: []string{"amd64"},
 		},
 		Repos: []Repo{
 			{
-				SourceRepo: "registry.bocloud.com/kubernetes",
-				TargetRepo: "kubernetes",
-				Architecture: []string{
-					"amd64",
-				},
-				Images: []Image{
+				Architecture: []string{"amd64"},
+				NeedDownload: true,
+				SubImages: []SubImage{
 					{
-						Name: "registry",
-						Tag:  []string{"2.8.1"},
-					},
-					{
-						Name: "nginx_yum_repo",
-						Tag:  []string{"1.23.0-alpine"},
-					},
-					{
-						Name: "chartmuseum",
-						Tag:  []string{"0.15.0"},
-					},
-					{
-						Name: "nfs-server-alpine",
-						Tag:  []string{"0.9.0"},
-					},
-					{
-						Name: "k3s",
-						Tag:  []string{"v1.25.7-k3s1"},
-					},
-					{
-						Name: "mirrored-pause",
-						Tag:  []string{"3.6"},
+						SourceRepo: "registry.bocloud.com/kubernetes",
+						TargetRepo: "kubernetes",
+						Images: []Image{
+							{Name: "registry", Tag: []string{"2.8.1"}},
+							{Name: "nginx_yum_repo", Tag: []string{"1.23.0-alpine"}},
+							{Name: "chartmuseum", Tag: []string{"0.15.0"}},
+							{Name: "nfs-server-alpine", Tag: []string{"0.9.0"}},
+							{Name: "k3s", Tag: []string{"v1.25.7-k3s1"}},
+							{Name: "mirrored-pause", Tag: []string{"3.6"}},
+						},
 					},
 				},
 			},
@@ -130,9 +138,7 @@ func (o *Options) Config() {
 				System:             []string{"CentOS"},
 				SystemVersion:      []string{"7"},
 				SystemArchitecture: []string{"amd64"},
-				Directory: []string{
-					"docker-ce",
-				},
+				Directory:          []string{"docker-ce"},
 			},
 		},
 		Files: []File{
@@ -149,16 +155,4 @@ func (o *Options) Config() {
 			},
 		},
 	}
-	b, err := yaml.Marshal(cfg)
-	if err != nil {
-		log.Errorf("Description Failed to parse the configuration file %v", err)
-		return
-	}
-	pwd, _ := os.Getwd()
-	err = os.WriteFile(path.Join(pwd, fmt.Sprintf("build.yaml")), b, 0644)
-	if err != nil {
-		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to write the configuration file. Procedure %v", err))
-		return
-	}
-	fmt.Println("The sample file is generated in the current directory and is called build.yaml")
 }

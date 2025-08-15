@@ -60,6 +60,15 @@ func TarGZ(prefix, target string) error {
 	return nil
 }
 
+func TarGZWithDir(prefix, dir, target string) error {
+	output, err := Command.ExecuteCommandWithOutput("sh", "-c", fmt.Sprintf("cd %s && tar "+
+		"--use-compress-program=pigz -cf %s ./%s", prefix, target, dir))
+	if err != nil {
+		return errors.New(output + err.Error())
+	}
+	return nil
+}
+
 // TaeGZWithoutChangeFile tar gz without change file
 func TaeGZWithoutChangeFile(prefix, target string) error {
 	cmd := fmt.Sprintf("cd %s && tar --use-compress-program=pigz -cf %s . --warning=no-file-changed --ignore-failed-read",

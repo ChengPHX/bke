@@ -26,16 +26,17 @@ import (
 */
 
 var (
-	pwd, _           = os.Getwd()
-	packages         = path.Join(pwd, "packages")
-	bke              = path.Join(packages, "bke")
-	bkeVolumes       = path.Join(bke, "volumes")
-	usrBin           = path.Join(packages, "usr", "bin")
-	tmp              = path.Join(packages, "tmp")
-	tmpRegistry      = path.Join(tmp, "registry")
-	tmpPackages      = path.Join(tmp, "packages")
-	tmpPackagesFiles = path.Join(tmpPackages, "files")
-	cut              = "-*-"
+	pwd, _            = os.Getwd()
+	packages          = path.Join(pwd, "packages")
+	bke               = path.Join(packages, "bke")
+	bkeVolumes        = path.Join(bke, "volumes")
+	usrBin            = path.Join(packages, "usr", "bin")
+	tmp               = path.Join(packages, "tmp")
+	tmpRegistry       = path.Join(tmp, "registry")
+	tmpPackages       = path.Join(tmp, "packages")
+	tmpPackagesCharts = path.Join(tmp, "charts")
+	tmpPackagesFiles  = path.Join(tmpPackages, "files")
+	cut               = "-*-"
 )
 
 func prepare() error {
@@ -49,6 +50,7 @@ func prepare() error {
 		tmpRegistry,
 		tmpPackages,
 		tmpPackagesFiles,
+		tmpPackagesCharts,
 	}
 	if err = os.RemoveAll(packages); err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Unable to remove file %s %s", packages, err.Error()))
@@ -78,12 +80,20 @@ func prepare() error {
 	return nil
 }
 
-func verifyConfigContent(cfg *BuildConfig) error {
-	if len(cfg.Registry.ImageAddress) == 0 || len(cfg.Registry.Architecture) == 0 {
-		return errors.New("The parameters registry.imageAddress and registry.architecture are required. ")
+func checkIsChartDownload(cfg *BuildConfig) bool {
+	for _, f := range cfg.Charts {
+		if len(f.Address) == 0 {
+			return false
+		}
+		if len(f.Files) != 0 {
+			return true
+		}
 	}
-	requiredDepend := map[string]bool{
-		//"docker-ce":                     false,
+	return false
+}
+
+func initRequiredDependencies() map[string]bool {
+	return map[string]bool{
 		"bke":                           false,
 		"charts.tar.gz":                 false,
 		"nfsshare.tar.gz":               false,
@@ -95,39 +105,50 @@ func verifyConfigContent(cfg *BuildConfig) error {
 		utils.DefaultK3sPause:           false,
 		utils.CniPluginPrefix:           false,
 	}
-	// rpm
-	for _, rpm := range cfg.Rpms {
+}
+
+func validateRpms(rpms []Rpm, requiredDepend map[string]bool) error {
+	if requiredDepend == nil {
+		return errors.New("required dependencies is nil")
+	}
+	for _, rpm := range rpms {
 		if len(rpm.Address) == 0 {
-			return errors.New("The sourceAddress is required. ")
+			return errors.New("the sourceAddress is required")
 		}
 		if len(rpm.System) == 0 {
-			return errors.New("The system is required. ")
+			return errors.New("the system is required")
 		}
 		if len(rpm.SystemVersion) == 0 {
-			return errors.New("The systemVersion is required. ")
+			return errors.New("the systemVersion is required")
 		}
 		if len(rpm.SystemArchitecture) == 0 {
-			return errors.New("The systemArchitecture is required. ")
+			return errors.New("the systemArchitecture is required")
 		}
 		if utils.ContainsString(rpm.Directory, "docker-ce") {
 			requiredDepend["docker-ce"] = true
 		}
 	}
-	// files
-	containerdList := []string{}
-	for _, f := range cfg.Files {
+	return nil
+}
+
+func validateFiles(files []File, requiredDepend map[string]bool) ([]string, error) {
+	if requiredDepend == nil {
+		return nil, errors.New("requiredDepend is nil")
+	}
+	var containerdList []string
+	for _, f := range files {
 		if len(f.Address) == 0 {
-			return errors.New("The address is required. ")
+			return nil, errors.New("The address is required. ")
 		}
 		if utils.ContainsStringPrefix(f.Files, "charts.tar.gz") {
 			if requiredDepend["charts.tar.gz"] {
-				return errors.New("There can only be one charts package. ")
+				return nil, errors.New("There can only be one charts package. ")
 			}
 			requiredDepend["charts.tar.gz"] = true
 		}
 		if utils.ContainsStringPrefix(f.Files, "nfsshare.tar.gz") {
 			if requiredDepend["nfsshare.tar.gz"] {
-				return errors.New("There can be only one nfsshare package. ")
+				return nil, errors.New("There can be only one nfsshare package. ")
 			}
 			requiredDepend["nfsshare.tar.gz"] = true
 		}
@@ -145,49 +166,93 @@ func verifyConfigContent(cfg *BuildConfig) error {
 			containerdList = append(containerdList, f1)
 		}
 	}
+	return containerdList, nil
+}
+
+func checkImageDependencies(images []Image, requiredDepend map[string]bool) {
+	if requiredDepend == nil {
+		return
+	}
+	for _, image := range images {
+		for _, tag := range image.Tag {
+			img := fmt.Sprintf("%s:%s", image.Name, tag)
+			switch img {
+			case utils.DefaultLocalYumRegistry:
+				requiredDepend[utils.DefaultLocalYumRegistry] = true
+			case utils.DefaultLocalChartRegistry:
+				requiredDepend[utils.DefaultLocalChartRegistry] = true
+			case utils.DefaultLocalNFSRegistry:
+				requiredDepend[utils.DefaultLocalNFSRegistry] = true
+			case utils.DefaultLocalK3sRegistry:
+				requiredDepend[utils.DefaultLocalK3sRegistry] = true
+			case utils.DefaultK3sPause:
+				requiredDepend[utils.DefaultK3sPause] = true
+			default:
+			}
+		}
+	}
+}
+
+func validateSubImages(subImages []SubImage, requiredDepend map[string]bool) error {
+	for _, subRepo := range subImages {
+		if len(subRepo.SourceRepo) == 0 {
+			return errors.New("the mirror source address is required")
+		}
+		if len(subRepo.TargetRepo) == 0 {
+			return errors.New("the target warehouse address is required")
+		}
+		if strings.Contains(subRepo.TargetRepo, "//") {
+			return errors.New("the target warehouse address is not valid")
+		}
+		checkImageDependencies(subRepo.Images, requiredDepend)
+	}
+	return nil
+}
+
+func validateRepos(repos []Repo, requiredDepend map[string]bool) error {
+	for _, cr := range repos {
+		if !cr.NeedDownload {
+			continue
+		}
+		if len(cr.Architecture) == 0 {
+			return errors.New("the architecture parameters of the mirror are required")
+		}
+		if err := validateSubImages(cr.SubImages, requiredDepend); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func verifyConfigContent(cfg *BuildConfig) error {
+	if len(cfg.Registry.ImageAddress) == 0 || len(cfg.Registry.Architecture) == 0 {
+		return errors.New("the parameters registry.imageAddress and registry.architecture are required")
+	}
+
+	requiredDepend := initRequiredDependencies()
+	if err := validateRpms(cfg.Rpms, requiredDepend); err != nil {
+		return err
+	}
+
+	containerdList, err := validateFiles(cfg.Files, requiredDepend)
+	if err != nil {
+		return err
+	}
 	if len(containerdList) > 0 {
 		requiredDepend["containerd"] = true
 	}
 
-	// image
-	for _, cr := range cfg.Repos {
-		if len(cr.Architecture) == 0 {
-			return errors.New("The architecture parameters of the mirror are required. ")
-		}
-		if len(cr.SourceRepo) == 0 {
-			return errors.New("The mirror source address is required. ")
-		}
-		if len(cr.TargetRepo) == 0 {
-			return errors.New("The target warehouse address is required. ")
-		}
-		if strings.Contains(cr.TargetRepo, "//") {
-			return errors.New("The target warehouse address is not valid. ")
-		}
-		for _, image := range cr.Images {
-			for _, tag := range image.Tag {
-				img := fmt.Sprintf("%s:%s", image.Name, tag)
-				if img == utils.DefaultLocalYumRegistry {
-					requiredDepend[utils.DefaultLocalYumRegistry] = true
-				}
-				if img == utils.DefaultLocalChartRegistry {
-					requiredDepend[utils.DefaultLocalChartRegistry] = true
-				}
-				if img == utils.DefaultLocalNFSRegistry {
-					requiredDepend[utils.DefaultLocalNFSRegistry] = true
-				}
-				if img == utils.DefaultLocalK3sRegistry {
-					requiredDepend[utils.DefaultLocalK3sRegistry] = true
-				}
-				if img == utils.DefaultK3sPause {
-					requiredDepend[utils.DefaultK3sPause] = true
-				}
-			}
-		}
+	if !requiredDepend["charts.tar.gz"] {
+		requiredDepend["charts.tar.gz"] = checkIsChartDownload(cfg)
+	}
+
+	if err = validateRepos(cfg.Repos, requiredDepend); err != nil {
+		return err
 	}
 
 	for k, v := range requiredDepend {
 		if !v {
-			return errors.New(fmt.Sprintf("The build lacks required dependencies %s", k))
+			return fmt.Errorf("the build lacks required dependencies %s", k)
 		}
 	}
 	return nil
