@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path"
+	"path/filepath"
 	"strings"
 
 	"gopkg.openfuyao.cn/bkeadm/pkg/global"
@@ -14,14 +15,25 @@ import (
 
 func buildRpms(cfg *BuildConfig, stopChan <-chan struct{}) error {
 	// Collect deployment packages
-	err := buildFiles(cfg.Files, stopChan)
+	err := buildFiles(cfg.Files, tmpPackagesFiles, stopChan)
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to build package %s", err.Error()))
+		return err
+	}
+	err = buildFiles(cfg.Charts, tmpPackagesCharts, stopChan)
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to build chart package %s", err.Error()))
 		return err
 	}
 	err = fileVersionAdaptation()
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to rewrite the file name %s", err.Error()))
+		return err
+	}
+	// 重新调整charts.tar.gz
+	err = buildFileChart()
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to reconstruct charts.tar.gz %s", err.Error()))
 		return err
 	}
 	// tar zxvf rpm.tar.gz
@@ -64,7 +76,7 @@ func buildRpms(cfg *BuildConfig, stopChan <-chan struct{}) error {
 	return nil
 }
 
-func buildFiles(files []File, stopChan <-chan struct{}) error {
+func buildFiles(files []File, storagePath string, stopChan <-chan struct{}) error {
 	for _, f := range files {
 		select {
 		case <-stopChan:
@@ -79,7 +91,7 @@ func buildFiles(files []File, stopChan <-chan struct{}) error {
 		for _, f1 := range f.Files {
 			downloadFile := url + f1
 			log.BKEFormat(log.INFO, fmt.Sprintf("Collecting file packages %s", downloadFile))
-			err := utils.DownloadFile(downloadFile, path.Join(tmpPackagesFiles, f1))
+			err := utils.DownloadFile(downloadFile, path.Join(storagePath, f1))
 			if err != nil {
 				log.BKEFormat(log.ERROR, fmt.Sprintf("download file %s error %v", downloadFile, err))
 				return err
@@ -180,6 +192,126 @@ func buildBkeBinary() (string, error) {
 	}
 	log.BKEFormat(log.INFO, fmt.Sprintf("The bke binary file version is %s", version))
 	return version, nil
+}
+
+func moveFilesFromSubfolder(parentPath, subfolderPath string) error {
+	entries, err := os.ReadDir(subfolderPath)
+	if err != nil {
+		return fmt.Errorf("moveFilesFromSubfolder read %s fail: %w", subfolderPath, err)
+	}
+
+	for _, entry := range entries {
+		if !entry.IsDir() {
+			oldPath := filepath.Join(subfolderPath, entry.Name())
+			newPath := filepath.Join(parentPath, entry.Name())
+
+			if _, err = os.Stat(newPath); err == nil {
+				continue
+			}
+
+			if err = utils.CopyFile(oldPath, newPath); err != nil {
+				return fmt.Errorf("moveFilesFromSubfolder copyFile %s to %s fail: %w", oldPath, newPath, err)
+			}
+
+			if err = os.Remove(oldPath); err != nil {
+				return fmt.Errorf("moveFilesFromSubfolder rm %s fail: %w", oldPath, err)
+			}
+		}
+	}
+	return nil
+}
+
+func removeDir(dirPath string) error {
+	entries, err := os.ReadDir(dirPath)
+	if err != nil {
+		return err
+	}
+
+	for _, entry := range entries {
+		fullPath := filepath.Join(dirPath, entry.Name())
+
+		if entry.IsDir() {
+			err = removeDir(fullPath)
+			if err != nil {
+				return err
+			}
+		} else {
+			err = os.Remove(fullPath)
+			if err != nil {
+				return err
+			}
+		}
+	}
+
+	return os.Remove(dirPath)
+}
+
+func processFolder(rootPath string) error {
+	entries, err := os.ReadDir(rootPath)
+	if err != nil {
+		return fmt.Errorf("processFolder read dir %s fail: %w", rootPath, err)
+	}
+
+	for _, entry := range entries {
+		fullPath := filepath.Join(rootPath, entry.Name())
+		if entry.IsDir() {
+			if err = moveFilesFromSubfolder(rootPath, fullPath); err != nil {
+				return fmt.Errorf("processFolder move %s to %s fail: %w", fullPath, rootPath, err)
+			}
+
+			if err = removeDir(fullPath); err != nil {
+				return fmt.Errorf("processFolder rm %s fail: %w", fullPath, err)
+			}
+		}
+	}
+
+	return nil
+}
+
+func rePackageChart(srcDir, subDir, target string) error {
+	err := processFolder(path.Join(srcDir, subDir))
+	if err != nil {
+		return fmt.Errorf("rePackageChart process folder %s/%s fail: %w", srcDir, subDir, err)
+	}
+	if err = global.TarGZWithDir(srcDir, subDir, target); err != nil {
+		return fmt.Errorf("rePackageChart compress %s/%s to %s fail: %w", srcDir, subDir, target, err)
+	}
+
+	return nil
+}
+
+func buildFileChart() error {
+	entries, err := os.ReadDir(tmpPackagesCharts)
+	if err != nil {
+		return fmt.Errorf("buildFileChart read %s fail: %w", tmpPackagesCharts, err)
+	}
+	if len(entries) == 0 {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("%s has no chart", tmpPackagesCharts))
+		return nil
+	}
+	target := filepath.Join(tmpPackagesFiles, utils.ChartFile)
+	entries, err = os.ReadDir(tmpPackagesFiles)
+	if err != nil {
+		return fmt.Errorf("buildFileChart read %s fail: %w", tmpPackagesFiles, err)
+	}
+	for _, entry := range entries {
+		if entry.Name() == utils.ChartFile {
+			// 解压文件charts.tar.gz到tmpPackagesCharts
+			if err = global.UnTarGZ(target, tmpPackagesCharts); err != nil {
+				return fmt.Errorf("buildFileChart untar %s to %s fail: %w", target, tmpPackagesCharts, err)
+			}
+			err = os.Remove(target)
+			if err != nil {
+				return fmt.Errorf("buildFileChart rm %s fail: %w", target, err)
+			}
+			break
+		}
+	}
+	// 重新打包charts.tar.gz
+	if err = rePackageChart(tmp, "charts", target); err != nil {
+		return fmt.Errorf("buildFileChart re tar to %s fail: %w", target, err)
+	}
+	return nil
 }
 
 func buildFileRpm() error {

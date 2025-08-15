@@ -20,31 +20,36 @@ func syncRepo(cfg *BuildConfig, stopChan chan struct{}) error {
 	}
 
 	for _, cr := range cfg.Repos {
-		for _, image := range cr.Images {
-			select {
-			case <-stopChan:
-				log.BKEFormat(log.ERROR, "sync repo be externally terminated. ")
-				return nil
-			default:
-			}
-			for _, tag := range image.Tag {
-				source, err := imageTrack(cr.SourceRepo, cr.ImageTrack, image.Name, tag, cr.Architecture)
-				if err != nil {
-					return err
+		if !cr.NeedDownload {
+			continue
+		}
+		for _, subImage := range cr.SubImages {
+			for _, image := range subImage.Images {
+				select {
+				case <-stopChan:
+					log.BKEFormat(log.ERROR, "sync repo be externally terminated. ")
+					return nil
+				default:
 				}
-				targetTag := tag
-				if strings.Contains(tag, cut) {
-					targetTag = strings.Split(tag, cut)[0]
-				}
-				target := fmt.Sprintf("127.0.0.1:5000/%s/%s:%s", cr.TargetRepo, image.Name, targetTag)
-				if cr.TargetRepo == "/" {
-					target = strings.ReplaceAll(target, "///", "/")
-				} else {
-					target = strings.ReplaceAll(target, "//", "/")
-				}
-				err = syncRepoImage(source, target, cr.Architecture, true)
-				if err != nil {
-					return err
+				for _, tag := range image.Tag {
+					source, err := imageTrack(subImage.SourceRepo, subImage.ImageTrack, image.Name, tag, cr.Architecture)
+					if err != nil {
+						return err
+					}
+					targetTag := tag
+					if strings.Contains(tag, cut) {
+						targetTag = strings.Split(tag, cut)[0]
+					}
+					target := fmt.Sprintf("127.0.0.1:5000/%s/%s:%s", subImage.TargetRepo, image.Name, targetTag)
+					if subImage.TargetRepo == "/" {
+						target = strings.ReplaceAll(target, "///", "/")
+					} else {
+						target = strings.ReplaceAll(target, "//", "/")
+					}
+					err = syncRepoImage(source, target, cr.Architecture, true)
+					if err != nil {
+						return err
+					}
 				}
 			}
 		}

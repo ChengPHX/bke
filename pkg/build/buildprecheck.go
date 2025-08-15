@@ -45,35 +45,37 @@ func (bp *PreCheckOptions) PreCheck() {
 	var rows [][]string
 
 	for _, cr := range cfg.Repos {
-		// 切分出仓库地址
-		repos := strings.Split(cr.SourceRepo, "/")
-		prefixImage := ""
-		if len(repos) > 1 {
-			prefixImage = strings.Join(repos[1:len(repos)], "/")
-			if !strings.HasSuffix(prefixImage, "/") {
-				prefixImage = prefixImage + "/"
-			}
-		}
-		images := map[string][]string{}
-		for _, image := range cr.Images {
-			img := prefixImage + image.Name
-			for _, tag := range image.Tag {
-				if strings.Contains(tag, cut) {
-					for _, ar := range cr.Architecture {
-						images[img] = append(images[img], strings.ReplaceAll(tag, cut, fmt.Sprintf("-%s-", ar)))
-					}
-				} else {
-					images[img] = append(images[img], tag)
+		for _, subImage := range cr.SubImages {
+			// 切分出仓库地址
+			repos := strings.Split(subImage.SourceRepo, "/")
+			prefixImage := ""
+			if len(repos) > 1 {
+				prefixImage = strings.Join(repos[1:len(repos)], "/")
+				if !strings.HasSuffix(prefixImage, "/") {
+					prefixImage = prefixImage + "/"
 				}
 			}
-		}
-		res, err := reg.ViewRepoImage(repos[0], images)
-		if err != nil {
-			log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to check the image %s, %s", cr.SourceRepo, err.Error()))
-			return
-		}
-		for _, v := range res {
-			rows = append(rows, v)
+			images := map[string][]string{}
+			for _, image := range subImage.Images {
+				img := prefixImage + image.Name
+				for _, tag := range image.Tag {
+					if strings.Contains(tag, cut) {
+						for _, ar := range cr.Architecture {
+							images[img] = append(images[img], strings.ReplaceAll(tag, cut, fmt.Sprintf("-%s-", ar)))
+						}
+					} else {
+						images[img] = append(images[img], tag)
+					}
+				}
+			}
+			res, err := reg.ViewRepoImage(repos[0], images)
+			if err != nil {
+				log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to check the image %s, %s", subImage.SourceRepo, err.Error()))
+				return
+			}
+			for _, v := range res {
+				rows = append(rows, v)
+			}
 		}
 	}
 	//将表格数据导出到文本文件

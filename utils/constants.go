@@ -18,6 +18,7 @@ const (
 	DefaultLocalYumRegistry   = "nginx_yum_repo:1.23.0-alpine"
 	DefaultLocalChartRegistry = "chartmuseum:v0.16.2"
 	DefaultLocalNFSRegistry   = "nfs-server-alpine:0.9.0"
+	PatchImageRegistryName    = "bke-patch-image-registry"
 
 	DefaultChartRegistryPort = "38080"
 
@@ -37,6 +38,7 @@ const (
 	NFSDataFile         = "mount/source_registry/files/nfsshare.tar.gz"
 	NFSDataDirectory    = "mount/nfsshare"
 	RPMDataFile         = "rpm.tar.gz"
+	ChartFile           = "charts.tar.gz"
 )
 
 const (

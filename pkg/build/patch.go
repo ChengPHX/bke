@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path"
+	"path/filepath"
 	"strings"
 	"sync"
 	"time"
@@ -52,7 +53,7 @@ func (o *Options) Patch() {
 	go func() {
 		defer wg.Done()
 		log.BKEFormat("step.3", "Collect host dependency packages and package files")
-		err = buildFiles(cfg.Files, stopChan)
+		err = buildFiles(cfg.Files, tmpPackagesFiles, stopChan)
 		if err != nil {
 			log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to build package %s", err.Error()))
 			errNumber++
@@ -113,10 +114,10 @@ func (o *Options) Patch() {
 	}
 	fileName := strings.TrimSuffix(fileInfo.Name(), ".yaml")
 	if len(o.Target) == 0 {
-		o.Target = path.Join(pwd, fmt.Sprintf("bke-patch-%s-%s-%s.tar.gz", fileName,
-			strings.Join(cfg.Registry.Architecture, "-"), time.Now().Format("20060102150405")))
+		o.Target = fmt.Sprintf("bke-patch-%s-%s-%s.tar.gz", fileName,
+			strings.Join(cfg.Registry.Architecture, "-"), time.Now().Format("20060102150405"))
 	}
-	if err = compressedPatch(cfg, o.Target, fileName); err != nil {
+	if err = compressedPatch(cfg, o.Target); err != nil {
 		return
 	}
 	log.BKEFormat("step.7", fmt.Sprintf("Packaging complete %s", o.Target))
@@ -141,14 +142,14 @@ func transferFile() error {
 	return nil
 }
 
-func compressedPatch(cfg *BuildConfig, target, fileName string) error {
-	var err error
+func compressedPatch(cfg *BuildConfig, target string) error {
 	b, err := yaml.Marshal(cfg)
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Description Failed to parse the configuration file %v", err))
 		return err
 	}
-	bkePatch := "bke-" + fileName
+
+	bkePatch := strings.TrimSuffix(target, ".tar.gz")
 	err = os.Rename(bke, path.Join(packages, bkePatch))
 	if err != nil {
 		log.BKEFormat(log.ERROR, err.Error())
@@ -164,13 +165,15 @@ func compressedPatch(cfg *BuildConfig, target, fileName string) error {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Unable to delete temporary file %s", err.Error()))
 		return err
 	}
-	if err = global.TarGZ(packages, target); err != nil {
+	if !strings.Contains(target, "/") {
+		target = filepath.Join(pwd, target)
+	}
+	if err = global.TaeGZWithoutChangeFile(packages, target); err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to compress the package to %s", target))
 		return err
 	}
-	//if err = utils.Tar(packages, target, false); err != nil {
-	//	return err
-	//}
 	if err = os.RemoveAll(packages); err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to remove the package %s", packages))
 		return err
 	}
 	return nil
