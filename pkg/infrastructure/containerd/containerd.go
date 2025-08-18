@@ -40,6 +40,7 @@ func Install(domain, runtimeStorage, containerdFile string) error {
 			configinit.DefaultPauseImageName, configinit.DefaultPauseImageTag),
 		"repo":     domain,
 		"dataRoot": runtimeStorage,
+		"offline":  "false",
 	}
 	// Set the sandbox image, background is online install
 	if global.CustomExtra["otherRepo"] != "" && !strings.Contains(global.CustomExtra["otherRepo"], domain) {
@@ -47,6 +48,9 @@ func Install(domain, runtimeStorage, containerdFile string) error {
 		repoPrefix := strings.Join(repoPrefixList[:len(repoPrefixList)-1], "/")
 		runtimeParam["sandbox"] = fmt.Sprintf("%s/%s/%s:%s", repoPrefix, bkecommon.ImageRegistryKubernetes,
 			configinit.DefaultPauseImageName, configinit.DefaultPauseImageTag)
+	}
+	if global.CustomExtra["otherRepo"] == "" {
+		runtimeParam["offline"] = "true"
 	}
 	log.BKEFormat(log.INFO, fmt.Sprintf("containerd sandbox image: %s", runtimeParam["sandbox"]))
 

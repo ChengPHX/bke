@@ -7,7 +7,9 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
 	"runtime"
+	"sort"
 	"strings"
 
 	"github.com/shirou/gopsutil/v3/cpu"
@@ -95,7 +97,11 @@ func (op *Options) Initialize() {
 	}
 	// Generating the Cluster Configuration
 	// Generating a Configuration File
-	op.generateClusterConfigMap()
+	err = op.generateClusterConfigMap()
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to gen bke-config, %s", err.Error()))
+		return
+	}
 	// chmod /bke dir and file permission (reason: openEuler 20.03 umask 0077 need modify permission)
 	op.modifyPermission()
 	log.BKEFormat(log.INFO, "BKE initialization is complete")
@@ -445,22 +451,71 @@ func (op *Options) generateClusterConfig() {
 		"command to deploy the cluster", global.Workspace))
 }
 
-func (op *Options) generateClusterConfigMap() {
+func versionLess(v1, v2 string) bool {
+	num1 := strings.TrimPrefix(v1, "v")
+	num2 := strings.TrimPrefix(v2, "v")
+
+	parts1 := strings.Split(num1, ".")
+	parts2 := strings.Split(num2, ".")
+
+	for i := 0; i < len(parts1) && i < len(parts2); i++ {
+		if parts1[i] != parts2[i] {
+			return parts1[i] < parts2[i]
+		}
+	}
+
+	return len(parts1) < len(parts2)
+}
+
+func (op *Options) getStartKubernetesVersion() (string, error) {
+	sourceRegistry := fmt.Sprintf("%s/mount/source_registry/files", global.Workspace)
+	entries, err := os.ReadDir(sourceRegistry)
+	if err != nil {
+		return "", err
+	}
+	re := regexp.MustCompile(`kubectl-(v\d+\.\d+\.\d+)`)
+
+	var versions []string
+
+	for _, entry := range entries {
+		matches := re.FindStringSubmatch(entry.Name())
+		if len(matches) > 1 {
+			versions = append(versions, matches[1])
+		}
+	}
+
+	if len(versions) == 0 {
+		return "", errors.New("no kubernetes version found")
+	}
+
+	sort.Slice(versions, func(i, j int) bool {
+		return versionLess(versions[i], versions[j])
+	})
+
+	return versions[0], nil
+}
+
+func (op *Options) generateClusterConfigMap() error {
+	k8sVersion, err := op.getStartKubernetesVersion()
+	if err != nil {
+		return err
+	}
 	data := map[string]string{
-		"chartRepoPort":   fmt.Sprintf("%s", op.ChartRepoPort),
-		"clusterapi":      op.ClusterAPI,
-		"domain":          op.Domain,
-		"host":            op.HostIP,
-		"httpDomain":      configinit.DefaultYumRepo,
-		"httpIp":          "",
-		"httpRepo":        oc.Source,
-		"imageRepoPort":   fmt.Sprintf("%s", op.ImageRepoPort),
-		"imageRepoPrefix": bkecommon.ImageRegistryKubernetes,
-		"ntpServer":       op.NtpServer,
-		"otherRepo":       oc.Repo,
-		"otherRepoIp":     oc.RepoIP,
-		"runtime":         op.Runtime,
-		"yumRepoPort":     fmt.Sprintf("%s", op.YumRepoPort),
+		"chartRepoPort":     fmt.Sprintf("%s", op.ChartRepoPort),
+		"clusterapi":        op.ClusterAPI,
+		"domain":            op.Domain,
+		"host":              op.HostIP,
+		"httpDomain":        configinit.DefaultYumRepo,
+		"httpIp":            "",
+		"httpRepo":          oc.Source,
+		"imageRepoPort":     fmt.Sprintf("%s", op.ImageRepoPort),
+		"imageRepoPrefix":   bkecommon.ImageRegistryKubernetes,
+		"ntpServer":         op.NtpServer,
+		"otherRepo":         oc.Repo,
+		"otherRepoIp":       oc.RepoIP,
+		"runtime":           op.Runtime,
+		"yumRepoPort":       fmt.Sprintf("%s", op.YumRepoPort),
+		"kubernetesVersion": k8sVersion,
 	}
 
 	if oc.Source != "" {
@@ -476,9 +531,11 @@ func (op *Options) generateClusterConfigMap() {
 		data[k] = v
 	}
 
-	if err := bkeconfig.SetBKEConfig(data); err != nil {
+	if err = bkeconfig.SetBKEConfig(data); err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to generate the cluster config map %s", err.Error()))
+		return err
 	}
+	return nil
 }
 
 func (op *Options) modifyPermission() {
