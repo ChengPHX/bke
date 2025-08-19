@@ -5,7 +5,7 @@ import (
 	"context"
 	"io"
 
-	"github.com/docker/docker/api/types"
+	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/pkg/stdcopy"
 )
 
@@ -20,17 +20,17 @@ func (c *Client) Exec(containerID string, command []string) (ExecResult, error) 
 	var execResult ExecResult
 	ctx, cancel := context.WithCancel(c.ctx)
 	defer cancel()
-	config := types.ExecConfig{
+	options := container.ExecOptions{
 		AttachStderr: true,
 		AttachStdout: true,
 		Cmd:          command,
 	}
-	idResponse, err := c.Client.ContainerExecCreate(ctx, containerID, config)
+	idResponse, err := c.Client.ContainerExecCreate(ctx, containerID, options)
 	if err != nil {
 		return execResult, err
 	}
 
-	resp, err := c.Client.ContainerExecAttach(ctx, idResponse.ID, types.ExecStartCheck{})
+	resp, err := c.Client.ContainerExecAttach(ctx, idResponse.ID, container.ExecAttachOptions{})
 	if err != nil {
 		return execResult, err
 	}
