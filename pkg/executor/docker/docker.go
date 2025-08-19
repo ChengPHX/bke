@@ -186,7 +186,7 @@ func (c *Client) Load(image string) (string, error) {
 	if err != nil {
 		return " ", err
 	}
-	resp, err := c.Client.ImageLoad(c.ctx, file, false)
+	resp, err := c.Client.ImageLoad(c.ctx, file)
 	if err != nil {
 		return " ", err
 	}
