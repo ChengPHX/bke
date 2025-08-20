@@ -219,13 +219,16 @@ func (op *Options) setTimezone() error {
 
 func (op *Options) prepareEnvironment() error {
 	log.BKEFormat(log.INFO, "config local source")
-	baseurl := "file://" + path.Join(global.Workspace, utils.SourceDataDirectory)
-	if len(oc.Source) > 0 {
-		baseurl = oc.Source
-	}
-	err := configsource.SetSource(baseurl)
-	if err != nil {
-		log.BKEFormat(log.WARN, fmt.Sprintf("Failed to set download source %s", err.Error()))
+	// 注：只有离线按照需要配置本地bke repo
+	if op.OtherRepo == "" {
+		baseurl := "file://" + path.Join(global.Workspace, utils.SourceDataDirectory)
+		if len(oc.Source) > 0 {
+			baseurl = oc.Source
+		}
+		err := configsource.SetSource(baseurl)
+		if err != nil {
+			log.BKEFormat(log.WARN, fmt.Sprintf("Failed to set download source %s", err.Error()))
+		}
 	}
 
 	hostIP, domain := op.HostIP, op.Domain
@@ -233,7 +236,7 @@ func (op *Options) prepareEnvironment() error {
 		hostIP = oc.RepoIP
 		domain = strings.Split(strings.Split(oc.Repo, "/")[0], ":")[0]
 	}
-	err = syscompat.SetHosts(hostIP, domain)
+	err := syscompat.SetHosts(hostIP, domain)
 	if err != nil {
 		log.BKEFormat(log.WARN, fmt.Sprintf("Failed to set hosts %s", err.Error()))
 	}
