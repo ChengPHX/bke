@@ -10,6 +10,7 @@ import (
 	econd "gopkg.openfuyao.cn/bkeadm/pkg/executor/containerd"
 	"gopkg.openfuyao.cn/bkeadm/pkg/global"
 	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure"
+	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/syscompat"
 	"gopkg.openfuyao.cn/bkeadm/pkg/root"
 	"gopkg.openfuyao.cn/bkeadm/pkg/server"
 	"gopkg.openfuyao.cn/bkeadm/utils"
@@ -32,6 +33,10 @@ func (op *Options) Reset() {
 		err := source.ResetSource()
 		if err != nil {
 			log.BKEFormat(log.WARN, fmt.Sprintf("Reset source error: %s", err.Error()))
+		}
+		err = syscompat.RepoUpdate()
+		if err != nil {
+			log.BKEFormat(log.WARN, fmt.Sprintf("Update source error: %s", err.Error()))
 		}
 	}
 	if op.Mount {
