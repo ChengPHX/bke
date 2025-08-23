@@ -3,7 +3,6 @@ package initialize
 import (
 	"errors"
 	"fmt"
-	bke_console "gopkg.openfuyao.cn/bkeadm/pkg/initialize/bke-console"
 	"net"
 	"os"
 	"path"
@@ -16,10 +15,6 @@ import (
 	"github.com/shirou/gopsutil/v3/cpu"
 	"github.com/shirou/gopsutil/v3/host"
 	"github.com/shirou/gopsutil/v3/mem"
-	"gopkg.openfuyao.cn/bkecommon"
-	"gopkg.openfuyao.cn/bkecommon/cluster/api/v1beta1"
-	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
-	configsource "gopkg.openfuyao.cn/bkecommon/source"
 
 	"gopkg.openfuyao.cn/bkeadm/pkg/cluster"
 	"gopkg.openfuyao.cn/bkeadm/pkg/config"
@@ -28,6 +23,7 @@ import (
 	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/bkeagent"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/bkeconfig"
+	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/bkeconsole"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/clusterapi"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/repository"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/syscompat"
@@ -35,6 +31,10 @@ import (
 	"gopkg.openfuyao.cn/bkeadm/pkg/root"
 	"gopkg.openfuyao.cn/bkeadm/utils"
 	"gopkg.openfuyao.cn/bkeadm/utils/log"
+	"gopkg.openfuyao.cn/bkecommon"
+	"gopkg.openfuyao.cn/bkecommon/cluster/api/v1beta1"
+	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
+	configsource "gopkg.openfuyao.cn/bkecommon/source"
 )
 
 type Options struct {
@@ -90,12 +90,6 @@ func (op *Options) Initialize() {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to start cluster API, %s", err.Error()))
 		return
 	}
-	//err = op.ensureInstaller()
-	//if err != nil {
-	//	log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to start installer, %s", err.Error()))
-	//	return
-	//}
-	// 新增
 	err = op.ensureConsoleAll()
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to start Console, %s", err.Error()))
@@ -359,36 +353,13 @@ func (op *Options) ensureClusterAPI() error {
 	return nil
 }
 
-//func (op *Options) ensureK3s() error {
-//	err := bke_console.K3sRestart(oc.Repo, oc.RepoIP, op.HostIP, op.Domain, op.ImageRepoPort, op.KubernetesPort)
-//	if err != nil {
-//		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to restart kubernetes %s", err.Error()))
-//		return err
-//	}
-//	log.BKEFormat(log.INFO, "The k3s restart success")
-//	return nil
-//}
-
-//func (op *Options) ensureInstaller() error {
-//	repo := fmt.Sprintf("%s:%s/%s/", op.Domain, "443", bkecommon.ImageRegistryKubernetes)
-//	if oc.Repo != "" {
-//		repo = oc.Repo
-//	}
-//	err := installer.DeployInstaller(repo, op.ClusterAPI)
-//	if err != nil {
-//		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to deploy installer %s", err.Error()))
-//		return err
-//	}
-//	log.BKEFormat(log.INFO, "The installer deployment is complete")
-//	return nil
-//}
-
 func (op *Options) ensureConsoleAll() error {
 	repo := fmt.Sprintf("%s:%s/%s/", op.Domain, "443", bkecommon.ImageRegistryKubernetes)
 	if oc.Repo != "" {
 		repo = oc.Repo
 	}
-	err := bke_console.DeployConsoleAll(oc.Repo, oc.RepoIP, op.HostIP, op.Domain, op.ImageRepoPort, op.KubernetesPort, repo, op.ClusterAPI)
+	err := bkeconsole.DeployConsoleAll(oc.Repo, oc.RepoIP, op.HostIP, op.Domain, op.ImageRepoPort,
+		op.KubernetesPort, repo, op.ClusterAPI)
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to deloy console %s", err.Error()))
 		return err

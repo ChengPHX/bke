@@ -1,4 +1,4 @@
-package bke_console
+package bkeconsole
 
 import (
 	"context"
@@ -6,6 +6,17 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	corev1 "k8s.io/api/core/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/util/rand"
+	"k8s.io/client-go/kubernetes"
+
 	econd "gopkg.openfuyao.cn/bkeadm/pkg/executor/containerd"
 	"gopkg.openfuyao.cn/bkeadm/pkg/executor/exec"
 	"gopkg.openfuyao.cn/bkeadm/pkg/executor/k8s"
@@ -14,30 +25,21 @@ import (
 	"gopkg.openfuyao.cn/bkeadm/utils/log"
 	"gopkg.openfuyao.cn/bkecommon"
 	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
-	"io/fs"
-	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
-	"k8s.io/apimachinery/pkg/util/rand"
-	"k8s.io/client-go/kubernetes"
-	"os"
-	"path/filepath"
-	"strings"
-	"time"
 )
 
 var (
 	//go:embed resource/*
 	resourceFS embed.FS
 	//go:embed consts.sh
-	ConstScript string
+	constScript string
 	//go:embed log.sh
-	LogScript string
+	logScript string
 	//go:embed installConsole.sh
-	ConsoleScript string
+	consoleScript string
 	//go:embed generateSecret.sh
-	GenerateScript string
+	generateScript string
 	//go:embed installOauthAndUser.sh
-	InstallOauthAndUserScript string
+	installOauthAndUserScript string
 	k3sImage                  = utils.DefaultLocalK3sRegistry
 	k3sPause                  = utils.DefaultK3sPause
 	webhookFile               = "/var/lib/rancher/k3s/webhook/webhook-config.yaml"
@@ -47,7 +49,7 @@ var (
 	resourceDir               = "/var/lib/rancher/k3s/resource"
 )
 
-func CopyEmbeddedFS(embeddedFS embed.FS, embedPath, dstDir string) error {
+func copyEmbeddedFS(embeddedFS embed.FS, embedPath, dstDir string) error {
 	return fs.WalkDir(embeddedFS, embedPath, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -81,7 +83,7 @@ func CopyEmbeddedFS(embeddedFS embed.FS, embedPath, dstDir string) error {
 	})
 }
 
-func WriteToDir(dir string, script string, scriptFile string) error {
+func writeToDir(dir string, script string, scriptFile string) error {
 	if !utils.Exists(dir) {
 		err := os.MkdirAll(dir, utils.DefaultDirPermission)
 		if err != nil {
@@ -96,28 +98,28 @@ func WriteToDir(dir string, script string, scriptFile string) error {
 	return nil
 }
 
-func DeployConsole(repo, version string) error {
+func deployConsole(repo, version string) error {
 	if !utils.Exists(resourceDir) {
 		err := os.MkdirAll(resourceDir, utils.DefaultDirPermission)
 		if err != nil {
 			return fmt.Errorf("create dir failed: %w", err)
 		}
 	}
-	err := CopyEmbeddedFS(resourceFS, "resource", resourceDir)
+	err := copyEmbeddedFS(resourceFS, "resource", resourceDir)
 	if err != nil {
 		return fmt.Errorf("error copying embedded files: %w", err)
 	}
 
-	err = WriteToDir(scriptDir, "installConsole.sh", ConsoleScript)
+	err = writeToDir(scriptDir, "installConsole.sh", consoleScript)
 	if err != nil {
 		return fmt.Errorf("write installConsole.sh failed: %w", err)
 	}
 
-	err = WriteToDir(scriptDir, "consts.sh", ConstScript)
+	err = writeToDir(scriptDir, "consts.sh", constScript)
 	if err != nil {
 		return fmt.Errorf("write consts.sh failed: %w", err)
 	}
-	err = WriteToDir(scriptDir, "log.sh", LogScript)
+	err = writeToDir(scriptDir, "log.sh", logScript)
 	if err != nil {
 		return fmt.Errorf("write log.sh failed: %w", err)
 	}
@@ -132,8 +134,8 @@ func DeployConsole(repo, version string) error {
 	return nil
 }
 
-func GenerateSecret() error {
-	err := WriteToDir(scriptDir, "generateSecret.sh", GenerateScript)
+func generateSecret() error {
+	err := writeToDir(scriptDir, "generateSecret.sh", generateScript)
 	if err != nil {
 		return fmt.Errorf("write generateSecret.sh failed: %w", err)
 	}
@@ -148,7 +150,7 @@ func GenerateSecret() error {
 	return nil
 }
 
-func K3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort string) error {
+func k3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort string) error {
 	// 暂停k3s  nerdctl rm -f kubernetes
 	log.BKEFormat(log.INFO, "Start to rm -f the local Kubernetes cluster...")
 	k3sStopScript := []string{"rm", "-f", fmt.Sprintf("%s", k3sName)}
@@ -202,41 +204,42 @@ func K3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubern
 	if err != nil {
 		return err
 	}
-	time.Sleep(2 * time.Second)
+	const lens = 2
+	time.Sleep(lens * time.Second)
 
 	// step.6 Process kubeconfig to $HOME/.kube/config
-	result := []byte{}
+	var result []byte
 	for i := 0; i < 5; i++ {
 		result, err = os.ReadFile("/etc/rancher/k3s/k3s.yaml")
 		if err != nil {
-			time.Sleep(2 * time.Second)
-			log.BKEFormat(log.WARN, "Failed to get kubeconfig, retrying...")
+			time.Sleep(lens * time.Second)
+			log.BKEFormat(log.WARN, "failed to get kubeconfig, retrying...")
 			continue
 		}
 	}
 	if len(result) == 0 {
-		return errors.New("Failed to get /etc/rancher/k3s/k3s.yaml ")
+		return errors.New("failed to get /etc/rancher/k3s/k3s.yaml ")
 	}
 	home, _ := os.UserHomeDir()
-	_ = os.MkdirAll(fmt.Sprintf("%s/.kube", home), 0755)
+	_ = os.MkdirAll(fmt.Sprintf("%s/.kube", home), utils.DefaultDirPermission)
 	kubeconfigPath := fmt.Sprintf(fmt.Sprintf("%s/.kube/config", home))
 	kubeconfigContent := strings.Replace(string(result), "127.0.0.1:6443", fmt.Sprintf("%s:%s", hostIP, kubernetesPort), 1)
-	err = os.WriteFile(kubeconfigPath, []byte(kubeconfigContent), 0600)
+	err = os.WriteFile(kubeconfigPath, []byte(kubeconfigContent), utils.SecureFilePermission)
 	if err != nil {
 		return err
 	}
 	_ = os.Remove("/etc/rancher/k3s/k3s.yaml")
-	err = os.WriteFile("/etc/rancher/k3s/k3s.yaml", []byte(kubeconfigContent), 0644)
+	err = os.WriteFile("/etc/rancher/k3s/k3s.yaml", []byte(kubeconfigContent), utils.DefaultFilePermission)
 	if err != nil {
 		log.BKEFormat(log.WARN, fmt.Sprintf("Failed to rename k3s.yaml, Please Run export KUBECONFIG=%s", kubeconfigPath))
 	}
-
+	const len2 = 6
 	// step.7 Check whether K8S is accessible
-	log.BKEFormat(log.INFO, "Waiting for the cluster to start...")
+	log.BKEFormat(log.INFO, "waiting for the cluster to start...")
 	for i := 1; i < 10; i++ {
 		global.K8s, err = k8s.NewKubernetesClient(kubeconfigPath)
 		if err != nil {
-			time.Sleep(6 * time.Second)
+			time.Sleep(len2 * time.Second)
 			continue
 		}
 		break
@@ -245,21 +248,22 @@ func K3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubern
 		return errors.New("Failed to connect to Kubernetes. ")
 	}
 	// step.8 wait node ready
-	log.BKEFormat(log.INFO, "Waiting for cluster Ready...")
+	log.BKEFormat(log.INFO, "waiting for cluster Ready...")
 	clientset := global.K8s.GetClient()
+	const len3 = 3
 	for i := 0; i < 10; i++ {
 		node, err := clientset.CoreV1().Nodes().Get(context.Background(), utils.LocalKubernetesName, metav1.GetOptions{})
 		if err != nil {
-			time.Sleep(3 * time.Second)
+			time.Sleep(len3 * time.Second)
 			continue
 		}
 		if len(node.Spec.Taints) > 1 {
-			time.Sleep(3 * time.Second)
+			time.Sleep(len3 * time.Second)
 			continue
 		}
 		_, err = clientset.CoreV1().Namespaces().Get(context.Background(), "kube-system", metav1.GetOptions{})
 		if err != nil {
-			time.Sleep(3 * time.Second)
+			time.Sleep(len3 * time.Second)
 			continue
 		}
 		break
@@ -268,8 +272,8 @@ func K3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubern
 	return nil
 }
 
-func DeployOauthAndUser() error {
-	err := WriteToDir(scriptDir, "installOauthAndUser.sh", InstallOauthAndUserScript)
+func deployOauthAndUser() error {
+	err := writeToDir(scriptDir, "installOauthAndUser.sh", installOauthAndUserScript)
 	if err != nil {
 		return fmt.Errorf("write installOauthAndUser.sh failed: %w", err)
 	}
@@ -356,7 +360,7 @@ func getPods(client kubernetes.Interface, namespace string) (*corev1.PodList, er
 }
 
 // WaitAllInstallerPodRunning 等待所有pod处于Running状态
-func WaitAllConsolePodRunning() {
+func waitAllConsolePodRunning() {
 	client := global.K8s.GetClient()
 	for {
 		time.Sleep(time.Duration(rand.IntnRange(utils.DefaultMinCheckSeconds, utils.DefaultMaxCheckSeconds)) * time.Second)
@@ -377,8 +381,9 @@ func WaitAllConsolePodRunning() {
 	}
 }
 
-// DeployInstaller 部署installer相关的service和website服务
-func DeployConsoleAll(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort string, repo, version string) error {
+// DeployConsoleAll 部署installer相关的service和website服务
+func DeployConsoleAll(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort,
+	kubernetesPort string, repo, version string) error {
 	var err error
 	if global.K8s == nil {
 		global.K8s, err = k8s.NewKubernetesClient("")
@@ -387,33 +392,33 @@ func DeployConsoleAll(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, 
 		}
 	}
 
-	err = DeployConsole(repo, version) // 部署console
+	err = deployConsole(repo, version) // 部署console
 	if err != nil {
 		return err
 	}
 
-	WaitAllConsolePodRunning() // 等待pod 都起来，包括 6个pod
+	waitAllConsolePodRunning() // 等待pod 都起来，包括 6个pod
 
-	err = GenerateSecret() //生成secret
+	err = generateSecret() // 生成secret
 	if err != nil {
 		return err
 	}
 	log.BKEFormat(log.INFO, "GenerateSecret success")
 
-	err = K3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort) //  k3s重启
+	err = k3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort) //  k3s重启
 	if err != nil {
 		return err
 	}
 	log.BKEFormat(log.INFO, "K3sRestart success")
 
-	err = DeployOauthAndUser() // 安装oauth 和  user-management    3个pod
+	err = deployOauthAndUser() // 安装oauth 和  user-management    3个pod
 	if err != nil {
 		return err
 	}
 	log.BKEFormat(log.INFO, "DeployOauthAndUser success")
 
-	//等pod 都重启
-	WaitAllConsolePodRunning()
+	// 等pod 都重启
+	waitAllConsolePodRunning()
 
 	return nil
 }

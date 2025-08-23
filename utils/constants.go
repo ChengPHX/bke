@@ -59,6 +59,8 @@ const (
 	DefaultDirPermission = 0755
 	// DefaultFilePermission Linux Default File Permission
 	DefaultFilePermission = 0644
+	// SecureFilePermission Linux Secure File Permission
+	SecureFilePermission = 0600
 )
 
 const (
