@@ -186,7 +186,6 @@ func isPodRunning(pod *corev1.Pod) bool {
 	if pod.Status.Phase == corev1.PodRunning {
 		return true
 	}
-
 	logContainerWaitingStatus(pod)
 	return false
 }

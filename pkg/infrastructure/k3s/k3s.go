@@ -229,7 +229,7 @@ func isKubernetesAvailable() bool {
 	if err != nil {
 		return false
 	}
-	v, _ := global.K8s.GetClient().ServerVersion()
+	v, _ := global.K8s.GetClient().Discovery().ServerVersion()
 	if v == nil {
 		return false
 	}
