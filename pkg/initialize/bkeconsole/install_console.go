@@ -238,10 +238,11 @@ func startK3sContainer(hostIP, imageRepo, imageRepoIP, kubernetesPort string) er
 func processKubeconfig(hostIP, kubernetesPort string) (string, error) {
 	var result []byte
 	var err error
+	const len2 = 2
 	for i := 0; i < 5; i++ {
 		result, err = os.ReadFile("/etc/rancher/k3s/k3s.yaml")
 		if err != nil {
-			time.Sleep(2 * time.Second)
+			time.Sleep(len2 * time.Second)
 			log.BKEFormat(log.WARN, "failed to get kubeconfig, retrying...")
 			continue
 		}

@@ -15,6 +15,10 @@ import (
 	"github.com/shirou/gopsutil/v3/cpu"
 	"github.com/shirou/gopsutil/v3/host"
 	"github.com/shirou/gopsutil/v3/mem"
+	"gopkg.openfuyao.cn/bkecommon"
+	"gopkg.openfuyao.cn/bkecommon/cluster/api/v1beta1"
+	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
+	configsource "gopkg.openfuyao.cn/bkecommon/source"
 
 	"gopkg.openfuyao.cn/bkeadm/pkg/cluster"
 	"gopkg.openfuyao.cn/bkeadm/pkg/config"
@@ -31,10 +35,6 @@ import (
 	"gopkg.openfuyao.cn/bkeadm/pkg/root"
 	"gopkg.openfuyao.cn/bkeadm/utils"
 	"gopkg.openfuyao.cn/bkeadm/utils/log"
-	"gopkg.openfuyao.cn/bkecommon"
-	"gopkg.openfuyao.cn/bkecommon/cluster/api/v1beta1"
-	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
-	configsource "gopkg.openfuyao.cn/bkecommon/source"
 )
 
 type Options struct {
