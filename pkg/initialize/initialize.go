@@ -359,12 +359,12 @@ func (op *Options) ensureConsoleAll() error {
 		repo = oc.Repo
 	}
 	err := bkeconsole.DeployConsoleAll(oc.Repo, oc.RepoIP, op.HostIP, op.Domain, op.ImageRepoPort,
-		op.KubernetesPort, repo, op.ClusterAPI)
+		op.KubernetesPort, repo)
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to deloy console %s", err.Error()))
 		return err
 	}
-	log.BKEFormat(log.INFO, "The console deployment is complete")
+	log.BKEFormat(log.INFO, "The bke console deployment is complete")
 	return nil
 }
 

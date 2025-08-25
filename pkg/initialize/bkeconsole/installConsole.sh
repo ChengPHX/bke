@@ -3,17 +3,20 @@
 source ./log.sh
 source ./consts.sh
 
-REGISTRY="${FUYAO_RGISTRY}"
-REGISTRY="${REGISTRY%/}"
+#REGISTRY="${FUYAO_RGISTRY}"
+#REGISTRY="${REGISTRY%/}"   #移除最后的/. 如果有的话
 BUSY_BOX_IMAGE="${REGISTRY}/busybox/busybox:1.36.1"
 BUSY_BOX_REPOSITORY="${REGISTRY}/busybox/busybox"
 ENABLE_HTTPS="true"
 OPENFUYAO_REPO="${FUYAO_REPO}"
 OAUTH_CERTS_EXPIRATION_TIME="1752000h"
 
-echo "REGISTRY: ${REGISTRY}"
+#echo "REGISTRY: ${REGISTRY}"
 echo "BUSY_BOX_IMAGE: ${BUSY_BOX_IMAGE}"
 
+echo "online and offline Repository is : $REPO"
+REGISTRY=$REPO
+echo "registry is : ${REGISTRY}"
 
 OS=$(echo `uname`|tr '[:upper:]' '[:lower:]')
 ARCH=$(uname -m)
@@ -275,12 +278,12 @@ function is_ingress_nginx_running() {
 
 function install_console_website() {
     if [ -n "${CONSOLE_WEBSITE_INSTALLED}" ]; then
-        info_log "console_website has been installed, skip installation"
+        info_log "bke_console_website has been installed, skip installation"
         return
     fi
-    info_log "installing console_website"
+    info_log "installing bke_console_website"
 
-    download_charts_with_retry "${CONSOLE_WEBSITE_CHART_NAME}" "${CONSOLE_WEBSITE_CHART_VERSION}"
+    download_charts_with_retry "${BKE_CONSOLE_WEBSITE_CHART_NAME}" "${BKE_CONSOLE_WEBSITE_CHART_VERSION}"
 
      if [ "${ENABLE_HTTPS}" == "true" ]; then
         create_service_cert "${CONSOLE_WEBSITE}" "${CONSOLE_WEBSITE}" "${CONSOLE_WEBSITE}.${OPENFUYAO_SYSTEM_NAMESPACE}" "${CONSOLE_WEBSITE}.${OPENFUYAO_SYSTEM_NAMESPACE}.${DNS_3_SUFFIX}" "${CONSOLE_WEBSITE}.${OPENFUYAO_SYSTEM_NAMESPACE}.${DNS_4_SUFFIX}"
@@ -288,16 +291,16 @@ function install_console_website() {
     else
         install_console_website_disable_https
     fi
-    info_log "Completing the installation of console_website"
+    info_log "Completing the installation of bke_console_website"
 }
 
 function install_console_website_disable_https() {
     info_log "Start installing console_website without https"
-    local console_website_chart_path="./${CHART_PATH}/${CONSOLE_WEBSITE_CHART_NAME}-${CONSOLE_WEBSITE_CHART_VERSION}.tgz"
-    if [ -d "${CHART_PATH}" ] && [ -f "${console_website_chart_path}" ]; then
-        helm install "${CONSOLE_WEBSITE_RELEASE_NAME}" "${console_website_chart_path}" -n "${OPENFUYAO_SYSTEM_NAMESPACE}" \
+    local bke_console_website_chart_path="./${CHART_PATH}/${BKE_CONSOLE_WEBSITE_CHART_NAME}-${BKE_CONSOLE_WEBSITE_CHART_VERSION}.tgz"
+    if [ -d "${CHART_PATH}" ] && [ -f "${bke_console_website_chart_path}" ]; then
+        helm install "${BKE_CONSOLE_WEBSITE_RELEASE_NAME}" "${bke_console_website_chart_path}" -n "${OPENFUYAO_SYSTEM_NAMESPACE}" \
             --set config.enableTLS=false \
-            --set images.core.repository="${REGISTRY}"/console-website,images.core.tag="${CONSOLE_WEBSITE_IMAGE_TAG}"
+            --set images.core.repository="${REGISTRY}"/bke-console-website,images.core.tag="${BKE_CONSOLE_WEBSITE_IMAGE_TAG}"
     else
         fatal_log "console_website chart not found"
     fi
@@ -305,25 +308,25 @@ function install_console_website_disable_https() {
 
 function install_console_website_enable_https() {
     echo "730"
-    info_log "Start installing console_website with https"
-    local console_website_chart_path="./${CHART_PATH}/${CONSOLE_WEBSITE_CHART_NAME}-${CONSOLE_WEBSITE_CHART_VERSION}.tgz"
-        if [ -d "${CHART_PATH}" ] && [ -f "${console_website_chart_path}" ]; then
-            helm install "${CONSOLE_WEBSITE_RELEASE_NAME}" "${console_website_chart_path}" -n "${OPENFUYAO_SYSTEM_NAMESPACE}" \
+    info_log "Start installing bke_console_website with https"
+    local bke_console_website_chart_path="./${CHART_PATH}/${BKE_CONSOLE_WEBSITE_CHART_NAME}-${BKE_CONSOLE_WEBSITE_CHART_VERSION}.tgz"
+        if [ -d "${CHART_PATH}" ] && [ -f "${bke_console_website_chart_path}" ]; then
+            helm install "${BKE_CONSOLE_WEBSITE_RELEASE_NAME}" "${bke_console_website_chart_path}" -n "${OPENFUYAO_SYSTEM_NAMESPACE}" \
                 --set config.enableTLS=true \
                 --set-file config.tlsCert="./${FUYAO_CERTS_PATH}/${CONSOLE_WEBSITE}/${CONSOLE_WEBSITE}.crt",config.tlsKey="./${FUYAO_CERTS_PATH}/${CONSOLE_WEBSITE}/${CONSOLE_WEBSITE}.key",config.rootCA="./${FUYAO_CERTS_PATH}/ca.crt" \
-                --set images.core.repository="${REGISTRY}"/console-website,images.core.tag="${CONSOLE_WEBSITE_IMAGE_TAG}"
+                --set images.core.repository="${REGISTRY}"/bke-console-website,images.core.tag="${BKE_CONSOLE_WEBSITE_IMAGE_TAG}"
         else
-            fatal_log "console_website chart not found"
+            fatal_log "bke_console_website chart not found"
         fi
 }
 
 function install_console_service() {
     if [ -n "${CONSOLE_SERVICE_INSTALLED}" ]; then
-        info_log "console_service has been installed, skip installation"
+        info_log "bke_console_service has been installed, skip installation"
         return
     fi
 
-    info_log "Start installing console_service"
+    info_log "Start installing bke_console_service"
     create_namespace "${SESSION_SECRET_NAMESPACE}"
     is_ingress_nginx_running
     if [ $? -eq 0 ]; then
@@ -334,7 +337,7 @@ function install_console_service() {
     info_log "waiting dns pod running..."
     kubectl wait -n kube-system --for=condition=ready pod -l k8s-app=kube-dns
 
-    download_charts_with_retry "${CONSOLE_SERVICE_CHART_NAME}" "${CONSOLE_SERVICE_CHART_VERSION}"
+    download_charts_with_retry "${BKE_CONSOLE_SERVICE_CHART_NAME}" "${BKE_CONSOLE_SERVICE_CHART_VERSION}"
 
     # 创建证书
     if [ "${ENABLE_HTTPS}" == "true" ]; then
@@ -343,16 +346,16 @@ function install_console_service() {
     else
         install_console_service_disable_https
     fi
-    info_log "Completing the installation of console-service"
+    info_log "Completing the installation of bke-console-service"
 }
 
 function install_console_service_disable_https() {
-    info_log "Start installing console_service without https"
-    local console_service_chart_path="./${CHART_PATH}/${CONSOLE_SERVICE_CHART_NAME}-${CONSOLE_SERVICE_CHART_VERSION}.tgz"
-    if [ -d "${CHART_PATH}" ] && [ -f "${console_service_chart_path}" ]; then
-        helm install "${CONSOLE_SERVICE_RELEASE_NAME}" "${console_service_chart_path}" -n "${OPENFUYAO_SYSTEM_NAMESPACE}" \
-            --set images.core.repository="${REGISTRY}"/console-service \
-            --set images.core.tag="${CONSOLE_SERVICE_IMAGE_TAG}" \
+    info_log "Start installing bke_console_service without https"
+    local bke_console_service_chart_path="./${CHART_PATH}/${BKE_CONSOLE_SERVICE_CHART_NAME}-${BKE_CONSOLE_SERVICE_CHART_VERSION}.tgz"
+    if [ -d "${CHART_PATH}" ] && [ -f "${bke_console_service_chart_path}" ]; then
+        helm install "${BKE_CONSOLE_SERVICE_RELEASE_NAME}" "${bke_console_service_chart_path}" -n "${OPENFUYAO_SYSTEM_NAMESPACE}" \
+            --set images.core.repository="${REGISTRY}"/bke-console-service \
+            --set images.core.tag="${BKE_CONSOLE_SERVICE_IMAGE_TAG}" \
             --set thirdPartyImages.busyBox.repository="${BUSY_BOX_REPOSITORY}" \
             --set thirdPartyImages.busyBox.tag="${BUSY_BOX_IMAGE_TAG}" \
             --set images.kubectl.repository="${REGISTRY}/kubectl-openfuyao" \
@@ -362,19 +365,19 @@ function install_console_service_disable_https() {
             --set symmetricKey.tokenKey="$(openssl rand -base64 32)",symmetricKey.secretKey="$(openssl rand -base64 32)" \
             --set config.enableHttps=false
     else
-        fatal_log "console_service chart not found"
+        fatal_log "bke_console_service chart not found"
     fi
 }
 
 function install_console_service_enable_https() {
     echo "729"
     info_log "Start installing console_service with https"
-    local console_service_chart_path="./${CHART_PATH}/${CONSOLE_SERVICE_CHART_NAME}-${CONSOLE_SERVICE_CHART_VERSION}.tgz"
-    if [ -d "${CHART_PATH}" ] && [ -f "${console_service_chart_path}" ]; then
-        helm install "${CONSOLE_SERVICE_RELEASE_NAME}" "${console_service_chart_path}" -n "${OPENFUYAO_SYSTEM_NAMESPACE}" \
+    local bke_console_service_chart_path="./${CHART_PATH}/${BKE_CONSOLE_SERVICE_CHART_NAME}-${BKE_CONSOLE_SERVICE_CHART_VERSION}.tgz"
+    if [ -d "${CHART_PATH}" ] && [ -f "${bke_console_service_chart_path}" ]; then
+        helm install "${BKE_CONSOLE_SERVICE_RELEASE_NAME}" "${bke_console_service_chart_path}" -n "${OPENFUYAO_SYSTEM_NAMESPACE}" \
             --set ingress.secretName="${INGRESS_NGINX_NAMESPACE}/${INGRESS_NGINX_TLS_SECRET}" \
-            --set images.core.repository="${REGISTRY}"/console-service \
-            --set images.core.tag="${CONSOLE_SERVICE_IMAGE_TAG}" \
+            --set images.core.repository="${REGISTRY}"/bke-console-service \
+            --set images.core.tag="${BKE_CONSOLE_SERVICE_IMAGE_TAG}" \
             --set thirdPartyImages.busyBox.repository="${BUSY_BOX_REPOSITORY}" \
             --set thirdPartyImages.busyBox.tag="${BUSY_BOX_IMAGE_TAG}" \
             --set images.kubectl.repository="${REGISTRY}/kubectl-openfuyao" \
@@ -387,7 +390,7 @@ function install_console_service_enable_https() {
             --set serverHost.monitoring="${MONITORING_HOST_HTTP}" \
             --set-file config.tlsCert="./${FUYAO_CERTS_PATH}/${CONSOLE_SERVICE}/${CONSOLE_SERVICE}.crt",config.tlsKey="./${FUYAO_CERTS_PATH}/${CONSOLE_SERVICE}/${CONSOLE_SERVICE}.key",config.rootCA="./${FUYAO_CERTS_PATH}/ca.crt"
     else
-        fatal_log "console_service chart not found"
+        fatal_log "bke_console_service chart not found"
     fi
 }
 

@@ -699,3 +699,4 @@ charts:
       - installer-website-0.0.0-latest.tgz
       - harbor-1.11.4.tgz
       - bkeconsole-website-0.0.0-latest.tgz
+      - bkeconsole-service-0.0.0-latest.tgz

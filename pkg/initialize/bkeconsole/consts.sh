@@ -18,8 +18,9 @@ FUYAO_RGISTRY="harbor.openfuyao.com/openfuyao"
 
 OPENFUYAO="openFuyao"
 
-OPENFUYAO_IMAGE_TAG="v25.06"
-OPENFUYAO_CHART_VERSION="0.14.0"
+OPENFUYAO_IMAGE_TAG="latest"
+OPENFUYAO_CHART_VERSION="0.0.0-latest"
+BKE_CHART_VERSION="0.0.0-latest"
 
 LOCAL_HARBOR_IMAGE_TAG="v2.7.0"
 LOCAL_HARBOR_CHART_VERSION="1.11.4"
@@ -47,11 +48,14 @@ INGRESS_NGINX_NAMESPACE="ingress-nginx"
 MONITOR_NAMESPACE="monitoring"
 
 # image tag
-CONSOLE_SERVICE_IMAGE_TAG="$OPENFUYAO_IMAGE_TAG"
+
 OAUTH_SERVER_IMAGE_TAG="$OPENFUYAO_IMAGE_TAG"
 OAUTH_WEBHOOK_IMAGE_TAG="$OPENFUYAO_IMAGE_TAG"
 MONITORING_SERVICE_IMAGE_TAG="$OPENFUYAO_IMAGE_TAG"
 CONSOLE_WEBSITE_IMAGE_TAG="$OPENFUYAO_IMAGE_TAG"
+CONSOLE_SERVICE_IMAGE_TAG="$OPENFUYAO_IMAGE_TAG"
+BKE_CONSOLE_WEBSITE_IMAGE_TAG="$OPENFUYAO_IMAGE_TAG"
+BKE_CONSOLE_SERVICE_IMAGE_TAG="$OPENFUYAO_IMAGE_TAG"
 MARKETPLACE_SERVICE_IMAGE_TAG="$OPENFUYAO_IMAGE_TAG"
 APPLICATION_MANAGEMENT_SERVICE_IMAGE_TAG="$OPENFUYAO_IMAGE_TAG"
 PLUGIN_MANAGEMENT_SERVICE_IMAGE_TAG="$OPENFUYAO_IMAGE_TAG"
@@ -71,6 +75,10 @@ CONSOLE_WEBSITE_CHART_VERSION="$OPENFUYAO_CHART_VERSION"
 MONITORING_SERVICE_CHART_VERSION="$OPENFUYAO_CHART_VERSION"
 # console-service chart 版本
 CONSOLE_SERVICE_CHART_VERSION="$OPENFUYAO_CHART_VERSION"
+# bke-console-website chart 版本
+BKE_CONSOLE_WEBSITE_CHART_VERSION="$BKE_CHART_VERSION"
+# bke-console-service chart 版本
+BKE_CONSOLE_SERVICE_CHART_VERSION="$BKE_CHART_VERSION"
 # marketplace_service chart 版本
 MARKETPLACE_SERVICE_CHART_VERSION="$OPENFUYAO_CHART_VERSION"
 # application-management-service chart 版本
@@ -90,10 +98,14 @@ OAUTH_WEBHOOK_RELEASE_NAME="oauth-webhook"
 OAUTH_SERVER_RELEASE_NAME="oauth-server"
 # console-website release name
 CONSOLE_WEBSITE_RELEASE_NAME="console-website"
+# bke-console-website release name
+BKE_CONSOLE_WEBSITE_RELEASE_NAME="bke-console-website"
 # monitoring-service release name
 MONITORING_SERVICE_RELEASE_NAME="monitoring-service"
 # console-service release name
 CONSOLE_SERVICE_RELEASE_NAME="console-service"
+# bke-console-service release name
+BKE_CONSOLE_SERVICE_RELEASE_NAME="bke-console-service"
 # marketplace_service release name
 MARKETPLACE_SERVICE_RELEASE_NAME="marketplace-service"
 # application-management-service release name
@@ -132,10 +144,14 @@ OAUTH_WEBHOOK_CHART_NAME="oauth-webhook"
 OAUTH_SERVER_CHART_NAME="oauth-server"
 # console-website chart name
 CONSOLE_WEBSITE_CHART_NAME="console-website"
+# bke-console-website chart name
+BKE_CONSOLE_WEBSITE_CHART_NAME="bke-console-website"
 # monitoring-service chart name
 MONITORING_SERVICE_CHART_NAME="monitoring-service"
 # console-service chart name
 CONSOLE_SERVICE_CHART_NAME="console-service"
+# bke-console-service chart name
+BKE_CONSOLE_SERVICE_CHART_NAME="bke-console-service"
 # marketplace-service chart name
 MARKETPLACE_SERVICE_CHART_NAME="marketplace-service"
 # application-management-service chart name

@@ -114,7 +114,7 @@ func writeToDir(dir string, script string, scriptFile string) error {
 	return nil
 }
 
-func deployConsole(repo, version string) error {
+func deployConsole(repo string) error {
 	if !utils.Exists(resourceDir) {
 		err := os.MkdirAll(resourceDir, utils.DefaultDirPermission)
 		if err != nil {
@@ -142,8 +142,8 @@ func deployConsole(repo, version string) error {
 
 	executor := &exec.CommandExecutor{}
 	output, err := executor.ExecuteCommandWithCombinedOutput("/bin/bash", "-c",
-		fmt.Sprintf("cd %s && chmod +x ./installConsole.sh && ./installConsole.sh &&"+
-			"chmod -x ./installConsole.sh", scriptDir))
+		fmt.Sprintf("cd %s && export REPO=%s && chmod +x ./installConsole.sh && ./installConsole.sh &&"+
+			"chmod -x ./installConsole.sh", scriptDir, repo))
 	if err != nil {
 		return fmt.Errorf("installConsole failed, output: %s, err: %w", output, err)
 	}
@@ -248,26 +248,28 @@ func startK3sContainer(hostIP, imageRepo, imageRepoIP, kubernetesPort string) er
 		return err
 	}
 
-	// 构建基础启动命令
+	// 首先构建 nerdctl run 的基础命令和参数
 	k3sStartScript := []string{"run", "-d", fmt.Sprintf("--name=%s", utils.LocalKubernetesName),
 		"-p", fmt.Sprintf("%s:6443", kubernetesPort), "--privileged", "--restart=always", "-p", "30010:30010",
 		"--add-host", fmt.Sprintf("%s:%s", imageRepo, imageRepoIP),
 		"-v", "/etc/rancher/k3s:/etc/rancher/k3s", "-v", "/etc/timezone:/etc/timezone", "-v", "/etc/docker:/etc/docker",
 		"-v", "/etc/localtime:/etc/localtime", "-v", "/var/lib/rancher/k3s:/var/lib/rancher/k3s",
-		"-v", "/etc/kubernetes/webhook:/etc/webhook",
-		k3sImage, "server", "--snapshotter=native",
+		"-v", "/etc/kubernetes/webhook:/etc/webhook"}
+
+	// 在 k3s server 命令之前添加 DNS 服务器配置
+	for _, dnsServer := range dnsServers {
+		k3sStartScript = append(k3sStartScript, "--dns", dnsServer)
+		fmt.Printf("dnsServer is %s \n", dnsServer)
+	}
+
+	// 最后追加容器镜像和 k3s server 的命令及参数
+	k3sStartScript = append(k3sStartScript, k3sImage, "server", "--snapshotter=native",
 		"--service-cidr=100.10.0.0/16", "--cluster-cidr=100.20.0.0/16", "--token=e65832d9d955473260d9247e7dd2879c",
 		fmt.Sprintf("--tls-san=%s", hostIP), fmt.Sprintf("--node-name=%s", utils.LocalKubernetesName),
 		fmt.Sprintf("--pause-image=%s", k3sPause),
 		fmt.Sprintf("--kube-apiserver-arg=authentication-token-webhook-config-file=%s", webhookFile),
 		fmt.Sprintf("--kube-apiserver-arg=authentication-token-webhook-cache-ttl=%s", cacheTtl),
-		"--disable=servicelb,traefik,local-storage,metrics-server"}
-
-	// 添加 DNS 服务器配置
-	for _, dnsServer := range dnsServers {
-		k3sStartScript = append(k3sStartScript, "--dns", dnsServer)
-		fmt.Printf("dnsServer is %s \n", dnsServer)
-	}
+		"--disable=servicelb,traefik,local-storage,metrics-server")
 
 	return econd.Run(k3sStartScript)
 }
@@ -356,7 +358,7 @@ func waitForClusterReady() error {
 	return nil
 }
 
-func deployOauthAndUser() error {
+func deployOauthAndUser(repo string) error {
 	err := writeToDir(scriptDir, "installOauthAndUser.sh", installOauthAndUserScript)
 	if err != nil {
 		return fmt.Errorf("write installOauthAndUser.sh failed: %w", err)
@@ -364,8 +366,8 @@ func deployOauthAndUser() error {
 
 	executor := &exec.CommandExecutor{}
 	output, err := executor.ExecuteCommandWithCombinedOutput("/bin/bash", "-c",
-		fmt.Sprintf("cd %s && chmod +x ./installOauthAndUser.sh && ./installOauthAndUser.sh &&"+
-			"chmod -x ./installOauthAndUser.sh", scriptDir))
+		fmt.Sprintf("cd %s && export REPO=%s && chmod +x ./installOauthAndUser.sh && ./installOauthAndUser.sh &&"+
+			"chmod -x ./installOauthAndUser.sh", scriptDir, repo))
 	if err != nil {
 		return fmt.Errorf("generateSecret failed, output: %s, err: %w", output, err)
 	}
@@ -467,7 +469,7 @@ func waitAllConsolePodRunning() {
 
 // DeployConsoleAll 部署installer相关的service和website服务
 func DeployConsoleAll(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort,
-	kubernetesPort string, repo, version string) error {
+	kubernetesPort string, repo string) error {
 	var err error
 	if global.K8s == nil {
 		global.K8s, err = k8s.NewKubernetesClient("")
@@ -476,7 +478,7 @@ func DeployConsoleAll(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort,
 		}
 	}
 
-	err = deployConsole(repo, version) // 部署console
+	err = deployConsole(repo) // 部署console相关pod
 	if err != nil {
 		return err
 	}
@@ -495,7 +497,7 @@ func DeployConsoleAll(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort,
 	}
 	log.BKEFormat(log.INFO, "K3sRestart success")
 
-	err = deployOauthAndUser() // 安装oauth 和  user-management    3个pod
+	err = deployOauthAndUser(repo) // 安装oauth 和  user-management    3个pod
 	if err != nil {
 		return err
 	}

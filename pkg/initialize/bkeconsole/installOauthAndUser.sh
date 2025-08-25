@@ -2,8 +2,8 @@
 source ./log.sh
 source ./consts.sh
 
-REGISTRY="${FUYAO_RGISTRY}"
-REGISTRY="${REGISTRY%/}"
+#REGISTRY="${FUYAO_RGISTRY}"
+#REGISTRY="${REGISTRY%/}"
 BUSY_BOX_IMAGE="${REGISTRY}/busybox/busybox:1.36.1"
 BUSY_BOX_REPOSITORY="${REGISTRY}/busybox/busybox"
 ENABLE_HTTPS="true"
@@ -16,6 +16,10 @@ case $ARCH in
     x86_64) ARCH="amd64";;
     aarch64) ARCH="arm64";;
 esac
+
+echo "online and offline Repository is : $REPO"
+REGISTRY=$REPO
+echo "registry is : ${REGISTRY}"
 
 function download_charts_with_retry() {
     local chart_name=$1
