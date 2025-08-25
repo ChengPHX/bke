@@ -19,6 +19,7 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
+	"gopkg.in/yaml.v3"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -53,13 +54,15 @@ var (
 	generateScript string
 	//go:embed installOauthAndUser.sh
 	installOauthAndUserScript string
-	k3sImage                  = utils.DefaultLocalK3sRegistry
-	k3sPause                  = utils.DefaultK3sPause
-	webhookFile               = "/var/lib/rancher/k3s/webhook/webhook-config.yaml"
-	cacheTtl                  = "60s"
-	k3sName                   = "kubernetes"
-	scriptDir                 = "/var/lib/rancher/k3s/"
-	resourceDir               = "/var/lib/rancher/k3s/resource"
+	//go:embed dnsconfig.yaml
+	dnsConfig   string
+	k3sImage    = utils.DefaultLocalK3sRegistry
+	k3sPause    = utils.DefaultK3sPause
+	webhookFile = "/var/lib/rancher/k3s/webhook/webhook-config.yaml"
+	cacheTtl    = "60s"
+	k3sName     = "kubernetes"
+	scriptDir   = "/var/lib/rancher/k3s/"
+	resourceDir = "/var/lib/rancher/k3s/resource"
 )
 
 func copyEmbeddedFS(embeddedFS embed.FS, embedPath, dstDir string) error {
@@ -214,13 +217,41 @@ func k3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubern
 	return waitForClusterReady()
 }
 
+// DNSConfig 结构体用于存储 DNS 配置
+type DNSConfig struct {
+	Servers []string `yaml:"servers"`
+}
+
+// getDNSServers 从嵌入的配置文件中获取 DNS 服务器列表
+func getDNSServers() ([]string, error) {
+	var config DNSConfig
+
+	// 直接解析嵌入的 YAML 内容
+	if err := yaml.Unmarshal([]byte(dnsConfig), &config); err != nil {
+		return nil, fmt.Errorf("failed to parse DNS config: %v", err)
+	}
+
+	if len(config.Servers) == 0 {
+		return nil, fmt.Errorf("no DNS servers configured")
+	}
+
+	return config.Servers, nil
+}
+
 func startK3sContainer(hostIP, imageRepo, imageRepoIP, kubernetesPort string) error {
 	log.BKEFormat(log.INFO, "Restart the k3s cluster...")
 
+	// 获取 DNS 服务器配置
+	dnsServers, err := getDNSServers()
+	if err != nil {
+		log.BKEFormat(log.WARN, "failed to get DNS servers")
+		return err
+	}
+
+	// 构建基础启动命令
 	k3sStartScript := []string{"run", "-d", fmt.Sprintf("--name=%s", utils.LocalKubernetesName),
 		"-p", fmt.Sprintf("%s:6443", kubernetesPort), "--privileged", "--restart=always", "-p", "30010:30010",
 		"--add-host", fmt.Sprintf("%s:%s", imageRepo, imageRepoIP),
-		"--dns", "100.10.0.10", "--dns", "8.8.8.8",
 		"-v", "/etc/rancher/k3s:/etc/rancher/k3s", "-v", "/etc/timezone:/etc/timezone", "-v", "/etc/docker:/etc/docker",
 		"-v", "/etc/localtime:/etc/localtime", "-v", "/var/lib/rancher/k3s:/var/lib/rancher/k3s",
 		"-v", "/etc/kubernetes/webhook:/etc/webhook",
@@ -231,6 +262,12 @@ func startK3sContainer(hostIP, imageRepo, imageRepoIP, kubernetesPort string) er
 		fmt.Sprintf("--kube-apiserver-arg=authentication-token-webhook-config-file=%s", webhookFile),
 		fmt.Sprintf("--kube-apiserver-arg=authentication-token-webhook-cache-ttl=%s", cacheTtl),
 		"--disable=servicelb,traefik,local-storage,metrics-server"}
+
+	// 添加 DNS 服务器配置
+	for _, dnsServer := range dnsServers {
+		k3sStartScript = append(k3sStartScript, "--dns", dnsServer)
+		fmt.Printf("dnsServer is %s \n", dnsServer)
+	}
 
 	return econd.Run(k3sStartScript)
 }

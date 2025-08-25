@@ -142,7 +142,9 @@ function install_oauth_server_enable_https() {
             --set images.kubectl.tag="${KUBECTL_OPENFUYAO_IMAGE_TAG}" \
             --set config.loginSessionConfig.signingKey="${signing_key}",config.loginSessionConfig.encryptionKey="${encryption_key}",config.oauthServerConfig.JWTPrivateKey="${jwt_private_key}" \
             --set config.httpServerConfig.enableHttps=true \
-            --set-file config.httpServerConfig.tlsCert="./${FUYAO_CERTS_PATH}/${OAUTH_SERVER}/${OAUTH_SERVER}.crt",config.httpServerConfig.tlsKey="./${FUYAO_CERTS_PATH}/${OAUTH_SERVER}/${OAUTH_SERVER}.key",config.httpServerConfig.rootCA="./${FUYAO_CERTS_PATH}/ca.crt"
+            --set-file config.httpServerConfig.tlsCert="./${FUYAO_CERTS_PATH}/${OAUTH_SERVER}/${OAUTH_SERVER}.crt",config.httpServerConfig.tlsKey="./${FUYAO_CERTS_PATH}/${OAUTH_SERVER}/${OAUTH_SERVER}.key",config.httpServerConfig.rootCA="./${FUYAO_CERTS_PATH}/ca.crt" \
+            --set loginSessionConfig.name="idpLogin_bke" \
+            --set loginSessionConfig.csrfCookieName="csrf_bke"
     else
         fatal_log "oauth_server chart not found"
     fi
