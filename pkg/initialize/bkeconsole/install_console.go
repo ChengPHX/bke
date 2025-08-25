@@ -1,3 +1,16 @@
+/*
+ * Copyright (c) 2024 Huawei Technologies Co., Ltd.
+ * openFuyao is licensed under Mulan PSL v2.
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
+ * You may obtain a copy of Mulan PSL v2 at:
+ *          http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
+ */
+
+// Package installer 实现console和oauth 相关pod的安装
 package bkeconsole
 
 import (
@@ -172,7 +185,6 @@ func k3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubern
 	if err != nil {
 		return err
 	}
-
 	// step.0 Gets the mirror repository address
 	imageRepoIP := hostIP
 	if otherRepo != "" && strings.Contains(otherRepo, configinit.DefaultImageRepo) {
@@ -183,8 +195,28 @@ func k3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubern
 			imageRepoIP = imageRepoInfo.NetworkSettings.IPAddress
 		}
 	}
+	// restart container  with oauth-webhook-file
+	if err := startK3sContainer(hostIP, imageRepo, imageRepoIP, kubernetesPort); err != nil {
+		return err
+	}
+	const len2 = 2
+	time.Sleep(len2 * time.Second)
+	// step.6 Process kubeconfig to $HOME/.kube/config
+	kubeconfigPath, err := processKubeconfig(hostIP, kubernetesPort)
+	if err != nil {
+		return err
+	}
+	// step.7 Check whether K8S is accessible
+	if err := waitForKubernetesReady(kubeconfigPath); err != nil {
+		return err
+	}
+	// step.8 wait node ready
+	return waitForClusterReady()
+}
+
+func startK3sContainer(hostIP, imageRepo, imageRepoIP, kubernetesPort string) error {
 	log.BKEFormat(log.INFO, "Restart the k3s cluster...")
-	// step.1 restart container  with oauth-webhook-file
+
 	k3sStartScript := []string{"run", "-d", fmt.Sprintf("--name=%s", utils.LocalKubernetesName),
 		"-p", fmt.Sprintf("%s:6443", kubernetesPort), "--privileged", "--restart=always", "-p", "30010:30010",
 		"--add-host", fmt.Sprintf("%s:%s", imageRepo, imageRepoIP),
@@ -200,54 +232,69 @@ func k3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubern
 		fmt.Sprintf("--kube-apiserver-arg=authentication-token-webhook-cache-ttl=%s", cacheTtl),
 		"--disable=servicelb,traefik,local-storage,metrics-server"}
 
-	err = econd.Run(k3sStartScript)
-	if err != nil {
-		return err
-	}
-	const lens = 2
-	time.Sleep(lens * time.Second)
+	return econd.Run(k3sStartScript)
+}
 
-	// step.6 Process kubeconfig to $HOME/.kube/config
+func processKubeconfig(hostIP, kubernetesPort string) (string, error) {
 	var result []byte
+	var err error
 	for i := 0; i < 5; i++ {
 		result, err = os.ReadFile("/etc/rancher/k3s/k3s.yaml")
 		if err != nil {
-			time.Sleep(lens * time.Second)
+			time.Sleep(2 * time.Second)
 			log.BKEFormat(log.WARN, "failed to get kubeconfig, retrying...")
 			continue
 		}
+		break
 	}
 	if len(result) == 0 {
-		return errors.New("failed to get /etc/rancher/k3s/k3s.yaml ")
+		return "", errors.New("failed to get /etc/rancher/k3s/k3s.yaml ")
 	}
-	home, _ := os.UserHomeDir()
-	_ = os.MkdirAll(fmt.Sprintf("%s/.kube", home), utils.DefaultDirPermission)
-	kubeconfigPath := fmt.Sprintf(fmt.Sprintf("%s/.kube/config", home))
-	kubeconfigContent := strings.Replace(string(result), "127.0.0.1:6443", fmt.Sprintf("%s:%s", hostIP, kubernetesPort), 1)
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", fmt.Errorf("failed to get user home directory: %v", err)
+	}
+
+	kubeDir := fmt.Sprintf("%s/.kube", home)
+	if err := os.MkdirAll(kubeDir, utils.DefaultDirPermission); err != nil {
+		return "", fmt.Errorf("failed to create .kube directory: %v", err)
+	}
+	kubeconfigPath := fmt.Sprintf("%s/.kube/config", home)
+	kubeconfigContent := strings.Replace(string(result), "127.0.0.1:6443",
+		fmt.Sprintf("%s:%s", hostIP, kubernetesPort), 1)
 	err = os.WriteFile(kubeconfigPath, []byte(kubeconfigContent), utils.SecureFilePermission)
 	if err != nil {
-		return err
+		return "", err
 	}
-	_ = os.Remove("/etc/rancher/k3s/k3s.yaml")
+	if err := os.Remove("/etc/rancher/k3s/k3s.yaml"); err != nil && !os.IsNotExist(err) {
+		log.BKEFormat(log.WARN, fmt.Sprintf("Failed to remove original k3s.yaml: %v", err))
+	}
 	err = os.WriteFile("/etc/rancher/k3s/k3s.yaml", []byte(kubeconfigContent), utils.DefaultFilePermission)
 	if err != nil {
-		log.BKEFormat(log.WARN, fmt.Sprintf("Failed to rename k3s.yaml, Please Run export KUBECONFIG=%s", kubeconfigPath))
+		log.BKEFormat(log.WARN, fmt.Sprintf("failed to rename k3s.yaml, Please Run export KUBECONFIG=%s", kubeconfigPath))
 	}
-	const len2 = 6
-	// step.7 Check whether K8S is accessible
+	return kubeconfigPath, nil
+}
+
+func waitForKubernetesReady(kubeconfigPath string) error {
 	log.BKEFormat(log.INFO, "waiting for the cluster to start...")
+	var err error
+	const len6 = 6
 	for i := 1; i < 10; i++ {
 		global.K8s, err = k8s.NewKubernetesClient(kubeconfigPath)
 		if err != nil {
-			time.Sleep(len2 * time.Second)
+			time.Sleep(len6 * time.Second)
 			continue
 		}
 		break
 	}
 	if global.K8s == nil {
-		return errors.New("Failed to connect to Kubernetes. ")
+		return errors.New("failed to connect to Kubernetes. ")
 	}
-	// step.8 wait node ready
+	return nil
+}
+
+func waitForClusterReady() error {
 	log.BKEFormat(log.INFO, "waiting for cluster Ready...")
 	clientset := global.K8s.GetClient()
 	const len3 = 3
@@ -268,7 +315,6 @@ func k3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubern
 		}
 		break
 	}
-
 	return nil
 }
 
