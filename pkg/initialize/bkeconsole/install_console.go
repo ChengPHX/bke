@@ -25,6 +25,8 @@ import (
 	"strings"
 	"time"
 
+	"gopkg.openfuyao.cn/bkecommon"
+	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
 	corev1 "k8s.io/api/core/v1"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/rand"
@@ -36,8 +38,6 @@ import (
 	"gopkg.openfuyao.cn/bkeadm/pkg/global"
 	"gopkg.openfuyao.cn/bkeadm/utils"
 	"gopkg.openfuyao.cn/bkeadm/utils/log"
-	"gopkg.openfuyao.cn/bkecommon"
-	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
 )
 
 var (
