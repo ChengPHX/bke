@@ -23,7 +23,20 @@ echo "registry is : ${REGISTRY}"
 BUSY_BOX_IMAGE="${REGISTRY}/busybox/busybox:1.36.1"
 BUSY_BOX_REPOSITORY="${REGISTRY}/busybox/busybox"
 ENABLE_HTTPS="true"
+
+# chart包拉取地址
 OPENFUYAO_REPO="${FUYAO_REPO}"
+
+# 检查是否是离线安装,修改chart包拉取的地址
+if [ "$OFFLINE_INSTALL" = "true" ]; then
+    echo "检测到离线安装模式，设置 OPENFUYAO_REPO 为 /bke/mount/charts"
+    OPENFUYAO_REPO="/bke/mount/charts"
+else
+    echo "在线安装模式，使用原有的 OPENFUYAO_REPO 值: ${OPENFUYAO_REPO}"
+fi
+
+BKE_FILE_PATH="/bke/mount/source_registry/files"
+
 OAUTH_CERTS_EXPIRATION_TIME="1752000h"
 
 #echo "REGISTRY: ${REGISTRY}"
@@ -36,7 +49,6 @@ case $ARCH in
     aarch64) ARCH="arm64";;
 esac
 
-BKE_FILE_PATH="/bke/mount/source_registry/files"
 
 function download_charts_with_retry() {
     local chart_name=$1
@@ -53,8 +65,8 @@ function download_charts_with_retry() {
         cd "${cur_path}" || fatal_log "Failed to change directory to ${cur_path}"
         return
     fi
-    info_log "Downloading ${chart_name} chart"
 
+    info_log "Downloading ${chart_name} chart"
     local attempts=0
     while [ $attempts -lt 3 ]; do
         helm fetch "${chart_name}" --repo "${OPENFUYAO_REPO}" --version "${chart_version}"
@@ -414,6 +426,7 @@ function install_ingress_nginx() {
     info_log "Start installing ingress-nginx"
     create_namespace "${INGRESS_NGINX_NAMESPACE}"
     create_ingress_nginx_tls_secret
+    sudo sed -i "s|${FUYAO_RGISTRY}|${REGISTRY}|g" ./resource/ingress-nginx/ingress-nginx.yaml
     kubectl create -f ./resource/ingress-nginx/ingress-nginx.yaml
     info_log "success install ingress-nginx"
 }
