@@ -359,8 +359,6 @@ func (op *Options) ensureConsoleAll() error {
 	if oc.Repo != "" {
 		repo = oc.Repo
 	}
-	//err := bkeconsole.DeployConsoleAll(oc.Repo, oc.RepoIP, op.HostIP, op.Domain, op.ImageRepoPort,
-	//	op.KubernetesPort, repo)
 	var sRestartConfig types.K3sRestartConfig
 	sRestartConfig = types.K3sRestartConfig{
 		OtherRepo:      oc.Repo,

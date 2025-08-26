@@ -167,7 +167,6 @@ func generateSecret() error {
 	return nil
 }
 
-// func k3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort string) error {
 func k3sRestart(config types.K3sRestartConfig) error {
 	// 暂停k3s  nerdctl rm -f kubernetes
 	log.BKEFormat(log.INFO, "Start to rm -f the local Kubernetes cluster...")
@@ -469,10 +468,7 @@ func waitAllConsolePodRunning() {
 	}
 }
 
-// DeployConsoleAll 部署installer相关的service和website服务
-//func DeployConsoleAll(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort,
-//	kubernetesPort string, repo string) error {
-
+// DeployConsoleAll 部署引导节点用户管理功能
 func DeployConsoleAll(RestartConfig types.K3sRestartConfig, repo string) error {
 
 	var err error
