@@ -19,7 +19,6 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
-	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure/k3s"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -39,6 +38,7 @@ import (
 	"gopkg.openfuyao.cn/bkeadm/pkg/executor/exec"
 	"gopkg.openfuyao.cn/bkeadm/pkg/executor/k8s"
 	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure/k3s"
 	"gopkg.openfuyao.cn/bkeadm/utils"
 	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
@@ -378,7 +378,6 @@ func deployOauthAndUser(otherRepo string, repo string) error {
 
 	executor := &exec.CommandExecutor{}
 	// 构建命令字符串
-
 	command := fmt.Sprintf("cd %s && export REPO='%s'", scriptDir, repo)
 
 	// 如果 otherRepo 为空（离线安装），添加额外的环境变量
