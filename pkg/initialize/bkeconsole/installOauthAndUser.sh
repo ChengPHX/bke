@@ -2,8 +2,13 @@
 source ./log.sh
 source ./consts.sh
 
+
+echo "online and offline Repository is : $REPO"
+REGISTRY="${REPO%/}"
+echo "registry is : ${REGISTRY}"
 #REGISTRY="${FUYAO_RGISTRY}"
 #REGISTRY="${REGISTRY%/}"
+
 BUSY_BOX_IMAGE="${REGISTRY}/busybox/busybox:1.36.1"
 BUSY_BOX_REPOSITORY="${REGISTRY}/busybox/busybox"
 ENABLE_HTTPS="true"
@@ -17,9 +22,6 @@ case $ARCH in
     aarch64) ARCH="arm64";;
 esac
 
-echo "online and offline Repository is : $REPO"
-REGISTRY=$REPO
-echo "registry is : ${REGISTRY}"
 
 function download_charts_with_retry() {
     local chart_name=$1
@@ -128,7 +130,9 @@ function install_oauth_server_disable_https() {
             --set images.kubectl.tag="${KUBECTL_OPENFUYAO_IMAGE_TAG}" \
             --set config.httpServerConfig.enableHttps=false \
             --set config.loginSessionConfig.signingKey="${signing_key}",config.loginSessionConfig.encryptionKey="${encryption_key}",config.oauthServerConfig.JWTPrivateKey="${jwt_private_key}" \
-            --set config.httpServerConfig.enableHttps=false
+            --set config.httpServerConfig.enableHttps=false \
+            --set config.loginSessionConfig.name="idpLogin_bke" \
+            --set config.loginSessionConfig.csrfCookieName="csrf_bke"
     else
         fatal_log "oauth_server chart not found"
     fi
@@ -147,8 +151,8 @@ function install_oauth_server_enable_https() {
             --set config.loginSessionConfig.signingKey="${signing_key}",config.loginSessionConfig.encryptionKey="${encryption_key}",config.oauthServerConfig.JWTPrivateKey="${jwt_private_key}" \
             --set config.httpServerConfig.enableHttps=true \
             --set-file config.httpServerConfig.tlsCert="./${FUYAO_CERTS_PATH}/${OAUTH_SERVER}/${OAUTH_SERVER}.crt",config.httpServerConfig.tlsKey="./${FUYAO_CERTS_PATH}/${OAUTH_SERVER}/${OAUTH_SERVER}.key",config.httpServerConfig.rootCA="./${FUYAO_CERTS_PATH}/ca.crt" \
-            --set loginSessionConfig.name="idpLogin_bke" \
-            --set loginSessionConfig.csrfCookieName="csrf_bke"
+            --set config.loginSessionConfig.name="idpLogin_bke" \
+            --set config.loginSessionConfig.csrfCookieName="csrf_bke"
     else
         fatal_log "oauth_server chart not found"
     fi

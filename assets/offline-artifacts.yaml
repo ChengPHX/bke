@@ -443,6 +443,12 @@ repos:
       - sourceRepo: harbor.openfuyao.com/openfuyao # 核心组件
         targetRepo: kubernetes
         images:
+          - name: bke-console-website
+            tag:
+              - latest
+          - name: bke-console-service
+            tag:
+              - latest
           - name: installer-website
             tag:
               - latest
@@ -698,5 +704,5 @@ charts:
       - installer-service-0.0.0-latest.tgz
       - installer-website-0.0.0-latest.tgz
       - harbor-1.11.4.tgz
-      - bkeconsole-website-0.0.0-latest.tgz
-      - bkeconsole-service-0.0.0-latest.tgz
+      - bke-console-website-0.0.0-latest.tgz
+      - bke-console-service-0.0.0-latest.tgz

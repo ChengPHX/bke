@@ -142,7 +142,7 @@ func deployConsole(repo string) error {
 
 	executor := &exec.CommandExecutor{}
 	output, err := executor.ExecuteCommandWithCombinedOutput("/bin/bash", "-c",
-		fmt.Sprintf("cd %s && export REPO=%s && chmod +x ./installConsole.sh && ./installConsole.sh &&"+
+		fmt.Sprintf("cd %s && export REPO='%s' && chmod +x ./installConsole.sh && ./installConsole.sh &&"+
 			"chmod -x ./installConsole.sh", scriptDir, repo))
 	if err != nil {
 		return fmt.Errorf("installConsole failed, output: %s, err: %w", output, err)

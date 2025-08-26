@@ -3,6 +3,9 @@
 source ./log.sh
 source ./consts.sh
 
+echo "online and offline Repository is : $REPO"
+REGISTRY="${REPO%/}"
+echo "registry is : ${REGISTRY}"
 #REGISTRY="${FUYAO_RGISTRY}"
 #REGISTRY="${REGISTRY%/}"   #移除最后的/. 如果有的话
 BUSY_BOX_IMAGE="${REGISTRY}/busybox/busybox:1.36.1"
@@ -13,10 +16,6 @@ OAUTH_CERTS_EXPIRATION_TIME="1752000h"
 
 #echo "REGISTRY: ${REGISTRY}"
 echo "BUSY_BOX_IMAGE: ${BUSY_BOX_IMAGE}"
-
-echo "online and offline Repository is : $REPO"
-REGISTRY=$REPO
-echo "registry is : ${REGISTRY}"
 
 OS=$(echo `uname`|tr '[:upper:]' '[:lower:]')
 ARCH=$(uname -m)
