@@ -21,6 +21,7 @@ import (
 	configsource "gopkg.openfuyao.cn/bkecommon/source"
 
 	"gopkg.openfuyao.cn/bkeadm/pkg/cluster"
+	"gopkg.openfuyao.cn/bkeadm/pkg/common/types"
 	"gopkg.openfuyao.cn/bkeadm/pkg/config"
 	econd "gopkg.openfuyao.cn/bkeadm/pkg/executor/containerd"
 	"gopkg.openfuyao.cn/bkeadm/pkg/global"
@@ -353,16 +354,6 @@ func (op *Options) ensureClusterAPI() error {
 	return nil
 }
 
-// K3sRestartConfig 包含重启 K3s 所需的所有配置参数
-type K3sRestartConfig struct {
-	OtherRepo      string
-	OtherRepoIp    string
-	HostIP         string
-	ImageRepo      string
-	ImageRepoPort  string
-	KubernetesPort string
-}
-
 func (op *Options) ensureConsoleAll() error {
 	repo := fmt.Sprintf("%s:%s/%s/", op.Domain, "443", bkecommon.ImageRegistryKubernetes)
 	if oc.Repo != "" {
@@ -370,8 +361,8 @@ func (op *Options) ensureConsoleAll() error {
 	}
 	//err := bkeconsole.DeployConsoleAll(oc.Repo, oc.RepoIP, op.HostIP, op.Domain, op.ImageRepoPort,
 	//	op.KubernetesPort, repo)
-	var config K3sRestartConfig
-	config = K3sRestartConfig{
+	var sRestartConfig types.K3sRestartConfig
+	sRestartConfig = types.K3sRestartConfig{
 		OtherRepo:      oc.Repo,
 		OtherRepoIp:    oc.RepoIP,
 		HostIP:         op.HostIP,
@@ -380,7 +371,7 @@ func (op *Options) ensureConsoleAll() error {
 		KubernetesPort: op.KubernetesPort,
 	}
 
-	err := bkeconsole.DeployConsoleAll(config, repo)
+	err := bkeconsole.DeployConsoleAll(sRestartConfig, repo)
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to deloy console %s", err.Error()))
 		return err

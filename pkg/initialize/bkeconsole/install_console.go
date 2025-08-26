@@ -19,7 +19,6 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
-	"gopkg.openfuyao.cn/bkeadm/pkg/initialize"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -34,6 +33,7 @@ import (
 	"k8s.io/apimachinery/pkg/util/rand"
 	"k8s.io/client-go/kubernetes"
 
+	"gopkg.openfuyao.cn/bkeadm/pkg/common/types"
 	econd "gopkg.openfuyao.cn/bkeadm/pkg/executor/containerd"
 	"gopkg.openfuyao.cn/bkeadm/pkg/executor/exec"
 	"gopkg.openfuyao.cn/bkeadm/pkg/executor/k8s"
@@ -168,7 +168,7 @@ func generateSecret() error {
 }
 
 // func k3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort string) error {
-func k3sRestart(config initialize.K3sRestartConfig) error {
+func k3sRestart(config types.K3sRestartConfig) error {
 	// 暂停k3s  nerdctl rm -f kubernetes
 	log.BKEFormat(log.INFO, "Start to rm -f the local Kubernetes cluster...")
 	k3sStopScript := []string{"rm", "-f", fmt.Sprintf("%s", k3sName)}
@@ -473,7 +473,7 @@ func waitAllConsolePodRunning() {
 //func DeployConsoleAll(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort,
 //	kubernetesPort string, repo string) error {
 
-func DeployConsoleAll(RestartConfig initialize.K3sRestartConfig, repo string) error {
+func DeployConsoleAll(RestartConfig types.K3sRestartConfig, repo string) error {
 
 	var err error
 	if global.K8s == nil {
