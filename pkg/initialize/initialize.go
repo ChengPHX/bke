@@ -21,14 +21,15 @@ import (
 	configsource "gopkg.openfuyao.cn/bkecommon/source"
 
 	"gopkg.openfuyao.cn/bkeadm/pkg/cluster"
+	"gopkg.openfuyao.cn/bkeadm/pkg/common/types"
 	"gopkg.openfuyao.cn/bkeadm/pkg/config"
 	econd "gopkg.openfuyao.cn/bkeadm/pkg/executor/containerd"
 	"gopkg.openfuyao.cn/bkeadm/pkg/global"
 	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/bkeagent"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/bkeconfig"
+	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/bkeconsole"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/clusterapi"
-	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/installer"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/repository"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/syscompat"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/timezone"
@@ -90,11 +91,12 @@ func (op *Options) Initialize() {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to start cluster API, %s", err.Error()))
 		return
 	}
-	err = op.ensureInstaller()
+	err = op.ensureConsoleAll()
 	if err != nil {
-		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to start installer, %s", err.Error()))
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to start Console, %s", err.Error()))
 		return
 	}
+
 	// Generating the Cluster Configuration
 	// Generating a Configuration File
 	err = op.generateClusterConfigMap()
@@ -352,17 +354,27 @@ func (op *Options) ensureClusterAPI() error {
 	return nil
 }
 
-func (op *Options) ensureInstaller() error {
+func (op *Options) ensureConsoleAll() error {
 	repo := fmt.Sprintf("%s:%s/%s/", op.Domain, "443", bkecommon.ImageRegistryKubernetes)
 	if oc.Repo != "" {
 		repo = oc.Repo
 	}
-	err := installer.DeployInstaller(repo, op.ClusterAPI)
+	var sRestartConfig types.K3sRestartConfig
+	sRestartConfig = types.K3sRestartConfig{
+		OtherRepo:      oc.Repo,
+		OtherRepoIp:    oc.RepoIP,
+		HostIP:         op.HostIP,
+		ImageRepo:      op.Domain,
+		ImageRepoPort:  op.ImageRepoPort,
+		KubernetesPort: op.KubernetesPort,
+	}
+
+	err := bkeconsole.DeployConsoleAll(sRestartConfig, repo)
 	if err != nil {
-		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to deploy installer %s", err.Error()))
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to deloy console %s", err.Error()))
 		return err
 	}
-	log.BKEFormat(log.INFO, "The installer deployment is complete")
+	log.BKEFormat(log.INFO, "The bke console deployment is complete")
 	return nil
 }
 
