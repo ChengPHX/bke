@@ -353,13 +353,34 @@ func (op *Options) ensureClusterAPI() error {
 	return nil
 }
 
+// K3sRestartConfig 包含重启 K3s 所需的所有配置参数
+type K3sRestartConfig struct {
+	OtherRepo      string
+	OtherRepoIp    string
+	HostIP         string
+	ImageRepo      string
+	ImageRepoPort  string
+	KubernetesPort string
+}
+
 func (op *Options) ensureConsoleAll() error {
 	repo := fmt.Sprintf("%s:%s/%s/", op.Domain, "443", bkecommon.ImageRegistryKubernetes)
 	if oc.Repo != "" {
 		repo = oc.Repo
 	}
-	err := bkeconsole.DeployConsoleAll(oc.Repo, oc.RepoIP, op.HostIP, op.Domain, op.ImageRepoPort,
-		op.KubernetesPort, repo)
+	//err := bkeconsole.DeployConsoleAll(oc.Repo, oc.RepoIP, op.HostIP, op.Domain, op.ImageRepoPort,
+	//	op.KubernetesPort, repo)
+	var config K3sRestartConfig
+	config = K3sRestartConfig{
+		OtherRepo:      oc.Repo,
+		OtherRepoIp:    oc.RepoIP,
+		HostIP:         op.HostIP,
+		ImageRepo:      op.Domain,
+		ImageRepoPort:  op.ImageRepoPort,
+		KubernetesPort: op.KubernetesPort,
+	}
+
+	err := bkeconsole.DeployConsoleAll(config, repo)
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to deloy console %s", err.Error()))
 		return err

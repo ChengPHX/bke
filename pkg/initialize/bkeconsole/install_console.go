@@ -19,6 +19,7 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
+	"gopkg.openfuyao.cn/bkeadm/pkg/initialize"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -166,7 +167,8 @@ func generateSecret() error {
 	return nil
 }
 
-func k3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort string) error {
+// func k3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort string) error {
+func k3sRestart(config initialize.K3sRestartConfig) error {
 	// 暂停k3s  nerdctl rm -f kubernetes
 	log.BKEFormat(log.INFO, "Start to rm -f the local Kubernetes cluster...")
 	k3sStopScript := []string{"rm", "-f", fmt.Sprintf("%s", k3sName)}
@@ -177,21 +179,21 @@ func k3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubern
 	}
 	log.BKEFormat(log.INFO, "stop the local k3s cluster success")
 
-	if otherRepo != "" {
-		k3sImage = fmt.Sprintf("%s%s", otherRepo, k3sImage)
-		k3sPause = fmt.Sprintf("%s%s", otherRepo, k3sPause)
+	if config.OtherRepo != "" {
+		k3sImage = fmt.Sprintf("%s%s", config.OtherRepo, k3sImage)
+		k3sPause = fmt.Sprintf("%s%s", config.OtherRepo, k3sPause)
 	} else {
-		k3sImage = fmt.Sprintf("0.0.0.0:%s/%s/%s", imageRepoPort, bkecommon.ImageRegistryKubernetes, k3sImage)
-		k3sPause = fmt.Sprintf("%s:443/%s/%s", imageRepo, bkecommon.ImageRegistryKubernetes, k3sPause)
+		k3sImage = fmt.Sprintf("0.0.0.0:%s/%s/%s", config.ImageRepoPort, bkecommon.ImageRegistryKubernetes, k3sImage)
+		k3sPause = fmt.Sprintf("%s:443/%s/%s", config.ImageRepo, bkecommon.ImageRegistryKubernetes, k3sPause)
 	}
 	err = econd.EnsureImageExists(k3sImage)
 	if err != nil {
 		return err
 	}
 	// step.0 Gets the mirror repository address
-	imageRepoIP := hostIP
-	if otherRepo != "" && strings.Contains(otherRepo, configinit.DefaultImageRepo) {
-		imageRepoIP = otherRepoIp
+	imageRepoIP := config.HostIP
+	if config.OtherRepo != "" && strings.Contains(config.OtherRepo, configinit.DefaultImageRepo) {
+		imageRepoIP = config.OtherRepoIp
 	} else {
 		imageRepoInfo, err := econd.ContainerInspect(utils.LocalImageRegistryName)
 		if err == nil && len(imageRepoInfo.Id) > 0 {
@@ -199,13 +201,13 @@ func k3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubern
 		}
 	}
 	// restart container  with oauth-webhook-file
-	if err := startK3sContainer(hostIP, imageRepo, imageRepoIP, kubernetesPort); err != nil {
+	if err := startK3sContainer(config.HostIP, config.ImageRepo, imageRepoIP, config.KubernetesPort); err != nil {
 		return err
 	}
 	const len2 = 2
 	time.Sleep(len2 * time.Second)
 	// step.6 Process kubeconfig to $HOME/.kube/config
-	kubeconfigPath, err := processKubeconfig(hostIP, kubernetesPort)
+	kubeconfigPath, err := processKubeconfig(config.HostIP, config.KubernetesPort)
 	if err != nil {
 		return err
 	}
@@ -468,8 +470,11 @@ func waitAllConsolePodRunning() {
 }
 
 // DeployConsoleAll 部署installer相关的service和website服务
-func DeployConsoleAll(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort,
-	kubernetesPort string, repo string) error {
+//func DeployConsoleAll(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort,
+//	kubernetesPort string, repo string) error {
+
+func DeployConsoleAll(RestartConfig initialize.K3sRestartConfig, repo string) error {
+
 	var err error
 	if global.K8s == nil {
 		global.K8s, err = k8s.NewKubernetesClient("")
@@ -491,7 +496,7 @@ func DeployConsoleAll(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort,
 	}
 	log.BKEFormat(log.INFO, "GenerateSecret success")
 
-	err = k3sRestart(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort) //  k3s重启
+	err = k3sRestart(RestartConfig) //  k3s重启
 	if err != nil {
 		return err
 	}
