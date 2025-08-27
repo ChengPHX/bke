@@ -42,6 +42,8 @@ var (
 const (
 	// DefaultK3sDataDir k3s证书相关数据路径
 	DefaultK3sDataDir = "/var/lib/rancher/k3s"
+	waitInterval      = 5   // 每次检查的间隔（5秒）
+	waitTimeout       = 300 // 总超时时间（5分钟）
 )
 
 func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort string) error {
@@ -201,22 +203,50 @@ func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepo
 }
 
 func ModK3sCorednsImage(otherRepo, imageRepo string) error {
-	if isKubernetesAvailable() {
-		log.BKEFormat(log.INFO, "A kubernetes cluster already exists.")
-		return nil
+	log.BKEFormat(log.INFO, fmt.Sprintf("等待 coredns 就绪（超时%d秒，每%d秒检查一次）", waitTimeout, waitInterval))
+	startTime := time.Now()
+	cmdExecutor := exec.CommandExecutor{} // 复用命令执行器
+	for {
+		// 1. 检查coredns Deployment是否存在且就绪
+		checkCmd := []string{
+			"exec", utils.LocalKubernetesName, "kubectl",
+			"-n", "kube-system",
+			"get", "deployment/coredns",
+			"-o", `jsonpath='{.status.conditions[?(@.type=="Available")].status}'`, // 只取Available状态
+			"--ignore-not-found", // 不存在时不报错
+		}
+		output, err := cmdExecutor.ExecuteCommandWithCombinedOutput(utils.NerdCtl, checkCmd...)
+		outputStr := strings.Trim(string(output), "'") // 去除jsonpath返回的单引号
+		// 2. 判断是否满足条件：输出为"True"表示存在且就绪,
+		if outputStr == "True" {
+			log.BKEFormat(log.INFO, fmt.Sprintf("coredns 已就绪（耗时：%v）", time.Since(startTime).Round(time.Second)))
+			break
+		}
+		// 3. 判断是否超时
+		if time.Since(startTime) >= time.Duration(waitTimeout)*time.Second {
+			errMsg := fmt.Sprintf("等待超时（%ds）：coredns仍未就绪，检查输出：%s，错误：%v",
+				waitTimeout, outputStr, err)
+			log.BKEFormat(log.ERROR, errMsg)
+			return fmt.Errorf(errMsg)
+		}
+		// 4. 未满足条件且未超时，继续等待
+		log.BKEFormat(log.INFO, fmt.Sprintf("coredns 未就绪（当前状态：%s），继续等待...", outputStr))
+		time.Sleep(time.Duration(waitInterval) * time.Second)
 	}
 	if otherRepo != "" {
 		k3sCoredns = fmt.Sprintf("%s%s", "docker.io/rancher/", k3sCoredns)
 	} else {
 		k3sCoredns = fmt.Sprintf("%s:443/%s/%s", imageRepo, bkecommon.ImageRegistryKubernetes, "kubernetes/coredns:v1.10.1")
 	}
-
 	// Modify coredns images
 	k3sModCorednsImageScript := []string{"exec", utils.LocalKubernetesName, "kubectl",
 		"-n", "kube-system", "set", "image", "deployment/coredns", fmt.Sprintf("coredns=%s", k3sCoredns)}
-	err := econd.Run(k3sModCorednsImageScript)
+	log.BKEFormat(log.INFO, fmt.Sprintf("生成的 coredns 镜像地址: %s", k3sCoredns))
+	var cmd2 = exec.CommandExecutor{}
+	output, err := cmd2.ExecuteCommandWithCombinedOutput(utils.NerdCtl, k3sModCorednsImageScript...)
 	if err != nil {
-		log.BKEFormat(log.INFO, fmt.Sprintf("mod k3s coredns err: %v", err))
+		log.BKEFormat(log.ERROR, fmt.Sprintf("执行命令失败: %v, 命令: %v, 输出: %s",
+			err, k3sModCorednsImageScript, string(output)))
 		return err
 	}
 	log.BKEFormat(log.INFO, "mod k3s coredns image tag succeeded")

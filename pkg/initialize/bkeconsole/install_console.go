@@ -38,6 +38,7 @@ import (
 	"gopkg.openfuyao.cn/bkeadm/pkg/executor/exec"
 	"gopkg.openfuyao.cn/bkeadm/pkg/executor/k8s"
 	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure/k3s"
 	"gopkg.openfuyao.cn/bkeadm/utils"
 	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
@@ -115,7 +116,8 @@ func writeToDir(dir string, script string, scriptFile string) error {
 	return nil
 }
 
-func deployConsole(repo string) error {
+// hostIP是引导节点ip
+func deployConsole(otherRepo string, hostIP string, repo string) error {
 	if !utils.Exists(resourceDir) {
 		err := os.MkdirAll(resourceDir, utils.DefaultDirPermission)
 		if err != nil {
@@ -142,9 +144,20 @@ func deployConsole(repo string) error {
 	}
 
 	executor := &exec.CommandExecutor{}
-	output, err := executor.ExecuteCommandWithCombinedOutput("/bin/bash", "-c",
-		fmt.Sprintf("cd %s && export REPO='%s' && chmod +x ./installConsole.sh && ./installConsole.sh &&"+
-			"chmod -x ./installConsole.sh", scriptDir, repo))
+
+	// 构建命令字符串
+	command := fmt.Sprintf("cd %s && export REPO='%s'", scriptDir, repo)
+
+	// 如果 otherRepo 为空（离线安装），添加额外的环境变量
+	if otherRepo == "" {
+		command += " && export OFFLINE_INSTALL='true'"
+		command += fmt.Sprintf(" && export HOST_IP='%s'", hostIP)
+	}
+
+	// 添加脚本执行部分
+	command += " && chmod +x ./installConsole.sh && ./installConsole.sh && chmod -x ./installConsole.sh"
+
+	output, err := executor.ExecuteCommandWithCombinedOutput("/bin/bash", "-c", command)
 	if err != nil {
 		return fmt.Errorf("installConsole failed, output: %s, err: %w", output, err)
 	}
@@ -359,16 +372,26 @@ func waitForClusterReady() error {
 	return nil
 }
 
-func deployOauthAndUser(repo string) error {
+func deployOauthAndUser(otherRepo string, hostIP string, repo string) error {
 	err := writeToDir(scriptDir, "installOauthAndUser.sh", installOauthAndUserScript)
 	if err != nil {
 		return fmt.Errorf("write installOauthAndUser.sh failed: %w", err)
 	}
 
 	executor := &exec.CommandExecutor{}
-	output, err := executor.ExecuteCommandWithCombinedOutput("/bin/bash", "-c",
-		fmt.Sprintf("cd %s && export REPO=%s && chmod +x ./installOauthAndUser.sh && ./installOauthAndUser.sh &&"+
-			"chmod -x ./installOauthAndUser.sh", scriptDir, repo))
+	// 构建命令字符串
+	command := fmt.Sprintf("cd %s && export REPO='%s'", scriptDir, repo)
+
+	// 如果 otherRepo 为空（离线安装），添加额外的环境变量
+	if otherRepo == "" {
+		command += " && export OFFLINE_INSTALL='true'"
+		command += fmt.Sprintf(" && export HOST_IP='%s'", hostIP)
+	}
+
+	// 添加脚本执行部分
+	command += " && chmod +x ./installOauthAndUser.sh && ./installOauthAndUser.sh && chmod -x ./installOauthAndUser.sh"
+
+	output, err := executor.ExecuteCommandWithCombinedOutput("/bin/bash", "-c", command)
 	if err != nil {
 		return fmt.Errorf("generateSecret failed, output: %s, err: %w", output, err)
 	}
@@ -479,7 +502,7 @@ func DeployConsoleAll(RestartConfig types.K3sRestartConfig, repo string) error {
 		}
 	}
 
-	err = deployConsole(repo) // 部署console相关pod
+	err = deployConsole(RestartConfig.OtherRepo, RestartConfig.HostIP, repo) // 部署console相关pod
 	if err != nil {
 		return err
 	}
@@ -498,7 +521,15 @@ func DeployConsoleAll(RestartConfig types.K3sRestartConfig, repo string) error {
 	}
 	log.BKEFormat(log.INFO, "K3sRestart success")
 
-	err = deployOauthAndUser(repo) // 安装oauth 和  user-management    3个pod
+	// 修改coredns拉取镜像地址
+	err = k3s.ModK3sCorednsImage(RestartConfig.OtherRepo, RestartConfig.ImageRepo)
+	if err != nil {
+		log.BKEFormat(log.INFO, "mod k3s coredns image tag failed")
+		return err
+	}
+	log.BKEFormat(log.INFO, "mod k3s coredns image tag success again")
+
+	err = deployOauthAndUser(RestartConfig.OtherRepo, RestartConfig.HostIP, repo) // 安装oauth 和  user-management    3个pod
 	if err != nil {
 		return err
 	}

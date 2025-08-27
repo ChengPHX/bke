@@ -24,9 +24,18 @@ echo "registry is : ${REGISTRY}"
 
 BUSY_BOX_IMAGE="${REGISTRY}/busybox/busybox:1.36.1"
 BUSY_BOX_REPOSITORY="${REGISTRY}/busybox/busybox"
+OAUTH_CERTS_EXPIRATION_TIME="1752000h"
 ENABLE_HTTPS="true"
 OPENFUYAO_REPO="${FUYAO_REPO}"
-OAUTH_CERTS_EXPIRATION_TIME="1752000h"
+
+echo "init node is : $HOST_IP"
+# 检查是否是离线安装,修改chart包拉取的地址
+if [ "$OFFLINE_INSTALL" = "true" ]; then
+    echo "检测到离线安装模式，设置 OPENFUYAO_REPO 为 http://引导节点：38080"
+    OPENFUYAO_REPO="http://${HOST_IP}:38080"
+else
+    echo "在线安装模式，使用原有的 OPENFUYAO_REPO 值: ${OPENFUYAO_REPO}"
+fi
 
 OS=$(echo `uname`|tr '[:upper:]' '[:lower:]')
 ARCH=$(uname -m)
