@@ -116,7 +116,8 @@ func writeToDir(dir string, script string, scriptFile string) error {
 	return nil
 }
 
-func deployConsole(otherRepo string, repo string) error {
+// hostIP是引导节点ip
+func deployConsole(otherRepo string, hostIP string, repo string) error {
 	if !utils.Exists(resourceDir) {
 		err := os.MkdirAll(resourceDir, utils.DefaultDirPermission)
 		if err != nil {
@@ -150,6 +151,7 @@ func deployConsole(otherRepo string, repo string) error {
 	// 如果 otherRepo 为空（离线安装），添加额外的环境变量
 	if otherRepo == "" {
 		command += " && export OFFLINE_INSTALL='true'"
+		command += fmt.Sprintf(" && export HOST_IP='%s'", hostIP)
 	}
 
 	// 添加脚本执行部分
@@ -370,7 +372,7 @@ func waitForClusterReady() error {
 	return nil
 }
 
-func deployOauthAndUser(otherRepo string, repo string) error {
+func deployOauthAndUser(otherRepo string, hostIP string, repo string) error {
 	err := writeToDir(scriptDir, "installOauthAndUser.sh", installOauthAndUserScript)
 	if err != nil {
 		return fmt.Errorf("write installOauthAndUser.sh failed: %w", err)
@@ -383,6 +385,7 @@ func deployOauthAndUser(otherRepo string, repo string) error {
 	// 如果 otherRepo 为空（离线安装），添加额外的环境变量
 	if otherRepo == "" {
 		command += " && export OFFLINE_INSTALL='true'"
+		command += fmt.Sprintf(" && export HOST_IP ='%s'", hostIP)
 	}
 
 	// 添加脚本执行部分
@@ -499,7 +502,7 @@ func DeployConsoleAll(RestartConfig types.K3sRestartConfig, repo string) error {
 		}
 	}
 
-	err = deployConsole(RestartConfig.OtherRepo, repo) // 部署console相关pod
+	err = deployConsole(RestartConfig.OtherRepo, RestartConfig.HostIP, repo) // 部署console相关pod
 	if err != nil {
 		return err
 	}
@@ -524,7 +527,7 @@ func DeployConsoleAll(RestartConfig types.K3sRestartConfig, repo string) error {
 		return err
 	}
 
-	err = deployOauthAndUser(RestartConfig.OtherRepo, repo) // 安装oauth 和  user-management    3个pod
+	err = deployOauthAndUser(RestartConfig.OtherRepo, RestartConfig.HostIP, repo) // 安装oauth 和  user-management    3个pod
 	if err != nil {
 		return err
 	}

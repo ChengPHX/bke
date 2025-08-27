@@ -27,10 +27,11 @@ ENABLE_HTTPS="true"
 # chart包拉取地址
 OPENFUYAO_REPO="${FUYAO_REPO}"
 
+echo "init node is : $HOST_IP"
 # 检查是否是离线安装,修改chart包拉取的地址
 if [ "$OFFLINE_INSTALL" = "true" ]; then
-    echo "检测到离线安装模式，设置 OPENFUYAO_REPO 为 /bke/mount/charts"
-    OPENFUYAO_REPO="/bke/mount/charts"
+    echo "检测到离线安装模式，设置 OPENFUYAO_REPO 为 http://引导节点：38080"
+    OPENFUYAO_REPO="http://${HOST_IP}:38080"
 else
     echo "在线安装模式，使用原有的 OPENFUYAO_REPO 值: ${OPENFUYAO_REPO}"
 fi
