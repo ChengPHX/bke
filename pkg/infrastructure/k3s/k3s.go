@@ -201,10 +201,6 @@ func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepo
 }
 
 func ModK3sCorednsImage(otherRepo, imageRepo string) error {
-	if isKubernetesAvailable() {
-		log.BKEFormat(log.INFO, "A kubernetes cluster already exists.")
-		return nil
-	}
 	if otherRepo != "" {
 		k3sCoredns = fmt.Sprintf("%s%s", "docker.io/rancher/", k3sCoredns)
 	} else {

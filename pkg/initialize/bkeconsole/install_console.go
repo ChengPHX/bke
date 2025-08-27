@@ -385,7 +385,7 @@ func deployOauthAndUser(otherRepo string, hostIP string, repo string) error {
 	// 如果 otherRepo 为空（离线安装），添加额外的环境变量
 	if otherRepo == "" {
 		command += " && export OFFLINE_INSTALL='true'"
-		command += fmt.Sprintf(" && export HOST_IP ='%s'", hostIP)
+		command += fmt.Sprintf(" && export HOST_IP='%s'", hostIP)
 	}
 
 	// 添加脚本执行部分
