@@ -524,8 +524,10 @@ func DeployConsoleAll(RestartConfig types.K3sRestartConfig, repo string) error {
 	// 修改coredns拉取镜像地址
 	err = k3s.ModK3sCorednsImage(RestartConfig.OtherRepo, RestartConfig.ImageRepo)
 	if err != nil {
+		log.BKEFormat(log.INFO, "mod k3s coredns image tag failed")
 		return err
 	}
+	log.BKEFormat(log.INFO, "mod k3s coredns image tag success again")
 
 	err = deployOauthAndUser(RestartConfig.OtherRepo, RestartConfig.HostIP, repo) // 安装oauth 和  user-management    3个pod
 	if err != nil {

@@ -210,9 +210,33 @@ func ModK3sCorednsImage(otherRepo, imageRepo string) error {
 	// Modify coredns images
 	k3sModCorednsImageScript := []string{"exec", utils.LocalKubernetesName, "kubectl",
 		"-n", "kube-system", "set", "image", "deployment/coredns", fmt.Sprintf("coredns=%s", k3sCoredns)}
-	err := econd.Run(k3sModCorednsImageScript)
+	log.BKEFormat(log.INFO, fmt.Sprintf("生成的 coredns 镜像地址: %s", k3sCoredns))
+
+	// 构造kubectl wait 命令：等待 coredns Deployment 就绪，超时 5 分钟（300秒）
+	waitCmd := []string{
+		"exec", utils.LocalKubernetesName, "kubectl",
+		"-n", "kube-system",
+		"wait", "deployment/coredns",
+		"--for=condition=Available=True",
+		"--timeout=300s",
+	}
+
+	var cmd = exec.CommandExecutor{}
+	waitOutput, waitErr := cmd.ExecuteCommandWithCombinedOutput(utils.NerdCtl, waitCmd...)
+	if waitErr != nil {
+		// 等待超时或失败，返回明确错误（含命令输出）
+		errMsg := fmt.Sprintf("等待 coredns Deployment 就绪失败: %v, 命令输出: %s", waitErr, string(waitOutput))
+		log.BKEFormat(log.ERROR, errMsg)
+		return fmt.Errorf(errMsg)
+	}
+	log.BKEFormat(log.INFO, fmt.Sprintf("coredns Deployment 已就绪，等待命令输出: %s", string(waitOutput)))
+
+	var cmd2 = exec.CommandExecutor{}
+	output, err := cmd2.ExecuteCommandWithCombinedOutput(utils.NerdCtl, k3sModCorednsImageScript...)
+
 	if err != nil {
-		log.BKEFormat(log.INFO, fmt.Sprintf("mod k3s coredns err: %v", err))
+		log.BKEFormat(log.ERROR, fmt.Sprintf("执行命令失败: %v, 命令: %v, 输出: %s",
+			err, k3sModCorednsImageScript, string(output)))
 		return err
 	}
 	log.BKEFormat(log.INFO, "mod k3s coredns image tag succeeded")
