@@ -212,7 +212,7 @@ func ModK3sCorednsImage(otherRepo, imageRepo string) error {
 			"exec", utils.LocalKubernetesName, "kubectl",
 			"-n", "kube-system",
 			"get", "deployment/coredns",
-			"-o", "jsonpath='{.status.conditions[?(@.type==\"Available\")].status}'", // 只取Available状态
+			"-o", `jsonpath='{.status.conditions[?(@.type=="Available")].status}'`, // 只取Available状态
 			"--ignore-not-found", // 不存在时不报错
 		}
 		output, err := cmdExecutor.ExecuteCommandWithCombinedOutput(utils.NerdCtl, checkCmd...)
