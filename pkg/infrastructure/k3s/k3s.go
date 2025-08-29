@@ -36,7 +36,7 @@ var (
 	k3sCertScript string
 	k3sImage      = utils.DefaultLocalK3sRegistry
 	k3sPause      = utils.DefaultK3sPause
-	k3sCoredns    = utils.DefaultK3sCorednsPause
+	k3sCoredns    string
 )
 
 const (
@@ -234,7 +234,7 @@ func ModK3sCorednsImage(otherRepo, imageRepo string) error {
 		time.Sleep(time.Duration(waitInterval) * time.Second)
 	}
 	if otherRepo != "" {
-		k3sCoredns = fmt.Sprintf("%s%s", "docker.io/rancher/", k3sCoredns)
+		k3sCoredns = fmt.Sprintf("%s%s", "docker.io/rancher/", utils.DefaultK3sCorednsPause)
 	} else {
 		k3sCoredns = fmt.Sprintf("%s:443/%s/%s", imageRepo, bkecommon.ImageRegistryKubernetes, "kubernetes/coredns:v1.10.1")
 	}
