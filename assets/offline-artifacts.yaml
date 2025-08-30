@@ -261,12 +261,19 @@ repos:
           - name: volcanosh/vc-scheduler
             tag:
               - v1.9.0
+      - sourceRepo: registry.k8s.io
+        targetRepo: /
+        images:
+          - name: nfd/node-feature-discovery
+            tag:
+              - v0.17.3
       - sourceRepo: docker.io
         targetRepo: library
         images:
           - name: busybox
             tag:
               - 1.36.1
+              - 1.35.1
   - architecture: # openfuyao logging 扩展组件
       - amd64
       - arm64
