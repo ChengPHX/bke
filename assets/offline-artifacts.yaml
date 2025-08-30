@@ -273,7 +273,7 @@ repos:
           - name: busybox
             tag:
               - 1.36.1
-              - 1.35.1
+              - 1.35
   - architecture: # openfuyao logging 扩展组件
       - amd64
       - arm64
