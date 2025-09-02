@@ -18,22 +18,18 @@ repos:
 rpms:
 debs: []
 files:
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/v1.28.8/bin/linux/arm64/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/arm64/
     files:
-      - kubectl-v1.29.1-arm64
-      - kubectl-v1.28.8-arm64
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/v1.28.8/bin/linux/amd64/
+      - kubectl-v1.33.1-arm64
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/amd64/
     files:
-      - kubectl-v1.29.1-amd64
-      - kubectl-v1.28.8-amd64
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/v1.28.8/bin/linux/amd64/
+      - kubectl-v1.33.1-amd64
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/arm64/
     files:
-      - kubelet-v1.28.8-amd64
-      - kubelet-v1.29.1-amd64
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/v1.28.8/bin/linux/arm64/
+      - kubelet-v1.33.1-arm64
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/amd64/
     files:
-      - kubelet-v1.28.8-arm64
-      - kubelet-v1.29.1-arm64
+      - kubelet-v1.33.1-amd64
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v1.7.14-bke/
     files:
       - containerd-1.7.14-linux-amd64.tar.gz
