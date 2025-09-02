@@ -54,12 +54,18 @@ repos:
           - name: kube-controller-manager
             tag:
               - v1.33.1
+          - name: kube-scheduler
+            tag:
+              - v1.33.1
           - name: kube-proxy
             tag:
               - v1.33.1
           - name: etcd
             tag:
               - v3.5.21
+          - name: pause
+            tag:
+              - 3.9
       - sourceRepo: harbor.openfuyao.com/openfuyao/keepalived # keepalived 组件
         targetRepo: kubernetes/keepalived
         images:
