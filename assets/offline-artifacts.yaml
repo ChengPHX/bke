@@ -42,39 +42,24 @@ repos:
           - name: coredns
             tag:
               - v1.10.1
-          - name: etcd
-            tag:
-              - 3.5.6-0
-              - 3.5.12-0
-          - name: kube-apiserver
-            tag:
-              - v1.29.1
-              - v1.28.8
-          - name: kube-controller-manager
-            tag:
-              - v1.29.1
-              - v1.28.8
-          - name: kube-scheduler
-            tag:
-              - v1.29.1
-              - v1.28.8
-          - name: kube-proxy
-            tag:
-              - v1.29.1
-              - v1.28.8
           - name: pause
             tag:
               - 3.9
       - sourceRepo: harbor.openfuyao.com/openfuyao/
         targetRepo: kubernetes
         images:
-          - name: pause
+          - name: kube-apiserver
             tag:
-              - 3.9
+              - v1.33.1
+          - name: kube-controller-manager
+            tag:
+              - v1.33.1
           - name: kube-proxy
             tag:
-              - v1.29.1
-              - v1.28.8
+              - v1.33.1
+          - name: etcd
+            tag:
+              - v3.5.21
       - sourceRepo: harbor.openfuyao.com/openfuyao/keepalived # keepalived 组件
         targetRepo: kubernetes/keepalived
         images:
@@ -624,22 +609,18 @@ repos:
 rpms:
 debs: []
 files:
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/v1.28.8/bin/linux/arm64/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/arm64/
     files:
-      - kubectl-v1.29.1-arm64
-      - kubectl-v1.28.8-arm64
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/v1.28.8/bin/linux/amd64/
+      - kubectl-v1.33.1-arm64
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/amd64/
     files:
-      - kubectl-v1.29.1-amd64
-      - kubectl-v1.28.8-amd64
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/v1.28.8/bin/linux/amd64/
+      - kubectl-v1.33.1-amd64
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/arm64/
     files:
-      - kubelet-v1.28.8-amd64
-      - kubelet-v1.29.1-amd64
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/v1.28.8/bin/linux/arm64/
+      - kubelet-v1.33.1-arm64
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/amd64/
     files:
-      - kubelet-v1.28.8-arm64
-      - kubelet-v1.29.1-arm64
+      - kubelet-v1.33.1-amd64
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v1.7.14-bke/
     files:
       - containerd-1.7.14-linux-amd64.tar.gz

@@ -286,7 +286,7 @@ func buildFileChart() error {
 		return fmt.Errorf("buildFileChart read %s fail: %w", tmpPackagesCharts, err)
 	}
 	if len(entries) == 0 {
-		log.BKEFormat(log.ERROR, fmt.Sprintf("%s has no chart", tmpPackagesCharts))
+		log.BKEFormat(log.WARN, fmt.Sprintf("%s has no chart, not need extra operation", tmpPackagesCharts))
 		return nil
 	}
 	target := filepath.Join(tmpPackagesFiles, utils.ChartFile)
