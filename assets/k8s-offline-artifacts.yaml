@@ -194,6 +194,10 @@ files:
     files:
       - cni-plugins-linux-amd64-v1.4.1.tgz
       - cni-plugins-linux-arm64-v1.4.1.tgz
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/helm/releases/download/v3.14.2/
+    files:
+      - helm-v3.14.2-linux-amd64.tar.gz
+      - helm-v3.14.2-linux-arm64.tar.gz
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/mikefarah/yq/releases/download/v4.43.1
     files:
       - yq_linux_arm64

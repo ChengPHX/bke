@@ -116,7 +116,7 @@ bke init --otherRepo harbor.openfuyao.com/openfuyao --otherSource http://192.168
 			}
 		}
 		if len(initOption.ClusterAPI) == 0 {
-			initOption.ClusterAPI = "latest"
+			initOption.ClusterAPI = "k8s_v1.28.8"
 		}
 		if len(initOption.NtpServer) == 0 {
 			initOption.NtpServer = configinit.DefaultNTPServer
