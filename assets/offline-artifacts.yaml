@@ -50,19 +50,19 @@ repos:
         images:
           - name: kube-apiserver
             tag:
-              - v1.33.1
+              - of-v1.33.1
           - name: kube-controller-manager
             tag:
-              - v1.33.1
+              - of-v1.33.1
           - name: kube-scheduler
             tag:
-              - v1.33.1
+              - of-v1.33.1
           - name: kube-proxy
             tag:
-              - v1.33.1
+              - of-v1.33.1
           - name: etcd
             tag:
-              - v3.5.21
+              - of-v3.5.21
           - name: pause
             tag:
               - 3.9
@@ -627,10 +627,10 @@ files:
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/amd64/
     files:
       - kubelet-v1.33.1-amd64
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v1.7.14-bke/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v2.1.1-test/
     files:
-      - containerd-1.7.14-linux-amd64.tar.gz
-      - containerd-1.7.14-linux-arm64.tar.gz
+      - containerd-2.1.1-linux-amd64.tar.gz
+      - containerd-2.1.1-linux-arm64.tar.gz
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containernetworking/plugins/releases/download/v1.4.1/
     files:
       - cni-plugins-linux-amd64-v1.4.1.tgz
