@@ -50,7 +50,7 @@ repos:
               - latest
           - name: cluster-api-provider-bke
             tag:
-              - latest
+              - k8s_v1.28.8
           - name: installer-website
             tag:
               - latest
@@ -228,7 +228,7 @@ files:
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/nfs/
     files:
       - nfsshare.tar.gz
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/bkeadm/releases/download/latest/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/bkeadm/releases/download/k8s_v1.28.8/
     files:
       - bkeadm_linux_amd64
       - bkeadm_linux_arm64
