@@ -8,6 +8,7 @@ const (
 	DefaultK3sCorednsPause  = "mirrored-coredns-coredns:1.10.1"
 	CniPluginPrefix         = "cni-plugins-linux-"
 	NerdCtl                 = "/usr/bin/nerdctl"
+	KubeCtl                 = "/usr/bin/kubectl"
 
 	DefaultLocalRegistry      = "0.0.0.0:40443/kubernetes/"
 	LocalImageRegistryName    = "bocloud_image_registry"
