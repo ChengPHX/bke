@@ -34,6 +34,8 @@ var (
 	registries string
 	//go:embed generate-custom-ca-certs.sh
 	k3sCertScript string
+	//go:embed core.conf
+	k3sCoreScript string
 	k3sImage      = utils.DefaultLocalK3sRegistry
 	k3sPause      = utils.DefaultK3sPause
 	k3sCoredns    string
@@ -41,9 +43,10 @@ var (
 
 const (
 	// DefaultK3sDataDir k3s证书相关数据路径
-	DefaultK3sDataDir = "/var/lib/rancher/k3s"
-	waitInterval      = 5   // 每次检查的间隔（5秒）
-	waitTimeout       = 300 // 总超时时间（5分钟）
+	DefaultK3sDataDir  = "/var/lib/rancher/k3s"
+	waitConfigInterval = 2
+	waitInterval       = 5   // 每次检查的间隔（5秒）
+	waitTimeout        = 300 // 总超时时间（5分钟）
 )
 
 func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort string) error {
@@ -200,6 +203,162 @@ func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepo
 	}
 	log.BKEFormat(log.INFO, "The local Kubernetes startup succeeded")
 	return nil
+}
+
+func checkCurrentCoreDNSConfig() error {
+	cmd := exec.CommandExecutor{}
+
+	// 获取当前的CoreDNS ConfigMap
+	getCmd := []string{"get", "configmap", "coredns", "-n", "kube-system", "-o", "jsonpath={.data.Corefile}"}
+	output, err := cmd.ExecuteCommandWithCombinedOutput(utils.KubeCtl, getCmd...)
+	if err != nil {
+		return fmt.Errorf("failed to get current coredns config: %v", err)
+	}
+
+	log.BKEFormat(log.INFO, "Current CoreDNS configuration detected")
+
+	// 检查是否已经包含/etc/resolv.conf
+	if strings.Contains(output, "/etc/resolv.conf") {
+		log.BKEFormat(log.INFO, "Found /etc/resolv.conf in current config, will be replaced")
+		return nil
+	}
+
+	// 检查是否已经使用固定DNS
+	if containsFixedDNS(output) {
+		log.BKEFormat(log.INFO, "Fixed DNS already configured, no need to patch")
+		return nil
+	}
+
+	log.BKEFormat(log.INFO, "Current config does not contain /etc/resolv.conf")
+	return nil
+}
+
+func verifyCoreDNSConfig() error {
+	cmd := exec.CommandExecutor{}
+
+	// 等待一段时间让配置生效
+	time.Sleep(time.Duration(waitConfigInterval) * time.Second)
+
+	// 获取修改后的配置进行验证
+	getCmd := []string{"get", "configmap", "coredns", "-n", "kube-system", "-o", "jsonpath={.data.Corefile}"}
+	output, err := cmd.ExecuteCommandWithCombinedOutput(utils.KubeCtl, getCmd...)
+	if err != nil {
+		return fmt.Errorf("failed to verify coredns config: %v", err)
+	}
+
+	// 检查是否仍然包含/etc/resolv.conf
+	if strings.Contains(output, "/etc/resolv.conf") {
+		return fmt.Errorf("config still contains /etc/resolv.conf after patch")
+	}
+
+	// 检查是否成功配置了固定DNS
+	if !containsFixedDNS(output) {
+		return fmt.Errorf("fixed DNS not found in config after patch")
+	}
+
+	log.BKEFormat(log.INFO, "CoreDNS config verification passed: fixed DNS configured successfully")
+	return nil
+}
+
+func verifyCoreDNSRunning() error {
+	cmd := exec.CommandExecutor{}
+
+	// 等待Pod重启
+	time.Sleep(time.Duration(waitInterval) * time.Second)
+
+	// 检查CoreDNS Pod状态
+	checkCmd := []string{"get", "pods", "-n", "kube-system", "-l", "k8s-app=kube-dns", "-o", "jsonpath={.items[*].status.phase}"}
+	output, err := cmd.ExecuteCommandWithCombinedOutput(utils.KubeCtl, checkCmd...)
+	if err != nil {
+		return fmt.Errorf("failed to check coredns pod status: %v", err)
+	}
+
+	if !strings.Contains(output, "Running") {
+		return fmt.Errorf("coredns pods not in Running state: %s", output)
+	}
+
+	log.BKEFormat(log.INFO, "CoreDNS pods are running successfully")
+	return nil
+}
+
+// 检查是否包含固定DNS配置
+func containsFixedDNS(config string) bool {
+	fixedDNSPatterns := []string{
+		"forward . 8.8.8.8",
+		"forward . 8.8.4.4",
+		"forward . 1.1.1.1",
+		"forward . 1.0.0.1",
+		"forward . 208.67.222.222",
+		"forward . 208.67.220.220",
+	}
+
+	for _, pattern := range fixedDNSPatterns {
+		if strings.Contains(config, pattern) {
+			return true
+		}
+	}
+	return false
+}
+
+func FixCoreDnsLoop(otherRepo, imageRepo string) error {
+	if err := checkCurrentCoreDNSConfig(); err != nil {
+		return fmt.Errorf("coreDNS config check failed: %v", err)
+	}
+
+	escapedCorefile := strings.ReplaceAll(k3sCoreScript, "\n", "\\n")
+	escapedCorefile = strings.ReplaceAll(escapedCorefile, "\"", "\\\"")
+	patchData := fmt.Sprintf(`{"data":{"Corefile":"%s"}}`, escapedCorefile)
+
+	cmd := exec.CommandExecutor{}
+	patchCmd := []string{"patch", "configmap", "coredns", "-n", "kube-system", "--type", "merge", "-p", patchData}
+	output, err := cmd.ExecuteCommandWithCombinedOutput(utils.KubeCtl, patchCmd...)
+	if err != nil {
+		return fmt.Errorf("failed to patch coredns: %v, output: %s", err, output)
+	}
+	log.BKEFormat(log.INFO, fmt.Sprintf("CoreDNS ConfigMap updated: %s", output))
+
+	// 验证配置是否成功修改
+	if err := verifyCoreDNSConfig(); err != nil {
+		return fmt.Errorf("config verification failed after patch: %v", err)
+	}
+
+	if err := ModK3sCorednsImage(otherRepo, imageRepo); err != nil {
+		return fmt.Errorf("mod coredns image tag failed: %v", err)
+	}
+	deleteCmd := []string{"delete", "pod", "-n", "kube-system", "-l", "k8s-app=kube-dns"}
+	output, err = cmd.ExecuteCommandWithCombinedOutput(utils.KubeCtl, deleteCmd...)
+	if err != nil {
+		return fmt.Errorf("failed to delete coredns pods: %v, output: %s", err, output)
+	}
+	log.BKEFormat(log.INFO, fmt.Sprintf("CoreDNS pods restarted: %s", output))
+
+	// 最终验证
+	if err := verifyCoreDNSRunning(); err != nil {
+		return fmt.Errorf("coreDNS not running properly after restart: %v", err)
+	}
+
+	return nil
+}
+
+func ModCorednsConfigWithRetry(otherRepo, imageRepo string) error {
+	const maxRetries = 3
+	var lastError error
+
+	for i := 0; i < maxRetries; i++ {
+		log.BKEFormat(log.INFO, fmt.Sprintf("Attempting to fix CoreDNS loop (attempt %d/%d)", i+1, maxRetries))
+
+		if err := FixCoreDnsLoop(otherRepo, imageRepo); err != nil {
+			lastError = err
+			log.BKEFormat(log.WARN, fmt.Sprintf("Attempt %d failed: %v", i+1, err))
+			time.Sleep(time.Duration(i+1) * waitConfigInterval * time.Second) // 指数退避
+			continue
+		}
+
+		log.BKEFormat(log.INFO, fmt.Sprintf("CoreDNS loop fix completed successfully on attempt %d", i+1))
+		return nil
+	}
+
+	return fmt.Errorf("failed to fix CoreDNS loop after %d attempts: %v", maxRetries, lastError)
 }
 
 func ModK3sCorednsImage(otherRepo, imageRepo string) error {
