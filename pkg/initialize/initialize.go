@@ -275,6 +275,7 @@ func (op *Options) ensureContainerServer() error {
 	if err != nil {
 		return err
 	}
+	op.modifyPermission()
 	filePath, containerdList, cniPluginList, err := repository.VerifyContainerdFile()
 	if err != nil {
 		return err
