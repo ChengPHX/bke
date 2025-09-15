@@ -116,7 +116,7 @@ bke init --otherRepo harbor.openfuyao.com/openfuyao --otherSource http://192.168
 			}
 		}
 		if len(initOption.ClusterAPI) == 0 {
-			initOption.ClusterAPI = "k8s_v1.28.8"
+			initOption.ClusterAPI = "latest"
 		}
 		if len(initOption.NtpServer) == 0 {
 			initOption.NtpServer = configinit.DefaultNTPServer
@@ -228,6 +228,6 @@ func init() {
 	initCmd.Flags().StringVar(&initOption.OtherRepo, "otherRepo", "", "Mirror repository or special mirror address")
 	initCmd.Flags().StringVar(&initOption.OtherSource, "otherSource", "", "Provides the private source address for system package installation")
 
-	initCmd.Flags().StringVar(&initOption.ClusterAPI, "clusterAPI", "latest", "cluster-api-bke version")
+	initCmd.Flags().StringVar(&initOption.ClusterAPI, "clusterAPI", "k8s_v1.28.8", "cluster-api-bke version")
 	initCmd.Flags().BoolVar(&confirm, "confirm", false, "Skip the confirmation")
 }
