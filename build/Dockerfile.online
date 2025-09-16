@@ -32,8 +32,8 @@ RUN curl -L -o kubectl-v1.33.1-arm64 https://openfuyao.obs.cn-north-4.myhuaweicl
     curl -L -o kubectl-v1.33.1-amd64 https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/amd64/kubectl-v1.33.1-amd64 && \
     curl -L -o kubelet-v1.33.1-arm64 https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/arm64/kubelet-v1.33.1-arm64 && \
     curl -L -o kubelet-v1.33.1-amd64 https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/amd64/kubelet-v1.33.1-amd64 && \
-    curl -L -o containerd-2.1.1-linux-amd64.tar.gz https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v2.1.1-test/containerd-2.1.1-linux-amd64.tar.gz && \
-    curl -L -o containerd-2.1.1-linux-arm64.tar.gz https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v2.1.1-test/containerd-2.1.1-linux-arm64.tar.gz && \
+    curl -L -o containerd-2.1.1-linux-amd64.tar.gz https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v2.1.1-openfuyao/containerd-2.1.1-linux-amd64.tar.gz && \
+    curl -L -o containerd-2.1.1-linux-arm64.tar.gz https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v2.1.1-openfuyao/containerd-2.1.1-linux-arm64.tar.gz && \
     curl -L -o cni-plugins-linux-amd64-v1.4.1.tgz https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containernetworking/plugins/releases/download/v1.4.1/cni-plugins-linux-amd64-v1.4.1.tgz && \
     curl -L -o cni-plugins-linux-arm64-v1.4.1.tgz https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containernetworking/plugins/releases/download/v1.4.1/cni-plugins-linux-arm64-v1.4.1.tgz && \
     curl -L -o helm-v3.14.2-linux-amd64.tar.gz https://openfuyao.obs.cn-north-4.myhuaweicloud.com/helm/releases/download/v3.14.2/helm-v3.14.2-linux-amd64.tar.gz && \
