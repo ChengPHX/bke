@@ -2,6 +2,120 @@
 
 bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便捷、高效的容器编排和应用部署能力。
 
+## 镜像构建
+
+### 构建参数
+
+- `GOPRIVATE`：配置Go语言私有仓库，相当于`GOPRIVATE`环境变量
+- `COMMIT`：当前git commit的哈希值
+- `VERSION`：组件版本
+- `SOURCE_DATE_EPOCH`：镜像rootfs的时间戳
+
+### 构建命令
+
+- 构建并推送到指定OCI仓库
+
+  <details open>
+  <summary>使用<code>docker</code></summary>
+
+  ```bash
+  docker buildx build . -f <path/to/dockerfile> \
+      -o type=image,name=<oci/repository>:<tag>,oci-mediatypes=true,rewrite-timestamp=true,push=true \
+      --platform=linux/amd64,linux/arm64 \
+      --provenance=false \
+      --build-arg=GOPRIVATE=gopkg.openfuyao.cn \
+      --build-arg=COMMIT=$(git rev-parse HEAD) \
+      --build-arg=VERSION=0.0.0-latest \
+      --build-arg=SOURCE_DATE_EPOCH=$(git log -1 --pretty=%ct)
+  ```
+
+  </details>
+  <details>
+  <summary>使用<code>nerdctl</code></summary>
+
+  ```bash
+  nerdctl build . -f <path/to/dockerfile> \
+      -o type=image,name=<oci/repository>:<tag>,oci-mediatypes=true,rewrite-timestamp=true,push=true \
+      --platform=linux/amd64,linux/arm64 \
+      --provenance=false \
+      --build-arg=GOPRIVATE=gopkg.openfuyao.cn \
+      --build-arg=COMMIT=$(git rev-parse HEAD) \
+      --build-arg=VERSION=0.0.0-latest \
+      --build-arg=SOURCE_DATE_EPOCH=$(git log -1 --pretty=%ct)
+  ```
+
+  </details>
+
+  其中，`<path/to/dockerfile>`为Dockerfile路径，`<oci/repository>`为镜像地址，`<tag>`为镜像tag
+
+- 构建并导出OCI Layout到本地tarball
+
+  <details open>
+  <summary>使用<code>docker</code></summary>
+
+  ```bash
+  docker buildx build . -f <path/to/dockerfile> \
+      -o type=oci,name=<oci/repository>:<tag>,dest=<path/to/oci-layout.tar>,rewrite-timestamp=true \
+      --platform=linux/amd64,linux/arm64 \
+      --provenance=false \
+      --build-arg=GOPRIVATE=gopkg.openfuyao.cn \
+      --build-arg=COMMIT=$(git rev-parse HEAD) \
+      --build-arg=VERSION=0.0.0-latest \
+      --build-arg=SOURCE_DATE_EPOCH=$(git log -1 --pretty=%ct)
+  ```
+
+  </details>
+  <details>
+  <summary>使用<code>nerdctl</code></summary>
+
+  ```bash
+  nerdctl build . -f <path/to/dockerfile> \
+      -o type=oci,name=<oci/repository>:<tag>,dest=<path/to/oci-layout.tar>,rewrite-timestamp=true \
+      --platform=linux/amd64,linux/arm64 \
+      --provenance=false \
+      --build-arg=GOPRIVATE=gopkg.openfuyao.cn \
+      --build-arg=COMMIT=$(git rev-parse HEAD) \
+      --build-arg=VERSION=0.0.0-latest \
+      --build-arg=SOURCE_DATE_EPOCH=$(git log -1 --pretty=%ct)
+  ```
+
+  </details>
+
+  其中，`<path/to/dockerfile>`为Dockerfile路径，`<oci/repository>`为镜像地址，`<tag>`为镜像tag，`path/to/oci-layout.tar`为tar包路径
+
+- 构建并导出镜像rootfs到本地目录
+
+  <details open>
+  <summary>使用<code>docker</code></summary>
+
+  ```bash
+  docker buildx build . -f <path/to/dockerfile> \
+      -o type=local,dest=<path/to/output>,platform-split=true \
+      --platform=linux/amd64,linux/arm64 \
+      --provenance=false \
+      --build-arg=GOPRIVATE=gopkg.openfuyao.cn \
+      --build-arg=COMMIT=$(git rev-parse HEAD) \
+      --build-arg=VERSION=0.0.0-latest
+  ```
+
+  </details>
+  <details>
+  <summary>使用<code>nerdctl</code></summary>
+
+  ```bash
+  nerdctl build . -f <path/to/dockerfile> \
+      -o type=local,dest=<path/to/output>,platform-split=true \
+      --platform=linux/amd64,linux/arm64 \
+      --provenance=false \
+      --build-arg=GOPRIVATE=gopkg.openfuyao.cn \
+      --build-arg=COMMIT=$(git rev-parse HEAD) \
+      --build-arg=VERSION=0.0.0-latest
+  ```
+
+  </details>
+
+  其中，`<path/to/dockerfile>`为Dockerfile路径，`path/to/output`为本地目录路径
+
 ## 安装集群
 
 ### 在线安装
@@ -95,16 +209,3 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
     ```shell
     bke registry sync --dest-tls-verify --src-tls-verify  --multi-arch --source  deploy.bocloud.k8s:40443/openfuyao/cluster-api-provider-bke:latest    --target deploy.bocloud.k8s:40443/kubernetes/cluster-api-provider-bke:latest
     ```
-
-## 许可证
-
-- 本项目基于木兰宽松许可证（MulanPSL2），详见 [LICENSE](LICENSE)。
-- 本项目部分代码基于 Apache License 2.0 许可，具体包括以下文件/模块：
-  - `utils\tar.go` 代码基于 Apache License 2.0 授权。
-  - `pkg\registry\download.go` 代码基于 Apache License 2.0 授权。
-
-  上述文件遵循 [Apache License 2.0](http://www.apache.org/licenses/LICENSE-2.0) 许可协议。相关版权和许可声明已保留在对应文件头部。
-- 本项目部分代码基于 MIT 许可，具体包括以下文件/模块：
-  - `utils\xdaemon\xdaemon.go` 代码基于 MIT 授权。
-
-  上述文件遵循 MIT 许可协议。相关版权和许可声明已保留在对应文件头部。
