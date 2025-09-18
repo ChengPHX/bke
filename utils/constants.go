@@ -5,7 +5,6 @@ const (
 	DefaultKubernetesPort   = "36443"
 	DefaultLocalK3sRegistry = "k3s:v1.25.16-k3s4"
 	DefaultK3sPause         = "mirrored-pause:3.6"
-	DefaultK3sCorednsPause  = "mirrored-coredns-coredns:1.10.1"
 	CniPluginPrefix         = "cni-plugins-linux-"
 	NerdCtl                 = "/usr/bin/nerdctl"
 	KubeCtl                 = "/usr/bin/kubectl"
