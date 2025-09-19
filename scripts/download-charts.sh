@@ -11,8 +11,8 @@
 # See the Mulan PSL v2 for more details.
 ###############################################################
 
-FUYAO_REPO="https://harbor.openfuyao.com/chartrepo/openfuyao"
-FUYAO_ADDON_REPO="https://harbor.openfuyao.com/chartrepo/openfuyao-catalog-pre"
+FUYAO_REPO="https://helm.openfuyao.cn/_core"
+FUYAO_ADDON_REPO="https://helm.openfuyao.cn"
 OPENFUYAO_CHART_VERSION="0.0.0-latest"
 OPENFUYAO_ADDON_CHART_VERSION="0.0.0-latest"
 LOCAL_HARBOR_CHART_VERSION="1.11.4"
@@ -184,9 +184,9 @@ for chart_name in "${!addon_chart_map[@]}"; do
         }
         rm -f "${chart_file}"
 
-        find "${temp_dir}" -iname "values.yaml" | xargs sed -i 's/harbor.openfuyao.com\/openfuyao/deploy.bocloud.k8s:40443\/kubernetes/g'
+        find "${temp_dir}" -iname "values.yaml" | xargs sed -i 's/cr.openfuyao.cn\/openfuyao/deploy.bocloud.k8s:40443\/kubernetes/g'
 
-        find "${temp_dir}" -iname "values.yaml" | xargs sed -i 's/harbor.openfuyao.com\/docker.io/deploy.bocloud.k8s:40443\/kubernetes/g'
+        find "${temp_dir}" -iname "values.yaml" | xargs sed -i 's/cr.openfuyao.cn\/docker.io/deploy.bocloud.k8s:40443\/kubernetes/g'
 
         pkg="${temp_dir}"/"${chart_name}"
         helm package "${pkg}"

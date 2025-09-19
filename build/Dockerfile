@@ -15,7 +15,7 @@
 
 ARG BUILDER=golang
 ARG BUILDER_VERSION=1.24.5
-ARG BUILDER_IMAGE=harbor.openfuyao.com/openfuyao/builder/$BUILDER:$BUILDER_VERSION
+ARG BUILDER_IMAGE=cr.openfuyao.cn/openfuyao/builder/$BUILDER:$BUILDER_VERSION
 
 ARG COMMIT
 ARG VERSION

@@ -393,7 +393,7 @@ func ModK3sCorednsImage(otherRepo, imageRepo string) error {
 		time.Sleep(time.Duration(waitInterval) * time.Second)
 	}
 	if otherRepo != "" {
-		k3sCoredns = fmt.Sprintf("%s%s", "harbor.openfuyao.com/openfuyao/", "kubernetes/coredns:v1.10.1")
+		k3sCoredns = fmt.Sprintf("%s%s", "cr.openfuyao.cn/openfuyao/", "kubernetes/coredns:v1.10.1")
 	} else {
 		k3sCoredns = fmt.Sprintf("%s:443/%s/%s", imageRepo, bkecommon.ImageRegistryKubernetes, "kubernetes/coredns:v1.10.1")
 	}
