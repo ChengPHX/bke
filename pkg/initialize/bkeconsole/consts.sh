@@ -12,9 +12,9 @@
 ###############################################################
 
 # openFuyao官方helm chart仓
-FUYAO_REPO="https://harbor.openfuyao.com/chartrepo/openfuyao"
+FUYAO_REPO="https://helm.openfuyao.cn/_core"
 # openFuyao官方harbor仓
-FUYAO_RGISTRY="harbor.openfuyao.com/openfuyao"
+FUYAO_RGISTRY="cr.openfuyao.cn/openfuyao"
 
 OPENFUYAO="openFuyao"
 

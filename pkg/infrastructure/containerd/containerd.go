@@ -186,7 +186,7 @@ func createHostsTOML(runtimeParam map[string]string) error {
 
 	if offline == "true" {
 		publicRegistries := []string{
-			"docker.io", "registry.k8s.io", "k8s.gcr.io", "ghcr.io", "quay.io", "gcr.io", "harbor.openfuyao.com",
+			"docker.io", "registry.k8s.io", "k8s.gcr.io", "ghcr.io", "quay.io", "gcr.io", "cr.openfuyao.cn",
 		}
 		registries = append(registries, publicRegistries...)
 		log.BKEFormat(log.INFO, "Offline mode: configuring public registry redirects")

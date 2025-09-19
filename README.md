@@ -131,7 +131,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
     - 该功能会在引导节点上部署一个轻量级的K3s集群，集群会部署cluster-api、provider-bke以及openFuyao安装部署相关的Pod。
 
     ```shell
-    bke init --otherRepo harbor.openfuyao.com/openfuyao/bke-online-installed:v0.0.4
+    bke init --otherRepo cr.openfuyao.cn/openfuyao/bke-online-installed:v0.0.4
     ```
 
 ### 离线安装
@@ -191,7 +191,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
 - 收集二进制文件、rpm包、chart包等最后生成一个镜像
 
    ```shell
-   rm -rf /bke && bke build online-image -f online-artifacts.yaml --arch amd64,arm64 -t harbor.openfuyao.com/openfuyao/bke-online-installed:latest
+   rm -rf /bke && bke build online-image -f online-artifacts.yaml --arch amd64,arm64 -t cr.openfuyao.cn/openfuyao/bke-online-installed:latest
    ```
 
 ### 构建离线部署制品
