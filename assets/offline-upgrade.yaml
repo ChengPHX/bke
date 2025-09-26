@@ -74,7 +74,7 @@ files:
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/patch_test/bin/linux/arm64/
     files:
       - kubelet-v1.33.1-arm64
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/patch_test/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v2.1.1-origin/
     files:
-      - containerd-v2.1.2-linux-amd64.tar.gz
-      - containerd-v2.1.2-linux-arm64.tar.gz
+      - containerd-v2.1.1-linux-amd64.tar.gz
+      - containerd-v2.1.1-linux-arm64.tar.gz
