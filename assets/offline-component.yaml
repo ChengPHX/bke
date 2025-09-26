@@ -1,5 +1,5 @@
 registry:
-  imageAddress: harbor.openfuyao.com/openfuyao/registry:2.8.1
+  imageAddress: hub.oepkgs.net/openfuyao/registry:2.8.1
   architecture:
     - amd64
     - arm64
@@ -9,7 +9,7 @@ repos:
       - arm64
     needDownload: true # logging 扩展组件所需镜像是否下载开关，false-关闭不下载，true-开启下载
     subImages:
-      - sourceRepo: harbor.openfuyao.com/openfuyao
+      - sourceRepo: cr.openfuyao.cn/openfuyao
         targetRepo: openfuyao
         images:
           - name: logging-operator

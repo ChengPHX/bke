@@ -1,5 +1,5 @@
 registry:
-  imageAddress: harbor.openfuyao.com/openfuyao/registry:2.8.1
+  imageAddress: hub.oepkgs.net/openfuyao/registry:2.8.1
   architecture:
     - amd64
     - arm64
@@ -13,7 +13,7 @@ repos:
     needDownload: true
     isKubernetes: false
     subImages:
-      - sourceRepo: harbor.openfuyao.com/openfuyao/kubernetes
+      - sourceRepo: hub.oepkgs.net/openfuyao/coredns
         targetRepo: kubernetes/kubernetes
         images:
           - name: coredns
@@ -22,7 +22,7 @@ repos:
                 namespace: kube-system
             tag:
               - v1.10.1
-      - sourceRepo: harbor.openfuyao.com/openfuyao/prometheus
+      - sourceRepo: hub.oepkgs.net/openfuyao/prometheus
         targetRepo: kubernetes/prometheus
         images:
           - name: alertmanager
@@ -31,7 +31,7 @@ repos:
                 namespace: monitoring
             tag:
               - v0.27.0
-      - sourceRepo: harbor.openfuyao.com/openfuyao/ingress-nginx
+      - sourceRepo: hub.oepkgs.net/openfuyao/ingress-nginx
         targetRepo: kubernetes/ingress-nginx
         images:
           - name: controller
@@ -46,7 +46,7 @@ repos:
     needDownload: true
     isKubernetes: true
     subImages:
-      - sourceRepo: harbor.openfuyao.com/openfuyao
+      - sourceRepo: hub.oepkgs.net/openfuyao
         targetRepo: kubernetes
         images:
           - name: kube-apiserver
@@ -74,7 +74,7 @@ files:
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/patch_test/bin/linux/arm64/
     files:
       - kubelet-v1.33.1-arm64
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/patch_test/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v2.1.1-origin/
     files:
-      - containerd-v2.1.2-linux-amd64.tar.gz
-      - containerd-v2.1.2-linux-arm64.tar.gz
+      - containerd-v2.1.1-linux-amd64.tar.gz
+      - containerd-v2.1.1-linux-arm64.tar.gz
