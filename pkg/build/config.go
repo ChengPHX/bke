@@ -12,12 +12,15 @@ import (
 )
 
 type BuildConfig struct {
-	Registry registry `yaml:"registry"`
-	Repos    []Repo   `yaml:"repos"`
-	Rpms     []Rpm    `yaml:"rpms"`
-	Debs     []Deb    `yaml:"debs"`
-	Files    []File   `yaml:"files"`
-	Charts   []File   `yaml:"charts"`
+	Registry          registry `yaml:"registry"`
+	OpenFuyaoVersion  string   `yaml:"openFuyaoVersion"`
+	KubernetesVersion string   `yaml:"kubernetesVersion"`
+	ContainerdVersion string   `yaml:"containerdVersion"`
+	Repos             []Repo   `yaml:"repos"`
+	Rpms              []Rpm    `yaml:"rpms"`
+	Debs              []Deb    `yaml:"debs"`
+	Files             []File   `yaml:"files"`
+	Charts            []File   `yaml:"charts"`
 }
 
 // The image files of the image repository need to be packaged into bke
@@ -30,6 +33,7 @@ type registry struct {
 type Repo struct {
 	Architecture []string   `yaml:"architecture"`
 	NeedDownload bool       `yaml:"needDownload"`
+	IsKubernetes bool       `yaml:"isKubernetes"`
 	SubImages    []SubImage `yaml:"subImages"`
 }
 
@@ -48,8 +52,14 @@ type SubImage struct {
 }
 
 type Image struct {
-	Name string   `yaml:"name"`
-	Tag  []string `yaml:"tag"`
+	Name        string    `json:"name" yaml:"name"`
+	UsedPodInfo []PodInfo `json:"usedPodInfo" yaml:"usedPodInfo"`
+	Tag         []string  `json:"tag" yaml:"tag"`
+}
+
+type PodInfo struct {
+	PodPrefix string `json:"podPrefix" yaml:"podPrefix"`
+	NameSpace string `json:"namespace" yaml:"namespace"`
 }
 
 // Rpm Define dependent packages, currently only supported yum sources
