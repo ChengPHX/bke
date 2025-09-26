@@ -181,15 +181,23 @@ func generateSecret() error {
 }
 
 func k3sRestart(config types.K3sRestartConfig) error {
-	// 暂停k3s  nerdctl rm -f kubernetes
-	log.BKEFormat(log.INFO, "Start to rm -f the local Kubernetes cluster...")
-	k3sStopScript := []string{"rm", "-f", fmt.Sprintf("%s", k3sName)}
+	log.BKEFormat(log.INFO, "Start to stop the local Kubernetes cluster...")
+	k3sStopScript := []string{"stop", "-t", "10", fmt.Sprintf("%s", k3sName)}
 	err := econd.Run(k3sStopScript)
 	if err != nil {
 		log.BKEFormat(log.INFO, fmt.Sprintf("stop k3s err: %v", err))
 		return err
 	}
 	log.BKEFormat(log.INFO, "stop the local k3s cluster success")
+	// 暂停k3s  nerdctl rm -f kubernetes
+	log.BKEFormat(log.INFO, "Start to rm -f the local Kubernetes cluster...")
+	k3sRemoveScript := []string{"rm", "-f", fmt.Sprintf("%s", k3sName)}
+	err = econd.Run(k3sRemoveScript)
+	if err != nil {
+		log.BKEFormat(log.INFO, fmt.Sprintf("stop k3s err: %v", err))
+		return err
+	}
+	log.BKEFormat(log.INFO, "remove the local k3s cluster success")
 
 	if config.OtherRepo != "" {
 		k3sImage = fmt.Sprintf("%s%s", config.OtherRepo, k3sImage)
