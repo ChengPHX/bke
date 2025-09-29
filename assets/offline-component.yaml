@@ -1,5 +1,5 @@
 registry:
-  imageAddress: hub.oepkgs.net/openfuyao/registry:2.8.1
+  imageAddress: cr.openfuyao.cn/openfuyao/registry:2.8.1
   architecture:
     - amd64
     - arm64
