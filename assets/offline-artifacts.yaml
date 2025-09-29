@@ -100,10 +100,10 @@ repos:
         images:
           - name: volcano-config-website
             tag:
-              - latest
+              - v25.09
           - name: volcano-config-service
             tag:
-              - latest
+              - v25.09
           - name: numa-tuning-operator
             tag:
               - v25.03
@@ -112,10 +112,10 @@ repos:
               - latest
           - name: oauth-proxy
             tag:
-              - latest
+              - v25.09
           - name: vc-scheduler
             tag:
-              - latest
+              - v25.09
       - sourceRepo: docker.io
         targetRepo: /
         images:
@@ -135,13 +135,13 @@ repos:
         images:
           - name: ray-website
             tag:
-              - latest
+              - v25.09
           - name: ray-service
             tag:
-              - latest
+              - v25.09
           - name: oauth-proxy
             tag:
-              - latest
+              - v25.09
       - sourceRepo: docker.io
         targetRepo: /
         images:
@@ -215,25 +215,25 @@ repos:
               - 2.0.1
           - name: colocation-service
             tag:
-              - latest
+              - v25.09
           - name: colocation-website
             tag:
-              - latest
+              - v25.09
           - name: opm-agent
             tag:
-              - latest
+              - v25.09
           - name: opm-webhook
             tag:
-              - latest
+              - v25.09
           - name: oss-master
             tag:
-              - latest
+              - v25.09
           - name: oss-agent
             tag:
-              - latest
+              - v25.09
           - name: oauth-proxy
             tag:
-              - latest
+              - v25.09
       - sourceRepo: docker.io
         targetRepo: /
         images:
@@ -275,13 +275,13 @@ repos:
         images:
           - name: logging-operator
             tag:
-              - latest
+              - v25.09
           - name: logging-website
             tag:
-              - latest
+              - v25.09
           - name: oauth-proxy
             tag:
-              - latest
+              - v25.09
       - sourceRepo: docker.io
         targetRepo: /
         images:
@@ -304,10 +304,10 @@ repos:
         images:
           - name: multi-cluster-service
             tag:
-              - latest
+              - v25.09
           - name: multi-cluster-website
             tag:
-              - latest
+              - v25.09
       - sourceRepo: registry.k8s.io
         targetRepo: /
         images:
@@ -358,13 +358,13 @@ repos:
         images:
           - name: monitoring-dashboard-service
             tag:
-              - latest
+              - v25.09
           - name: monitoring-dashboard-website
             tag:
-              - latest
+              - v25.09
           - name: oauth-proxy
             tag:
-              - latest
+              - v25.09
       - sourceRepo: docker.io
         targetRepo: library
         images:
@@ -381,19 +381,19 @@ repos:
         images:
           - name: npu-operator
             tag:
-              - latest
+              - v25.09
           - name: npu-driver-installer
             tag:
-              - latest
+              - v25.09
           - name: npu-container-toolkit
             tag:
-              - latest
+              - v25.09
           - name: npu-node-provision
             tag:
-              - latest
+              - v25.09
           - name: npu-feature-discovery
             tag:
-              - latest
+              - v25.09
           - name: ascend-image/ascend-docker-runtime
             tag:
               - v6.0.0
@@ -443,64 +443,64 @@ repos:
         images:
           - name: bke-console-website
             tag:
-              - latest
+              - v25.09
           - name: bke-console-service
             tag:
-              - latest
+              - v25.09
           - name: installer-website
             tag:
-              - latest
+              - v25.09
           - name: installer-service
             tag:
-              - latest
+              - v25.09
           - name: application-management-service
             tag:
-              - latest
+              - v25.09
           - name: cluster-api-provider-bke  # kubernetes
             tag:
-              - latest
+              - v25.09
           - name: console-service
             tag:
-              - latest
+              - v25.09
               - multi-cluster
           - name: console-website
             tag:
-              - latest
+              - v25.09
               - multi-cluster
           - name: marketplace-service
             tag:
-              - latest
+              - v25.09
           - name: monitoring-service
             tag:
-              - latest
+              - v25.09
           - name: oauth-proxy
             tag:
-              - latest
+              - v25.09
           - name: oauth-server
             tag:
-              - latest
+              - v25.09
               - multi-cluster
           - name: oauth-webhook
             tag:
-              - latest
+              - v25.09
           - name: openfuyao-system-controller
             tag:
-              - latest
+              - v25.09
           - name: plugin-management-service
             tag:
-              - latest
+              - v25.09
           - name: user-management-operator
             tag:
-              - latest
+              - v25.09
           - name: web-terminal-service
             tag:
-              - latest
+              - v25.09
           - name: bke-manifests  #   # kubernetes
             tag:
               - latest
           - name: kubectl-openfuyao
             tag:
-              - latest
+              - v25.09
       - sourceRepo: cr.openfuyao.cn/openfuyao/bke # bke 组件
         targetRepo: kubernetes/bke
         images:
@@ -674,29 +674,27 @@ files:
       - bkeadm_linux_amd64
       - bkeadm_linux_arm64
 charts:
-  - address: https://static.openfuyao.cn/charts/releases/download/v25.09/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/charts/releases/download/v25.09/
     files:
-      - volcano-config-service-0.0.0-latest.tgz
-      - ray-package-0.0.0-latest.tgz
-      - colocation-package-0.0.0-latest.tgz
-      - npu-operator-0.0.0-latest.tgz
-      - logging-package-0.0.0-latest.tgz
-      - multi-cluster-service-0.0.0-latest.tgz
-      - monitoring-dashboard-0.0.0-latest.tgz
-  - address: https://static.openfuyao.cn/charts/releases/download/v25.09/
-    files:
-      - oauth-webhook-0.0.0-latest.tgz
-      - oauth-server-0.0.0-latest.tgz
-      - console-website-0.0.0-latest.tgz
-      - monitoring-service-0.0.0-latest.tgz
-      - console-service-0.0.0-latest.tgz
-      - marketplace-service-0.0.0-latest.tgz
-      - application-management-service-0.0.0-latest.tgz
-      - plugin-management-service-0.0.0-latest.tgz
-      - user-management-operator-0.0.0-latest.tgz
-      - web-terminal-service-0.0.0-latest.tgz
-      - installer-service-0.0.0-latest.tgz
-      - installer-website-0.0.0-latest.tgz
+      - volcano-config-service-0.15.0.tgz
+      - ray-package-0.15.0.tgz
+      - colocation-package-0.15.0.tgz
+      - npu-operator-0.15.0.tgz
+      - logging-package-0.15.0.tgz
+      - multi-cluster-service-0.15.0.tgz
+      - monitoring-dashboard-0.15.0.tgz
+      - oauth-webhook-0.15.0.tgz
+      - oauth-server-0.15.0.tgz
+      - console-website-0.15.0.tgz
+      - monitoring-service-0.15.0.tgz
+      - console-service-0.15.0.tgz
+      - marketplace-service-0.15.0.tgz
+      - application-management-service-0.15.0.tgz
+      - plugin-management-service-0.15.0.tgz
+      - user-management-operator-0.15.0.tgz
+      - web-terminal-service-0.15.0.tgz
+      - installer-service-0.15.0.tgz
+      - installer-website-0.15.0.tgz
       - harbor-1.11.4.tgz
-      - bke-console-website-0.0.0-latest.tgz
-      - bke-console-service-0.0.0-latest.tgz
+      - bke-console-website-0.15.0.tgz
+      - bke-console-service-0.15.0.tgz
