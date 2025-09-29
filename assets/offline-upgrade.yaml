@@ -1,5 +1,5 @@
 registry:
-  imageAddress: harbor.openfuyao.com/openfuyao/registry:2.8.1
+  imageAddress: cr.openfuyao.cn/openfuyao/registry:2.8.1
   architecture:
     - amd64
     - arm64
@@ -13,7 +13,7 @@ repos:
     needDownload: true
     isKubernetes: false
     subImages:
-      - sourceRepo: harbor.openfuyao.com/openfuyao/kubernetes
+      - sourceRepo: cr.openfuyao.cn/openfuyao/kubernetes
         targetRepo: kubernetes/kubernetes
         images:
           - name: coredns
@@ -22,7 +22,7 @@ repos:
                 namespace: kube-system
             tag:
               - v1.10.1
-      - sourceRepo: harbor.openfuyao.com/openfuyao/prometheus
+      - sourceRepo: cr.openfuyao.cn/openfuyao/prometheus
         targetRepo: kubernetes/prometheus
         images:
           - name: alertmanager
@@ -31,7 +31,7 @@ repos:
                 namespace: monitoring
             tag:
               - v0.27.0
-      - sourceRepo: harbor.openfuyao.com/openfuyao/ingress-nginx
+      - sourceRepo: cr.openfuyao.cn/openfuyao/ingress-nginx
         targetRepo: kubernetes/ingress-nginx
         images:
           - name: controller
@@ -46,7 +46,7 @@ repos:
     needDownload: true
     isKubernetes: true
     subImages:
-      - sourceRepo: harbor.openfuyao.com/openfuyao
+      - sourceRepo: cr.openfuyao.cn/openfuyao
         targetRepo: kubernetes
         images:
           - name: kube-apiserver
