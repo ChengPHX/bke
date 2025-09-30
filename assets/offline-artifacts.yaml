@@ -325,7 +325,7 @@ repos:
         images:
           - name: bitnami/kubectl
             tag:
-              - 1.28        
+              - 1.33        
       - sourceRepo: docker.io
         targetRepo: /
         images:
