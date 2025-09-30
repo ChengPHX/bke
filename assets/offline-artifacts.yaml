@@ -142,6 +142,12 @@ repos:
           - name: oauth-proxy
             tag:
               - v25.09
+      - sourceRepo: cr.openfuyao.cn/openfuyao
+        targetRepo: /
+        images:
+          - name: bitnami/kubectl
+            tag:
+              - 1.28        
       - sourceRepo: docker.io
         targetRepo: /
         images:
@@ -157,9 +163,6 @@ repos:
           - name: bats/bats
             tag:
               - v1.4.1
-          - name: bitnami/kubectl
-            tag:
-              - 1.28
       - sourceRepo: docker.io
         targetRepo: library
         images:
@@ -234,15 +237,18 @@ repos:
           - name: oauth-proxy
             tag:
               - v25.09
+      - sourceRepo: cr.openfuyao.cn/openfuyao
+        targetRepo: /
+        images:
+          - name: kubectl-openfuyao
+            tag:
+              - v25.09      
       - sourceRepo: docker.io
         targetRepo: /
         images:
           - name: alpine/openssl
             tag:
               - 3.5.0
-          - name: bitnami/kubectl
-            tag:
-              - 1.28.15
           - name: volcanosh/vc-controller-manager
             tag:
               - v1.9.0
@@ -320,13 +326,16 @@ repos:
           - name: etcd
             tag:
               - 3.5.13-0
+      - sourceRepo: cr.openfuyao.cn/openfuyao
+        targetRepo: /
+        images:
+          - name: bitnami/kubectl
+            tag:
+              - 1.28        
       - sourceRepo: docker.io
         targetRepo: /
         images:
           - name: cfssl/cfssl
-            tag:
-              - latest
-          - name: bitnami/kubectl
             tag:
               - latest
           - name: karmada/karmada-aggregated-apiserver
@@ -627,10 +636,10 @@ files:
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/amd64/
     files:
       - kubelet-v1.33.1-amd64
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v2.1.1-openfuyao/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v2.1.1-origin/
     files:
-      - containerd-2.1.1-linux-amd64.tar.gz
-      - containerd-2.1.1-linux-arm64.tar.gz
+      - containerd-v2.1.1-linux-amd64.tar.gz
+      - containerd-v2.1.1-linux-arm64.tar.gz
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containernetworking/plugins/releases/download/v1.4.1/
     files:
       - cni-plugins-linux-amd64-v1.4.1.tgz
