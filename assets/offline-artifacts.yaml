@@ -215,7 +215,7 @@ repos:
         images:
           - name: rubik
             tag:
-              - 2.0.1
+              - 2.0.1-r1
           - name: colocation-service
             tag:
               - v25.09
