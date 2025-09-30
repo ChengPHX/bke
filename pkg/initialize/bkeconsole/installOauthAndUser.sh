@@ -64,7 +64,11 @@ function download_charts_with_retry() {
 
     local attempts=0
     while [ $attempts -lt 3 ]; do
-        helm fetch "${chart_name}" --repo "${OPENFUYAO_REPO}" --version "${chart_version}"
+        if [ "$OFFLINE_INSTALL" = "true" ]; then
+            helm fetch "${chart_name}" --repo "${OPENFUYAO_REPO}" --version "${chart_version}"
+        else
+            helm fetch "${FUYAO_REPO}/${chart_name}" --version "${chart_version}"
+        fi
         if [ $? -eq 0 ]; then
             info_log "Successfully downloaded ${chart_name} chart"
             break
