@@ -222,18 +222,12 @@ repos:
           - name: colocation-website
             tag:
               - v25.09
-          - name: opm-agent
+          - name: colocation-manager
             tag:
               - v25.09
-          - name: opm-webhook
+          - name: colocation-overquota-agent
             tag:
-              - v25.09
-          - name: oss-master
-            tag:
-              - v25.09
-          - name: oss-agent
-            tag:
-              - v25.09
+              - v25.09    
           - name: oauth-proxy
             tag:
               - v25.09
