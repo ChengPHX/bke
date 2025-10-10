@@ -20,6 +20,7 @@ type BuildConfig struct {
 	Rpms              []Rpm    `yaml:"rpms"`
 	Debs              []Deb    `yaml:"debs"`
 	Files             []File   `yaml:"files"`
+	Patches           []File   `yaml:"patches"`
 	Charts            []File   `yaml:"charts"`
 }
 

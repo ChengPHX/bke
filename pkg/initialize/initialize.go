@@ -511,6 +511,41 @@ func (op *Options) getStartKubernetesVersion() (string, error) {
 	return versions[0], nil
 }
 
+func (op *Options) ProcessPatchFiles() map[string]string {
+	patchesDir := filepath.Join(global.Workspace, utils.PatchDataDirectory)
+
+	if _, err := os.Stat(patchesDir); os.IsNotExist(err) {
+		return nil
+	}
+
+	entries, err := os.ReadDir(patchesDir)
+	if err != nil {
+		return nil
+	}
+
+	patchFiles := make(map[string]string)
+
+	for _, entry := range entries {
+		info, err := entry.Info()
+		if err != nil {
+			fmt.Printf("Warning: failed to get file info for %s: %v\n", entry.Name(), err)
+			continue
+		}
+
+		if info.Size() == 0 {
+			fmt.Printf("Warning: skipping empty file: %s\n", entry.Name())
+			continue
+		}
+
+		version := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
+		fullPath := filepath.Join(patchesDir, entry.Name())
+		key := fmt.Sprintf("patchFile.%s", version)
+		patchFiles[key] = fullPath
+	}
+
+	return patchFiles
+}
+
 func (op *Options) generateClusterConfigMap() error {
 	k8sVersion, err := op.getStartKubernetesVersion()
 	if err != nil {
@@ -532,6 +567,12 @@ func (op *Options) generateClusterConfigMap() error {
 		"runtime":           op.Runtime,
 		"yumRepoPort":       fmt.Sprintf("%s", op.YumRepoPort),
 		"kubernetesVersion": k8sVersion,
+	}
+
+	if patchMap := op.ProcessPatchFiles(); patchMap != nil {
+		for k, v := range patchMap {
+			data[k] = v
+		}
 	}
 
 	if oc.Source != "" {

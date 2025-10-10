@@ -676,8 +676,12 @@ files:
     files:
       - bkeadm_linux_amd64
       - bkeadm_linux_arm64
+patches:
+  - address: https://raw.gitcode.com/openFuyao/sig-installation/raw/master/manifest/test/
+    files:
+      - latest.yaml
 charts:
-  - address: https://static.openfuyao.cn/charts/releases/download/v25.09/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/charts/releases/download/latest/
     files:
       - volcano-config-service-0.0.0-latest.tgz
       - ray-package-0.0.0-latest.tgz
@@ -686,7 +690,7 @@ charts:
       - logging-package-0.0.0-latest.tgz
       - multi-cluster-service-0.0.0-latest.tgz
       - monitoring-dashboard-0.0.0-latest.tgz
-  - address: https://static.openfuyao.cn/charts/releases/download/v25.09/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/charts/releases/download/latest/
     files:
       - oauth-webhook-0.0.0-latest.tgz
       - oauth-server-0.0.0-latest.tgz
