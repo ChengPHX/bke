@@ -561,6 +561,9 @@ repos:
           - name: redis-photon
             tag:
               - v2.7.0
+          - name: redis
+            tag:
+              - v7.4.2
           - name: registry-photon
             tag:
               - v2.7.0
