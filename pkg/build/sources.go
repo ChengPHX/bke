@@ -13,7 +13,25 @@ import (
 	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
-func buildRpms(cfg *BuildConfig, stopChan <-chan struct{}) error {
+func downloadUrlContent(files []File, storagePath string) error {
+	for _, f := range files {
+		prefixUrl := f.Address
+		if !strings.HasSuffix(prefixUrl, "/") {
+			prefixUrl += "/"
+		}
+		for _, f1 := range f.Files {
+			url := prefixUrl + f1
+			err := utils.DownloadSignalFile(url, path.Join(storagePath, f1))
+			if err != nil {
+				log.BKEFormat(log.ERROR, fmt.Sprintf("download file %s error %v", f1, err))
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func downloadFile(cfg *BuildConfig, stopChan <-chan struct{}) error {
 	// Collect deployment packages
 	err := buildFiles(cfg.Files, tmpPackagesFiles, stopChan)
 	if err != nil {
@@ -23,6 +41,19 @@ func buildRpms(cfg *BuildConfig, stopChan <-chan struct{}) error {
 	err = buildFiles(cfg.Charts, tmpPackagesCharts, stopChan)
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to build chart package %s", err.Error()))
+		return err
+	}
+	err = downloadUrlContent(cfg.Patches, tmpPackagesPatches)
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to build patch package %s", err.Error()))
+		return err
+	}
+	return nil
+}
+
+func buildRpms(cfg *BuildConfig, stopChan <-chan struct{}) error {
+	err := downloadFile(cfg, stopChan)
+	if err != nil {
 		return err
 	}
 	err = fileVersionAdaptation()

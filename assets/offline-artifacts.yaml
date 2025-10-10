@@ -679,6 +679,10 @@ files:
     files:
       - bkeadm_linux_amd64
       - bkeadm_linux_arm64
+patches:
+  - address: https://raw.gitcode.com/openFuyao/sig-installation/raw/openFuyao-v25.09/manifest/
+    files:
+      - v25.09.yaml
 charts:
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/charts/releases/download/v25.09/
     files:

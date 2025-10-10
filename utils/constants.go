@@ -34,6 +34,7 @@ const (
 	SourceDataFile      = "volumes/source.tar.gz"
 	SourceDataDirectory = "mount/source_registry"
 	ChartDataFile       = "mount/source_registry/files/charts.tar.gz"
+	PatchDataDirectory  = "mount/source_registry/files/patches"
 	ChartDataDirectory  = "mount/charts"
 	NFSDataFile         = "mount/source_registry/files/nfsshare.tar.gz"
 	NFSDataDirectory    = "mount/nfsshare"
