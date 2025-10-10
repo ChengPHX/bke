@@ -561,6 +561,9 @@ repos:
           - name: redis-photon
             tag:
               - v2.7.0
+          - name: redis
+            tag:
+              - v7.4.2
           - name: registry-photon
             tag:
               - v2.7.0
@@ -672,7 +675,7 @@ files:
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/nfs/
     files:
       - nfsshare.tar.gz
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/bkeadm/releases/download/latest/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/bkeadm/releases/download/v25.09/
     files:
       - bkeadm_linux_amd64
       - bkeadm_linux_arm64
