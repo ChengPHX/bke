@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"path"
+	"path/filepath"
 	"regexp"
 	"strings"
 )
@@ -36,6 +37,42 @@ func DownloadAllFiles(url, targetDirectory string) error {
 			return err
 		}
 	}
+	return nil
+}
+
+func DownloadSignalFile(url, targetPath string) error {
+	req, err := http.NewRequest(http.MethodGet, url, nil)
+	if err != nil {
+		return fmt.Errorf("failed to create HTTP request for URL %s: %w", url, err)
+	}
+
+	req.Header.Set("User-Agent", "Mozilla/5.0 (compatible; Go-Client/1.0)")
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return fmt.Errorf("failed to fetch remote content from %s: %w", url, err)
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		errorBody, err := io.ReadAll(resp.Body)
+		return fmt.Errorf("HTTP request failed: status %d (%s) for URL %s, response: %s, err: %v",
+			resp.StatusCode, http.StatusText(resp.StatusCode), url, string(errorBody), err)
+	}
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return fmt.Errorf("failed to read response body from %s: %w", url, err) // 修复：添加 return
+	}
+
+	if err = os.MkdirAll(filepath.Dir(targetPath), DefaultDirPermission); err != nil {
+		return fmt.Errorf("failed to create directory: %w", err)
+	}
+
+	if err = os.WriteFile(targetPath, body, DefaultFilePermission); err != nil {
+		return fmt.Errorf("failed to write file: %w", err)
+	}
+
 	return nil
 }
 

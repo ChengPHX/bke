@@ -26,17 +26,18 @@ import (
 */
 
 var (
-	pwd, _            = os.Getwd()
-	packages          = path.Join(pwd, "packages")
-	bke               = path.Join(packages, "bke")
-	bkeVolumes        = path.Join(bke, "volumes")
-	usrBin            = path.Join(packages, "usr", "bin")
-	tmp               = path.Join(packages, "tmp")
-	tmpRegistry       = path.Join(tmp, "registry")
-	tmpPackages       = path.Join(tmp, "packages")
-	tmpPackagesCharts = path.Join(tmp, "charts")
-	tmpPackagesFiles  = path.Join(tmpPackages, "files")
-	cut               = "-*-"
+	pwd, _             = os.Getwd()
+	packages           = path.Join(pwd, "packages")
+	bke                = path.Join(packages, "bke")
+	bkeVolumes         = path.Join(bke, "volumes")
+	usrBin             = path.Join(packages, "usr", "bin")
+	tmp                = path.Join(packages, "tmp")
+	tmpRegistry        = path.Join(tmp, "registry")
+	tmpPackages        = path.Join(tmp, "packages")
+	tmpPackagesCharts  = path.Join(tmp, "charts")
+	tmpPackagesFiles   = path.Join(tmpPackages, "files")
+	tmpPackagesPatches = path.Join(tmpPackagesFiles, "patches")
+	cut                = "-*-"
 )
 
 func prepare() error {
@@ -51,6 +52,7 @@ func prepare() error {
 		tmpPackages,
 		tmpPackagesFiles,
 		tmpPackagesCharts,
+		tmpPackagesPatches,
 	}
 	if err = os.RemoveAll(packages); err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Unable to remove file %s %s", packages, err.Error()))
