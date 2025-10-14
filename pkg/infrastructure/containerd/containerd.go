@@ -1,22 +1,26 @@
 package containerd
 
 import (
+	"bytes"
 	"context"
 	_ "embed"
 	"fmt"
 	"os"
 	"path/filepath"
 	"runtime"
-	"strings"
 	"text/template"
 	"time"
 
 	"github.com/pkg/errors"
-	"gopkg.openfuyao.cn/bkecommon"
-	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
+	configv1beta1 "gopkg.openfuyao.cn/bkecommon/cluster/api/v1beta1"
+	corev1 "k8s.io/api/core/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/util/wait"
+	yaml2 "sigs.k8s.io/yaml"
 
+	"gopkg.openfuyao.cn/bkeadm/pkg/config"
 	econd "gopkg.openfuyao.cn/bkeadm/pkg/executor/containerd"
+	"gopkg.openfuyao.cn/bkeadm/pkg/executor/k8s"
 	"gopkg.openfuyao.cn/bkeadm/pkg/global"
 	"gopkg.openfuyao.cn/bkeadm/utils"
 	"gopkg.openfuyao.cn/bkeadm/utils/log"
@@ -24,11 +28,112 @@ import (
 
 var (
 	//go:embed config.toml
-	configToml              string
+	configToml string
+	//go:embed containerd_crd.yaml
+	containerdCrd []byte
+	//go:embed containerd_default.yaml
+	containerdDefault       []byte
 	defaultRuntime          = "runc"
 	defaultInstallDirectory = "/"
 	cniDirectory            = "/opt/cni/bin"
 )
+
+func applyContainerdCrd() error {
+	var err error
+	if global.K8s == nil {
+		global.K8s, err = k8s.NewKubernetesClient("")
+		if err != nil {
+			return err
+		}
+	}
+
+	containerdCrdFile := fmt.Sprintf("%s/tmpl/containerd_crd.yaml", global.Workspace)
+	err = os.WriteFile(containerdCrdFile, containerdCrd, utils.DefaultFilePermission)
+	if err != nil {
+		return err
+	}
+	time.Sleep(1 * time.Second)
+
+	log.BKEFormat(log.INFO, "Install Containerd CRD...")
+	err = global.K8s.InstallYaml(containerdCrdFile, nil, "")
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func applyContainerdDefault(domain string) error {
+	runtimeParam := map[string]string{}
+	sandbox, offline := config.GenerateControllerParam(domain)
+	runtimeParam["sandbox"] = sandbox
+	runtimeParam["offline"] = offline
+
+	tmpl, err := template.New("containerd").Parse(string(containerdDefault))
+	if err != nil {
+		return fmt.Errorf("parse containerd default failed: %s", err.Error())
+	}
+
+	var buf bytes.Buffer
+	if err = tmpl.Execute(&buf, runtimeParam); err != nil {
+		return fmt.Errorf("render containerd default failed: %s", err.Error())
+	}
+
+	conf := &configv1beta1.ContainerdConfig{}
+	if err = yaml2.Unmarshal(buf.Bytes(), conf); err != nil {
+		return fmt.Errorf("unmarshal containerd default failed: %s", err.Error())
+	}
+
+	namespace := corev1.Namespace{
+		TypeMeta: metav1.TypeMeta{
+			APIVersion: "v1",
+			Kind:       "Namespace",
+		},
+		ObjectMeta: metav1.ObjectMeta{
+			Name: conf.Namespace,
+		},
+		Spec:   corev1.NamespaceSpec{},
+		Status: corev1.NamespaceStatus{},
+	}
+
+	err = global.K8s.CreateNamespace(&namespace)
+	if err != nil {
+		log.BKEFormat(log.WARN, err.Error())
+	}
+
+	containerdDefaultFile := fmt.Sprintf("%s/tmpl/containerd_default.yaml", global.Workspace)
+	err = os.WriteFile(containerdDefaultFile, containerdDefault, utils.DefaultFilePermission)
+	if err != nil {
+		return err
+	}
+	time.Sleep(1 * time.Second)
+
+	log.BKEFormat(log.INFO, fmt.Sprintf("Submit containerd default yaml to the cluster"))
+	err = global.K8s.InstallYaml(containerdDefaultFile, runtimeParam, "")
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to install containerd default, %v", err))
+		return nil
+	}
+	log.BKEFormat(log.INFO, fmt.Sprintf("Submit the containerd configuration to the cluster"))
+
+	return nil
+}
+
+func ApplyContainerdCfg(domain string) error {
+	err := applyContainerdCrd()
+	if err != nil {
+		return fmt.Errorf("apply containerd crd failed: %s", err.Error())
+	}
+
+	err = applyContainerdDefault(domain)
+	if err != nil {
+		return fmt.Errorf("apply containerd default failed: %s", err.Error())
+	}
+
+	log.BKEFormat(log.INFO, "Apply containerd crd and default success")
+
+	return nil
+}
 
 func getPlatform() string {
 	switch runtime.GOARCH {
@@ -59,29 +164,19 @@ func executeTemplateWithFile(tplContent, tplName string, data interface{}, file 
 }
 
 func Install(domain, runtimeStorage, containerdFile string) error {
-
 	err := utils.UnTar(containerdFile, defaultInstallDirectory)
 	if err != nil {
 		return err
 	}
 	runtimeParam := map[string]string{
 		"runtime": defaultRuntime,
-		"sandbox": fmt.Sprintf("%s/%s/%s:%s", domain, bkecommon.ImageRegistryKubernetes,
-			configinit.DefaultPauseImageName, configinit.DefaultPauseImageTag),
+
 		"repo":     domain,
 		"dataRoot": runtimeStorage,
-		"offline":  "false",
 	}
-	// Set the sandbox image, background is online install
-	if global.CustomExtra["otherRepo"] != "" && !strings.Contains(global.CustomExtra["otherRepo"], domain) {
-		repoPrefixList := strings.Split(global.CustomExtra["otherRepo"], "/")
-		repoPrefix := strings.Join(repoPrefixList[:len(repoPrefixList)-1], "/")
-		runtimeParam["sandbox"] = fmt.Sprintf("%s/%s/%s:%s", repoPrefix, bkecommon.ImageRegistryKubernetes,
-			configinit.DefaultPauseImageName, configinit.DefaultPauseImageTag)
-	}
-	if global.CustomExtra["otherRepo"] == "" {
-		runtimeParam["offline"] = "true"
-	}
+	sandbox, offline := config.GenerateControllerParam(domain)
+	runtimeParam["sandbox"] = sandbox
+	runtimeParam["offline"] = offline
 	runtimeParam["platform"] = getPlatform()
 	log.BKEFormat(log.INFO, fmt.Sprintf("containerd sandbox image: %s", runtimeParam["sandbox"]))
 

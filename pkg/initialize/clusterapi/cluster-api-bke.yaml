@@ -191,6 +191,22 @@ spec:
                                 - kata
                               type: string
                           type: object
+                        containerdConfigRef:
+                          description: |-
+                            ContainerdConfigRef references a ContainerdConfig custom resource for advanced containerd configuration
+                            If specified, this will override the default containerd configuration
+                          properties:
+                            name:
+                              description: Name of the ContainerdConfig resource
+                              type: string
+                            namespace:
+                              description: |-
+                                Namespace of the ContainerdConfig resource
+                                If empty, defaults to the same namespace as the Cluster resource
+                              type: string
+                          required:
+                            - name
+                          type: object
                         containerdVersion:
                           type: string
                         controllerManager:

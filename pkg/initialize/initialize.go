@@ -26,6 +26,7 @@ import (
 	econd "gopkg.openfuyao.cn/bkeadm/pkg/executor/containerd"
 	"gopkg.openfuyao.cn/bkeadm/pkg/global"
 	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure"
+	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure/containerd"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/bkeagent"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/bkeconfig"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/bkeconsole"
@@ -97,13 +98,8 @@ func (op *Options) Initialize() {
 		return
 	}
 
-	// Generating the Cluster Configuration
 	// Generating a Configuration File
-	err = op.generateClusterConfigMap()
-	if err != nil {
-		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to gen bke-config, %s", err.Error()))
-		return
-	}
+	op.generateClusterConfig()
 	// chmod /bke dir and file permission (reason: openEuler 20.03 umask 0077 need modify permission)
 	op.modifyPermission()
 	log.BKEFormat(log.INFO, "BKE initialization is complete")
@@ -336,6 +332,12 @@ func (op *Options) ensureClusterAPI() error {
 		return err
 	}
 
+	err = containerd.ApplyContainerdCfg(fmt.Sprintf("%s:%s", op.Domain, op.ImageRepoPort))
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to install containerd config %s", err.Error()))
+		return err
+	}
+
 	err = bkeagent.InstallBKEAgentCRD()
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to install bkeagent %s", err.Error()))
@@ -381,34 +383,63 @@ func (op *Options) ensureConsoleAll() error {
 
 func (op *Options) generateClusterConfig() {
 	log.BKEFormat(log.INFO, "Generate the cluster configuration file")
-	data := map[string]string{
-		"clusterapi":      op.ClusterAPI,
-		"domain":          op.Domain,
-		"host":            op.HostIP,
-		"imageRepoPort":   fmt.Sprintf("%s", op.ImageRepoPort),
-		"yumRepoPort":     fmt.Sprintf("%s", op.YumRepoPort),
-		"chartRepoPort":   fmt.Sprintf("%s", op.ChartRepoPort),
-		"ntpServer":       op.NtpServer,
-		"runtime":         op.Runtime,
-		"imageRepoPrefix": bkecommon.ImageRegistryKubernetes,
-		"otherRepo":       oc.Repo,
-		"otherRepoIp":     oc.RepoIP,
-		"httpDomain":      configinit.DefaultYumRepo,
-		"httpRepo":        oc.Source,
-		"httpIp":          "",
+
+	data, repo, err := op.prepareClusterConfigData()
+	if err != nil {
+		return
 	}
 
+	op.createClusterConfigFile(data, repo[0], repo[1])
+}
+
+func (op *Options) prepareClusterConfigData() (map[string]string, []v1beta1.Repo, error) {
+	k8sVersion, err := op.getStartKubernetesVersion()
+	if err != nil {
+		return nil, []v1beta1.Repo{}, err
+	}
+
+	data := map[string]string{
+		"chartRepoPort":     fmt.Sprintf("%s", op.ChartRepoPort),
+		"clusterapi":        op.ClusterAPI,
+		"domain":            op.Domain,
+		"host":              op.HostIP,
+		"httpDomain":        configinit.DefaultYumRepo,
+		"httpIp":            "",
+		"httpRepo":          oc.Source,
+		"imageRepoPort":     fmt.Sprintf("%s", op.ImageRepoPort),
+		"imageRepoPrefix":   bkecommon.ImageRegistryKubernetes,
+		"ntpServer":         op.NtpServer,
+		"otherRepo":         oc.Repo,
+		"otherRepoIp":       oc.RepoIP,
+		"runtime":           op.Runtime,
+		"yumRepoPort":       fmt.Sprintf("%s", op.YumRepoPort),
+		"kubernetesVersion": k8sVersion,
+	}
+
+	repo := op.prepareImageRepoConfig()
+
+	repo2 := op.prepareHTTPRepoConfig()
+
+	for k, v := range global.CustomExtra {
+		data[k] = v
+	}
+
+	return data, []v1beta1.Repo{repo, repo2}, nil
+}
+
+func (op *Options) prepareImageRepoConfig() v1beta1.Repo {
 	repo := v1beta1.Repo{
 		Domain: op.Domain,
 		Ip:     op.HostIP,
 		Port:   op.ImageRepoPort,
 		Prefix: bkecommon.ImageRegistryKubernetes,
 	}
+
 	if oc.Repo != "" {
 		img := strings.Split(oc.Repo, "/")
 		img1 := strings.Split(img[0], ":")
 		port := "443"
-		if len(img1) == 2 {
+		if len(img1) == utils.HttpUrlFields {
 			port = img1[1]
 		}
 		repo = v1beta1.Repo{
@@ -418,22 +449,30 @@ func (op *Options) generateClusterConfig() {
 			Prefix: strings.TrimRight(strings.Join(img[1:], "/"), "/"),
 		}
 	}
+
+	return repo
+}
+
+func (op *Options) prepareHTTPRepoConfig() v1beta1.Repo {
 	repo2 := v1beta1.Repo{
 		Domain: configinit.DefaultYumRepo,
 		Ip:     op.HostIP,
 		Port:   op.YumRepoPort,
 	}
+
 	if oc.Source != "" {
 		httpRepo := strings.TrimLeft(oc.Source, "http://")
 		httpRepoArray := strings.Split(httpRepo, ":")
 		port := "80"
-		if len(httpRepoArray) == 2 {
+		if len(httpRepoArray) == utils.HttpUrlFields {
 			port = httpRepoArray[1]
 		}
+
 		repo2 = v1beta1.Repo{
 			Domain: configinit.DefaultYumRepo,
 			Port:   port,
 		}
+
 		if net.ParseIP(httpRepoArray[0]) == nil {
 			global.CustomExtra["httpIp"] = httpRepoArray[0]
 			repo2 = v1beta1.Repo{
@@ -445,10 +484,11 @@ func (op *Options) generateClusterConfig() {
 			}
 		}
 	}
-	// create configmap in cluster
-	for k, v := range global.CustomExtra {
-		data[k] = v
-	}
+
+	return repo2
+}
+
+func (op *Options) createClusterConfigFile(data map[string]string, repo, repo2 v1beta1.Repo) {
 	err := bkeconfig.SetBKEConfig(data)
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to generate the cluster configuration file %s", err.Error()))
@@ -458,11 +498,16 @@ func (op *Options) generateClusterConfig() {
 	if op.File != "" {
 		return
 	}
+
+	// 创建集群配置
 	c := config.Options{
-		Directory: fmt.Sprintf("%s/cluster", global.Workspace),
-		Product:   "fuyao-allinone",
+		Directory:     fmt.Sprintf("%s/cluster", global.Workspace),
+		Product:       "fuyao-allinone",
+		Domain:        op.Domain,
+		ImageRepoPort: op.ImageRepoPort,
 	}
 	c.Config(global.CustomExtra, repo, repo2, op.NtpServer)
+
 	log.BKEFormat(log.HINT, fmt.Sprintf("Run `bke cluster create -f %s/cluster/1master.yaml` "+
 		"command to deploy the cluster", global.Workspace))
 }
@@ -544,55 +589,6 @@ func (op *Options) ProcessPatchFiles() map[string]string {
 	}
 
 	return patchFiles
-}
-
-func (op *Options) generateClusterConfigMap() error {
-	k8sVersion, err := op.getStartKubernetesVersion()
-	if err != nil {
-		return err
-	}
-	data := map[string]string{
-		"chartRepoPort":     fmt.Sprintf("%s", op.ChartRepoPort),
-		"clusterapi":        op.ClusterAPI,
-		"domain":            op.Domain,
-		"host":              op.HostIP,
-		"httpDomain":        configinit.DefaultYumRepo,
-		"httpIp":            "",
-		"httpRepo":          oc.Source,
-		"imageRepoPort":     fmt.Sprintf("%s", op.ImageRepoPort),
-		"imageRepoPrefix":   bkecommon.ImageRegistryKubernetes,
-		"ntpServer":         op.NtpServer,
-		"otherRepo":         oc.Repo,
-		"otherRepoIp":       oc.RepoIP,
-		"runtime":           op.Runtime,
-		"yumRepoPort":       fmt.Sprintf("%s", op.YumRepoPort),
-		"kubernetesVersion": k8sVersion,
-	}
-
-	if patchMap := op.ProcessPatchFiles(); patchMap != nil {
-		for k, v := range patchMap {
-			data[k] = v
-		}
-	}
-
-	if oc.Source != "" {
-		httpRepo := strings.TrimLeft(oc.Source, "http://")
-		httpRepoArray := strings.Split(httpRepo, ":")
-		if net.ParseIP(httpRepoArray[0]) == nil {
-			global.CustomExtra["httpIp"] = httpRepoArray[0]
-
-		}
-	}
-	// create configmap in cluster
-	for k, v := range global.CustomExtra {
-		data[k] = v
-	}
-
-	if err = bkeconfig.SetBKEConfig(data); err != nil {
-		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to generate the cluster config map %s", err.Error()))
-		return err
-	}
-	return nil
 }
 
 func (op *Options) modifyPermission() {
