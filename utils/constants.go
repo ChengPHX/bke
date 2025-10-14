@@ -53,6 +53,8 @@ const (
 	DelayTime = 1
 	// MinDiskSpace defines the minimum disk space required for the init operation.
 	MinDiskSpace = 20
+	// HttpUrlFields defines fields num in http url
+	HttpUrlFields = 2
 )
 
 const (
