@@ -80,6 +80,15 @@ spec:
             spec:
               description: BKEClusterSpec defines the desired state of BKECluster
               properties:
+                KubeletConfigRef:
+                  description: KubeletConfigRef references a KubeletConfig to use for
+                    kubelet configuration
+                  properties:
+                    name:
+                      type: string
+                    namespace:
+                      type: string
+                  type: object
                 clusterConfig:
                   description: ClusterConfig defines the cluster config
                   properties:
