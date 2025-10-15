@@ -494,6 +494,7 @@ func addNeedDeleteFile() {
 		"/usr/bin/docker-proxy",
 		"/usr/bin/runc",
 		"/usr/lib/systemd/system/docker.service",
+		"/etc/systemd/system/containerd.service.d",
 	}...)
 }
 
