@@ -131,7 +131,7 @@ bkeadm是一款基于Kubernetes的容器编排工具，旨在为用户提供便�
     - 该功能会在引导节点上部署一个轻量级的K3s集群，集群会部署cluster-api、provider-bke以及openFuyao安装部署相关的Pod。
 
     ```shell
-    bke init --otherRepo cr.openfuyao.cn/openfuyao/bke-online-installed:v0.0.4
+    bke init --otherRepo cr.openfuyao.cn/openfuyao/bke-online-installed:latest
     ```
 
 ### 离线安装

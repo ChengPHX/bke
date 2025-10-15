@@ -113,4 +113,3 @@ spec:
         - "is-active"
         - "containerd.service"
       workingDir: "/"
-
