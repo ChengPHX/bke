@@ -3,6 +3,7 @@ package initialize
 import (
 	"errors"
 	"fmt"
+	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure/kubelet"
 	"net"
 	"os"
 	"path"
@@ -335,6 +336,12 @@ func (op *Options) ensureClusterAPI() error {
 	err = containerd.ApplyContainerdCfg(fmt.Sprintf("%s:%s", op.Domain, op.ImageRepoPort))
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to install containerd config %s", err.Error()))
+		return err
+	}
+
+	err = kubelet.ApplyKubeletCfg()
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to install kubelet config %s", err.Error()))
 		return err
 	}
 
