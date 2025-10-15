@@ -68,7 +68,7 @@ spec:
       kubeletBinaryPath: "/usr/bin/kubelet"
       kubeletConfigPath: "/etc/kubernetes/kubelet.conf"
       nodeName: "test-node-01"
-      nodeIP: "192.168.100.48"
+      nodeIP: "xx"
       containerdEndpoint: "unix:///run/containerd/containerd.sock"
       pauseImage: "registry.aliyuncs.com/google_containers/pause:3.9"
 
@@ -76,11 +76,9 @@ spec:
   files:
     - path: "/etc/kubernetes/test-kubelet-extra.conf"
       content: |
-        # 测试 kubelet 补充配置（变量替换测试）
         maxPods: ${maxPods}
         logLevel: ${logLevel}
         clusterDomain: ${clusterDomain}
-        # 命令执行变量测试（需 enableVariableSubstitution=true 且处理代码支持 EXPR）
         nodeHostname: "${EXPR:hostname}"
         nodePrimaryIP: "${EXPR:hostname -I | awk '{print $1}'}"
       permissions: "0644"
@@ -101,7 +99,6 @@ spec:
           echo "执行时间: $(date +%Y-%m-%d_%H:%M:%S)" >> /var/log/test-kubelet-commands.log
           echo "节点 IP: ${nodeIP}" >> /var/log/test-kubelet-commands.log
           echo "kubelet 配置路径: ${kubeletConfigPath}" >> /var/log/test-kubelet-commands.log
-          # 测试变量替换后的命令执行
           if [ -f "${kubeletConfigPath}" ]; then
             echo "kubelet.conf 存在，大小: $(du -sh ${kubeletConfigPath} | awk '{print $1}')" >> /var/log/test-kubelet-commands.log
           else
