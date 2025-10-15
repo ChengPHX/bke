@@ -94,6 +94,10 @@ func (op *Options) createBKECluster() configv1beta1.BKECluster {
 			DryRun:        false,
 			Reset:         false,
 			ClusterConfig: nil,
+			KubeletConfigRef: &confv1beta1.KubeletConfigRef{
+				Name:      "bke-kubelet",
+				Namespace: "bke-kubelet",
+			},
 		},
 	}
 }
@@ -169,7 +173,7 @@ func (op *Options) optimizeKubeClient(cfg *configv1beta1.BKEConfig) {
 	}
 }
 
-// applyBocCustomConfig 应用博云自定义配置
+// applyBocCustomConfig 应用初始自定义配置
 func (op *Options) applyBocCustomConfig(cfg *configv1beta1.BKEConfig, yumRepo confv1beta1.Repo) {
 	cfg.Cluster.KubernetesVersion = "v1.33.1"
 	cfg.Cluster.ContainerdVersion = "v2.1.1"
@@ -441,7 +445,7 @@ func master1(directory string, cluster configv1beta1.BKECluster, cfg *confv1beta
 		{
 			Hostname: "m1",
 			IP:       "127.0.0.2",
-			Username: "user",
+			Username: "root",
 			Password: "******",
 			Port:     "22",
 			Role: []string{
