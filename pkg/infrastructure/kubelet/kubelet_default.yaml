@@ -13,6 +13,19 @@ spec:
       raw: |
         apiVersion: kubelet.config.k8s.io/v1beta1
         kind: KubeletConfiguration
+        authentication:
+          anonymous:
+            enabled: false
+          webhook:
+            cacheTTL: 0s
+            enabled: true
+          x509:
+            clientCAFile: /etc/kubernetes/pki/ca.crt
+        authorization:
+          mode: Webhook
+          webhook:
+            cacheAuthorizedTTL: 0s
+            cacheUnauthorizedTTL: 0s
         address: 0.0.0.0
         cgroupDriver: systemd
         clusterDNS:
@@ -44,6 +57,7 @@ spec:
       --bootstrap-kubeconfig=/etc/kubernetes/bootstrap-kubelet.conf \
       --kubeconfig=/etc/kubernetes/admin.conf \
       --config=/var/lib/kubelet/config.yaml \
+      --container-runtime-endpoint=unix:///run/containerd/containerd.sock \
       --pod-infra-container-image=registry.k8s.io/pause:3.9 \
       --cgroup-driver=systemd \
       --register-node=true \
