@@ -549,7 +549,7 @@ func master3(directory string, cluster configv1beta1.BKECluster, cfg *confv1beta
 
 	cluster.Spec.ControlPlaneEndpoint = confv1beta1.APIEndpoint{
 		Host: "0.0.0.0(vip)",
-		Port: 36433,
+		Port: 36443,
 	}
 
 	cluster.Spec.ClusterConfig = cfg1
