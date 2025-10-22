@@ -683,7 +683,7 @@ patches:
 charts:
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/charts/releases/download/latest/
     files:
-      - volcano-config-service-0.0.0-latest.tgz
+      - numa-affinity-package-0.0.0-latest.tgz
       - ray-package-0.0.0-latest.tgz
       - colocation-package-0.0.0-latest.tgz
       - npu-operator-0.0.0-latest.tgz
