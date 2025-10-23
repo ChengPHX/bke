@@ -104,6 +104,9 @@ repos:
           - name: volcano-config-service
             tag:
               - latest
+          - name: numa-affinity-webhook
+            tag:
+              - latest
           - name: numa-tuning-operator
             tag:
               - v25.03
@@ -125,6 +128,9 @@ repos:
           - name: volcanosh/vc-controller-manager
             tag:
               - v1.9.0
+          - name: alpine/openssl
+            tag:
+              - 3.5.0
   - architecture: # openfuyao ray 扩展组件
       - amd64
       - arm64
