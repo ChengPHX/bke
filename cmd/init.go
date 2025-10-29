@@ -49,11 +49,8 @@ bke init --otherRepo cr.openfuyao.cn/openfuyao/bke-online-installed:v0.0.4
 # Use external mirror repositories and source repositories
 bke init --otherRepo cr.openfuyao.cn/openfuyao --otherSource http://192.168.1.120:40080
 
-ip:端口号  （）   不用domain.  只用domain
-
 bke init --otherRepo cr.openfuyao.cn/openfuyao --otherSource http://192.168.100.48:8080（端口号） 
 
-bke init --otherRepo cr.openfuyao.cn/openfuyao --otherSource https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/amd64/
 `,
 	PreRunE: func(cmd *cobra.Command, args []string) error {
 		if initOption.HostIP == "" {
