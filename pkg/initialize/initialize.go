@@ -56,6 +56,12 @@ type Options struct {
 	RuntimeStorage string   `json:"runtimeStorage"`
 	OtherRepo      string   `json:"otherRepo"`
 	OtherSource    string   `json:"otherSource"`
+	InstallConsole bool     `json:"installConsole"`
+
+	ImageRepoCAFile    string `json:"imageRepoCAFile"`    // 镜像仓库CA证书文件
+	ImageRepoUsername  string `json:"imageRepoUsername"`  // 镜像仓库用户名
+	ImageRepoPassword  string `json:"imageRepoPassword"`  // 镜像仓库密码
+	ImageRepoTLSVerify bool   `json:"imageRepoTLSVerify"` // 是否验证TLS证书
 }
 
 var oc repository.OtherRepo
@@ -93,10 +99,15 @@ func (op *Options) Initialize() {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to start cluster API, %s", err.Error()))
 		return
 	}
-	err = op.ensureConsoleAll()
-	if err != nil {
-		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to start Console, %s", err.Error()))
-		return
+	// 条件性安装 bkeconsole
+	if op.InstallConsole {
+		err = op.ensureConsoleAll()
+		if err != nil {
+			log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to start Console, %s", err.Error()))
+			return
+		}
+	} else {
+		log.BKEFormat(log.INFO, "Skipping bkeconsole installation as requested")
 	}
 
 	// Generating a Configuration File
@@ -120,6 +131,13 @@ func (op *Options) nodeInfo() {
 	log.BKEFormat(log.INFO, fmt.Sprintf("ARCH:     %s", runtime.GOARCH))
 	log.BKEFormat(log.INFO, fmt.Sprintf("CPU:      %d", c))
 	log.BKEFormat(log.INFO, fmt.Sprintf("MEMORY:   %dG", v.Total/1024/1024/1024+1))
+
+	if op.InstallConsole {
+		log.BKEFormat(log.INFO, "BKE Console: ENABLED")
+	} else {
+		log.BKEFormat(log.INFO, "BKE Console: DISABLED")
+	}
+
 }
 
 func (op *Options) Validate() error {
@@ -127,9 +145,22 @@ func (op *Options) Validate() error {
 	// bke 包是否完整
 	var err error
 
-	oc, err = repository.ParseOnlineConfig(op.OtherRepo, op.OtherSource)
+	oc, err = repository.ParseOnlineConfig(op.Domain, op.OtherRepo, op.OtherSource)
+	fmt.Sprintf("oc.Repo是%s", oc.Repo)
+	fmt.Sprintf("oc.RepoIp是%s", oc.RepoIP)
+	fmt.Sprintf("oc.Image是%s", oc.Image)
 	if err != nil {
 		return errors.New(fmt.Sprintf("Configuration parsing failure %s", err.Error()))
+	}
+
+	if op.ImageRepoTLSVerify {
+		if op.ImageRepoUsername != "" && op.ImageRepoPassword != "" {
+			log.BKEFormat(log.INFO, "Password authentication will be used")
+		} else if op.ImageRepoCAFile != "" {
+			log.BKEFormat(log.INFO, "CA certificate authentication will be used")
+		} else {
+			log.BKEFormat(log.WARN, "Client authentication enabled but no credentials provided")
+		}
 	}
 
 	// host check
@@ -231,6 +262,25 @@ func (op *Options) prepareEnvironment() error {
 	}
 
 	hostIP, domain := op.HostIP, op.Domain
+
+	// 新增：区分在线/离线模式，调整hostIP的绑定逻辑
+	if op.OtherRepo != "" {
+		// 在线模式：otherRepo非空，尝试从oc.Repo中提取IP（若otherRepo是IP形式）
+		registryHost, _ := repository.ParseRegistryHostPort(op.OtherRepo)
+		// 判断提取的registryHost是否为IP（而非域名）
+		if net.ParseIP(registryHost) != nil {
+			// 若otherRepo是IP形式，将domain绑定到该IP
+			hostIP = registryHost
+			log.BKEFormat(log.INFO, fmt.Sprintf("在线模式：domain：%s 绑定到otherRepo的IP：%s", domain, hostIP))
+		} else {
+			// 若otherRepo是域名形式，沿用原逻辑（可保留默认或根据需要调整）
+			log.BKEFormat(log.INFO, fmt.Sprintf("在线模式：domain：%s 绑定到默认IP：%s", domain, hostIP))
+		}
+	} else {
+		// 离线模式：otherRepo为空，domain绑定到引导节点IP（op.HostIP）
+		log.BKEFormat(log.INFO, fmt.Sprintf("离线模式：domain：%s 绑定到引导节点IP：%s", domain, hostIP))
+	}
+
 	if strings.Contains(oc.Repo, configinit.DefaultImageRepo) {
 		hostIP = oc.RepoIP
 		domain = strings.Split(strings.Split(oc.Repo, "/")[0], ":")[0]
@@ -239,8 +289,32 @@ func (op *Options) prepareEnvironment() error {
 	if err != nil {
 		log.BKEFormat(log.WARN, fmt.Sprintf("Failed to set hosts %s", err.Error()))
 	}
-	// 优先尝试在线下载
-	err = repository.RepoInit(oc)
+
+	clientAuthConfig := &repository.CertificateConfig{
+		TLSVerify: op.ImageRepoTLSVerify,
+		Username:  op.ImageRepoUsername,
+		Password:  op.ImageRepoPassword,
+		CAFile:    op.ImageRepoCAFile,
+	}
+
+	// 新增：解析私有仓库地址（从oc.Repo中提取主机和端口）并配置CA证书
+	// oc.Repo格式示例：my.harbor.com:443/openfuyao/
+	registryHost, registryPort := repository.ParseRegistryHostPort(oc.Repo)
+	if registryHost != "" && registryPort != "" {
+		clientAuthConfig.RegistryHost = registryHost
+		clientAuthConfig.RegistryPort = registryPort
+		// 若启用TLS验证，配置CA证书到containerd信任目录
+		if clientAuthConfig.TLSVerify && clientAuthConfig.CAFile != "" {
+			if err := repository.SetupCACertificate(clientAuthConfig); err != nil {
+				return fmt.Errorf("配置私有仓库CA证书失败：%v", err)
+			}
+		}
+	} else {
+		log.BKEFormat(log.WARN, "无法解析私有仓库地址，跳过CA证书配置")
+	}
+
+	// 优先尝试在线下载(带客户端认证,只在有镜像的场景下起作用)
+	err = repository.RepoInit(oc, clientAuthConfig)
 	if err != nil {
 		return err
 	}
@@ -293,7 +367,7 @@ func (op *Options) ensureContainerServer() error {
 	}
 	err = infrastructure.RuntimeInstall(op.Runtime, op.RuntimeStorage, fmt.Sprintf("%s:%s", op.Domain, op.ImageRepoPort),
 		filePath+"/"+containerdFile, filePath+"/"+cniPluginFile, filePath+"/"+strings.Replace(utils.KylinDocker, "{.arch}", runtime.GOARCH, -1),
-		op.HostIP)
+		op.HostIP, op.ImageRepoCAFile)
 	if err != nil {
 		return err
 	}
@@ -365,6 +439,13 @@ func (op *Options) ensureClusterAPI() error {
 }
 
 func (op *Options) ensureConsoleAll() error {
+	// 检查是否启用 console 安装
+	if !op.InstallConsole {
+		log.BKEFormat(log.INFO, "BKE Console installation is disabled")
+		return nil
+	}
+
+	log.BKEFormat(log.INFO, "Starting BKE Console installation...")
 	repo := fmt.Sprintf("%s:%s/%s/", op.Domain, "443", bkecommon.ImageRegistryKubernetes)
 	if oc.Repo != "" {
 		repo = oc.Repo

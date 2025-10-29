@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 
@@ -32,7 +33,7 @@ type OtherRepo struct {
 	Source string `json:"source"`
 }
 
-func ParseOnlineConfig(repo, source string) (OtherRepo, error) {
+func ParseOnlineConfig(domain, repo, source string) (OtherRepo, error) {
 	o := OtherRepo{}
 	if len(source) > 0 {
 		o.Source = source
@@ -54,8 +55,8 @@ func ParseOnlineConfig(repo, source string) (OtherRepo, error) {
 		repos2 := strings.Split(repos[0], ":")
 		if net.ParseIP(repos2[0]) != nil {
 			o.RepoIP = repos2[0]
-			o.Repo = strings.Replace(o.Repo, o.RepoIP, bkeinit.DefaultImageRepo, -1)
-			o.Image = strings.Replace(o.Image, o.RepoIP, bkeinit.DefaultImageRepo, -1)
+			o.Repo = strings.Replace(o.Repo, o.RepoIP, domain, -1)
+			o.Image = strings.Replace(o.Image, o.RepoIP, domain, -1)
 		} else {
 			ip4, err := utils.LoopIP(repos2[0])
 			if err != nil {
@@ -95,7 +96,81 @@ func SourceInit(oc OtherRepo) error {
 	return nil
 }
 
-func RepoInit(oc OtherRepo) error {
+type CertificateConfig struct {
+	TLSVerify    bool
+	CAFile       string
+	Username     string
+	Password     string
+	RegistryHost string // 新增：镜像仓库主机名
+	RegistryPort string // 新增：镜像仓库端口
+}
+
+// 修改：根据实际域名设置CA证书（单向认证）
+func SetupCACertificate(config *CertificateConfig) error {
+	if config.CAFile == "" {
+		return nil
+	}
+
+	// 根据实际域名创建证书目录
+	certDir := fmt.Sprintf("/etc/containerd/certs.d/%s:%s", config.RegistryHost, config.RegistryPort)
+	if err := os.MkdirAll(certDir, utils.DefaultDirPermission); err != nil {
+		return err
+	}
+
+	// 只复制CA证书
+	if err := copyFile(config.CAFile, filepath.Join(certDir, "ca.crt")); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func copyFile(src, dst string) error {
+	srcFile, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer srcFile.Close()
+
+	dstFile, err := os.Create(dst)
+	if err != nil {
+		return err
+	}
+	defer dstFile.Close()
+
+	_, err = io.Copy(dstFile, srcFile)
+	return err
+}
+
+// 新增：从镜像仓库URL解析主机名和端口
+func ParseRegistryHostPort(imageRepo string) (host, port string) {
+	if imageRepo == "" {
+		return "", ""
+	}
+
+	// 移除协议前缀
+	repo := strings.TrimPrefix(imageRepo, "http://")
+	repo = strings.TrimPrefix(repo, "https://")
+
+	// 分割主机和路径
+	parts := strings.Split(repo, "/")
+	if len(parts) == 0 {
+		return "", ""
+	}
+
+	// 分割主机和端口
+	hostPort := strings.Split(parts[0], ":")
+	if len(hostPort) == 1 {
+		// 没有端口，使用默认端口
+		return hostPort[0], "443"
+	} else if len(hostPort) == 2 {
+		return hostPort[0], hostPort[1]
+	}
+
+	return "", ""
+}
+
+func RepoInit(oc OtherRepo, certConfig *CertificateConfig) error {
 	if len(oc.Image) == 0 {
 		return nil
 	}
@@ -108,16 +183,31 @@ func RepoInit(oc OtherRepo) error {
 			return err
 		}
 	}
+
+	// 解析镜像仓库的主机名和端口
+	registryHost, registryPort := ParseRegistryHostPort(oc.Image)
+	certConfig.RegistryHost = registryHost
+	certConfig.RegistryPort = registryPort
+
 	od := registry.OptionsDownload{
 		Options:             root.Options{},
-		SrcTLSVerify:        false,
+		SrcTLSVerify:        certConfig.TLSVerify,
 		Image:               oc.Image,
-		Username:            "",
-		Password:            "",
-		CertDir:             "",
+		Username:            certConfig.Username,
+		Password:            certConfig.Password,
+		CertDir:             certConfig.CAFile,
 		DownloadToDir:       yumDataFile + ".temp",
 		DownloadInImageFile: "source.tar.gz",
 	}
+	// 需要单向校验
+	if certConfig.TLSVerify {
+		err := SetupCACertificate(certConfig)
+		if err != nil {
+			return err
+		}
+		log.BKEFormat(log.INFO, "Using client certificate authentication(CA only)")
+	}
+
 	if strings.Contains(oc.Image, bkeinit.DefaultImageRepo) {
 		od.SrcTLSVerify = true
 		img1 := strings.Split(oc.Image, "/")

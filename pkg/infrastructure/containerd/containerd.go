@@ -163,7 +163,7 @@ func executeTemplateWithFile(tplContent, tplName string, data interface{}, file 
 	return nil
 }
 
-func Install(domain, runtimeStorage, containerdFile string) error {
+func Install(domain, runtimeStorage, containerdFile, caFile string) error {
 	err := utils.UnTar(containerdFile, defaultInstallDirectory)
 	if err != nil {
 		return err
@@ -173,6 +173,7 @@ func Install(domain, runtimeStorage, containerdFile string) error {
 
 		"repo":     domain,
 		"dataRoot": runtimeStorage,
+		"caFile":   caFile, // 传入用户指定的CA证书路径
 	}
 	sandbox, offline := config.GenerateControllerParam(domain)
 	runtimeParam["sandbox"] = sandbox
@@ -299,12 +300,22 @@ func createHostsTOML(runtimeParam map[string]string) error {
 			Repo     string
 			Registry string
 			Offline  string
-		}{Repo: repo, Registry: registry, Offline: offline}
-		hostsTpl := `server = "https://{{.Registry}}"
-[host."https://{{.Repo}}"]
-  capabilities = ["pull", "resolve", "push"]
-  skip_verify = true
+			CAFile   string // 私有仓库CA证书是否存在
+		}{
+			Repo:     repo,
+			Registry: registry,
+			Offline:  offline,
+			CAFile:   runtimeParam["caFile"], // 从runtimeParam传入CA证书路径是否存在的标识
+		}
+
+		hostsTpl := `# 私有镜像仓配置：{{.Registry}}
+server = "https://{{.Registry}}"  # 直接指向私有仓库的域名和端口
+[host."https://{{.Registry}}"]
+  capabilities = ["pull", "resolve", "push"]  # 支持拉取、解析、推送
+  {{if .CAFile}}ca = "/etc/containerd/certs.d/{{.Registry}}/ca.crt"{{end}}  # 若有CA证书，指定证书路径
+  skip_verify = {{if .CAFile}}false{{else}}true{{end}}  # 有CA证书则不跳过验证，否则跳过
 `
+
 		hostsPath := filepath.Join(registryDir, "hosts.toml")
 		f, err := os.OpenFile(hostsPath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, utils.DefaultFilePermission)
 		if err != nil {
