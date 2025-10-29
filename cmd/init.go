@@ -231,7 +231,7 @@ func init() {
 	// Here you will define your flags and configuration settings.
 	initCmd.Flags().StringVarP(&initOption.File, "file", "f", "", "bkecluster.yaml")
 	initCmd.Flags().StringVar(&initOption.Domain, "domain", configinit.DefaultImageRepo, "The domain name of the host is customized")
-	//initCmd.Flags().StringVar(&initOption.ImageRepoPort, "imageRepoPort", configinit.DefaultImageRepoPort, "image repository port")
+	initCmd.Flags().StringVar(&initOption.ImageRepoPort, "imageRepoPort", configinit.DefaultImageRepoPort, "image repository port")
 	initCmd.Flags().StringVar(&initOption.HostIP, "hostIP", "", "local kubernetes api server")
 	initCmd.Flags().StringVar(&initOption.KubernetesPort, "kubernetesPort", utils.DefaultKubernetesPort, "local kubernetes port")
 	initCmd.Flags().StringVar(&initOption.YumRepoPort, "yumRepoPort", configinit.DefaultYumRepoPort, "yum repository port")

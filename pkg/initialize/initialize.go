@@ -146,6 +146,9 @@ func (op *Options) Validate() error {
 	var err error
 
 	oc, err = repository.ParseOnlineConfig(op.Domain, op.OtherRepo, op.OtherSource)
+	fmt.Sprintf("oc.Repo是%s", oc.Repo)
+	fmt.Sprintf("oc.RepoIp是%s", oc.RepoIP)
+	fmt.Sprintf("oc.Image是%s", oc.Image)
 	if err != nil {
 		return errors.New(fmt.Sprintf("Configuration parsing failure %s", err.Error()))
 	}
@@ -259,6 +262,25 @@ func (op *Options) prepareEnvironment() error {
 	}
 
 	hostIP, domain := op.HostIP, op.Domain
+
+	// 新增：区分在线/离线模式，调整hostIP的绑定逻辑
+	if op.OtherRepo != "" {
+		// 在线模式：otherRepo非空，尝试从oc.Repo中提取IP（若otherRepo是IP形式）
+		registryHost, _ := repository.ParseRegistryHostPort(op.OtherRepo)
+		// 判断提取的registryHost是否为IP（而非域名）
+		if net.ParseIP(registryHost) != nil {
+			// 若otherRepo是IP形式，将domain绑定到该IP
+			hostIP = registryHost
+			log.BKEFormat(log.INFO, fmt.Sprintf("在线模式：domain：%s 绑定到otherRepo的IP：%s", domain, hostIP))
+		} else {
+			// 若otherRepo是域名形式，沿用原逻辑（可保留默认或根据需要调整）
+			log.BKEFormat(log.INFO, fmt.Sprintf("在线模式：domain：%s 绑定到默认IP：%s", domain, hostIP))
+		}
+	} else {
+		// 离线模式：otherRepo为空，domain绑定到引导节点IP（op.HostIP）
+		log.BKEFormat(log.INFO, fmt.Sprintf("离线模式：domain：%s 绑定到引导节点IP：%s", domain, hostIP))
+	}
+
 	if strings.Contains(oc.Repo, configinit.DefaultImageRepo) {
 		hostIP = oc.RepoIP
 		domain = strings.Split(strings.Split(oc.Repo, "/")[0], ":")[0]
@@ -345,7 +367,7 @@ func (op *Options) ensureContainerServer() error {
 	}
 	err = infrastructure.RuntimeInstall(op.Runtime, op.RuntimeStorage, fmt.Sprintf("%s:%s", op.Domain, op.ImageRepoPort),
 		filePath+"/"+containerdFile, filePath+"/"+cniPluginFile, filePath+"/"+strings.Replace(utils.KylinDocker, "{.arch}", runtime.GOARCH, -1),
-		op.HostIP)
+		op.HostIP, op.ImageRepoCAFile)
 	if err != nil {
 		return err
 	}

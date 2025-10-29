@@ -55,7 +55,7 @@ func IsContainerd() bool {
 // RuntimeInstall
 // 优先安装containerd
 // 当没有containerd包时，安装docker
-func RuntimeInstall(runtime, runtimeStorage, domain, containerdFile, cniPluginFile, dockerdFile, hostIp string) error {
+func RuntimeInstall(runtime, runtimeStorage, domain, containerdFile, cniPluginFile, dockerdFile, hostIp, caFile string) error {
 	if IsDocker() || IsContainerd() {
 		return nil
 	}
@@ -63,7 +63,7 @@ func RuntimeInstall(runtime, runtimeStorage, domain, containerdFile, cniPluginFi
 		return dockerd.EnsureDockerServer(domain, runtimeStorage, dockerdFile, hostIp)
 	}
 
-	err := cond.Install(domain, runtimeStorage, containerdFile)
+	err := cond.Install(domain, runtimeStorage, containerdFile, caFile)
 	if err != nil {
 		return err
 	}

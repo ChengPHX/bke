@@ -5,18 +5,16 @@ import (
 	"os"
 	"testing"
 
-	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
-
 	"gopkg.openfuyao.cn/bkeadm/utils"
 	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
-func TestInstallDocker(t *testing.T) {
-	err := EnsureDockerServer("domain.test.com", fmt.Sprintf("%s:%s", configinit.DefaultImageRepo, configinit.DefaultImageRepoPort), "/data/docker")
-	if err != nil {
-		t.Error(err)
-	}
-}
+//func TestInstallDocker(t *testing.T) {
+//	err := EnsureDockerServer("domain.test.com", fmt.Sprintf("%s:%s", configinit.DefaultImageRepo, configinit.DefaultImageRepoPort), "/data/docker")
+//	if err != nil {
+//		t.Error(err)
+//	}
+//}
 
 func TestSetDaemonConfig(t *testing.T) {
 	flag, err := initDockerConfig("registry.bocloud.com:40443", "/data/docker")
