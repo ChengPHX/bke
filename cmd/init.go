@@ -38,12 +38,22 @@ var initCmd = &cobra.Command{
 	Example: `
 # Initialize the boot node
 bke init 
+# Initialize with console installation enabled
+bke init --installConsole=true
+# Initialize with console installation disabled
+bke init --installConsole=false
 # Initialize the boot node and deploy the management cluster
 bke init --file bkecluster.yaml
 # Download files from the specified image and install the cluster
 bke init --otherRepo cr.openfuyao.cn/openfuyao/bke-online-installed:v0.0.4
 # Use external mirror repositories and source repositories
 bke init --otherRepo cr.openfuyao.cn/openfuyao --otherSource http://192.168.1.120:40080
+
+ip:端口号  （）   不用domain.  只用domain
+
+bke init --otherRepo cr.openfuyao.cn/openfuyao --otherSource http://192.168.100.48:8080（端口号） 
+
+bke init --otherRepo cr.openfuyao.cn/openfuyao --otherSource https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/amd64/
 `,
 	PreRunE: func(cmd *cobra.Command, args []string) error {
 		if initOption.HostIP == "" {
@@ -55,8 +65,14 @@ bke init --otherRepo cr.openfuyao.cn/openfuyao --otherSource http://192.168.1.12
 			initOption.HostIP = ip
 		}
 
-		initOption.Domain = configinit.DefaultImageRepo
-		initOption.ImageRepoPort = configinit.DefaultImageRepoPort
+		// 仅当用户未传入 --domain 时，才使用默认值
+		if initOption.Domain == "" {
+			initOption.Domain = configinit.DefaultImageRepo
+		}
+		// 同理，ImageRepoPort 也需要这样处理（如果需要）
+		if initOption.ImageRepoPort == "" {
+			initOption.ImageRepoPort = configinit.DefaultImageRepoPort
+		}
 
 		if initOption.File != "" {
 			bkeCluster, err := cluster.NewBKEClusterFromFile(initOption.File)
@@ -214,7 +230,7 @@ func init() {
 
 	// Here you will define your flags and configuration settings.
 	initCmd.Flags().StringVarP(&initOption.File, "file", "f", "", "bkecluster.yaml")
-	//initCmd.Flags().StringVar(&initOption.Domain, "domain", configinit.DefaultImageRepo, "The domain name of the host is customized")
+	initCmd.Flags().StringVar(&initOption.Domain, "domain", configinit.DefaultImageRepo, "The domain name of the host is customized")
 	//initCmd.Flags().StringVar(&initOption.ImageRepoPort, "imageRepoPort", configinit.DefaultImageRepoPort, "image repository port")
 	initCmd.Flags().StringVar(&initOption.HostIP, "hostIP", "", "local kubernetes api server")
 	initCmd.Flags().StringVar(&initOption.KubernetesPort, "kubernetesPort", utils.DefaultKubernetesPort, "local kubernetes port")
@@ -230,4 +246,12 @@ func init() {
 
 	initCmd.Flags().StringVar(&initOption.ClusterAPI, "clusterAPI", "latest", "cluster-api-bke version")
 	initCmd.Flags().BoolVar(&confirm, "confirm", false, "Skip the confirmation")
+
+	initCmd.Flags().BoolVar(&initOption.InstallConsole, "installConsole", true, "Whether to install bkeconsole (default: true)")
+
+	initCmd.Flags().BoolVar(&initOption.ImageRepoTLSVerify, "imageRepoTLSVerify", true, "Enable TLS verification for image repository")
+	initCmd.Flags().StringVar(&initOption.ImageRepoCAFile, "imageRepoCAFile", "", "CA certificate file for image repository")
+	initCmd.Flags().StringVar(&initOption.ImageRepoUsername, "imageRepoUsername", "", "Username for image repository authentication")
+	initCmd.Flags().StringVar(&initOption.ImageRepoPassword, "imageRepoPassword", "", "Password for image repository authentication")
+
 }
