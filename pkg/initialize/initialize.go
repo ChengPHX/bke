@@ -474,7 +474,7 @@ func (op *Options) generateClusterConfig() {
 
 	data, repo, err := op.prepareClusterConfigData()
 	if err != nil {
-		log.BKEFormat(log.ERROR, "generateClusterConfig func is error")
+		log.BKEFormat(log.ERROR, fmt.Sprintf("generateClusterConfig func is error %s", err))
 		return
 	}
 
