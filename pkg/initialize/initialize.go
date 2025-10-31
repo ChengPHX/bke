@@ -505,6 +505,12 @@ func (op *Options) prepareClusterConfigData() (map[string]string, []v1beta1.Repo
 		"kubernetesVersion": k8sVersion,
 	}
 
+	if patchMap := op.ProcessPatchFiles(); patchMap != nil {
+		for k, v := range patchMap {
+			data[k] = v
+		}
+	}
+
 	repo := op.prepareImageRepoConfig()
 
 	repo2 := op.prepareHTTPRepoConfig()
@@ -623,7 +629,8 @@ func (op *Options) getStartKubernetesVersion() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	re := regexp.MustCompile(`kubectl-(v\d+\.\d+\.\d+)`)
+	// 修改正则：允许版本后带 "-amd64" 等后缀（新增 (-[a-zA-Z0-9]+)? 部分）
+	re := regexp.MustCompile(`kubectl-(v\d+\.\d+\.\d+)(-[a-zA-Z0-9]+)?`)
 
 	var versions []string
 

@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"text/template"
 	"time"
 
@@ -171,7 +172,7 @@ func Install(domain, runtimeStorage, containerdFile, caFile string) error {
 	runtimeParam := map[string]string{
 		"runtime": defaultRuntime,
 
-		"repo":     domain,
+		"repo":     domain, //含有端口号
 		"dataRoot": runtimeStorage,
 		"caFile":   caFile, // 传入用户指定的CA证书路径
 	}
@@ -276,9 +277,10 @@ func createOfflineSpecialHostsTOML(certsDir string) error {
 
 func createHostsTOML(runtimeParam map[string]string) error {
 	repo := runtimeParam["repo"]
+	repoWithNoPort := strings.Split(repo, ":")[0]
 	offline := runtimeParam["offline"]
 	certsDir := "/etc/containerd/certs.d"
-	registries := []string{repo}
+	registries := []string{repo, repoWithNoPort} //同时包含“加端口”和“不加端口”的 registry
 
 	if offline == "true" {
 		publicRegistries := []string{

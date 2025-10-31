@@ -111,15 +111,23 @@ func SetupCACertificate(config *CertificateConfig) error {
 		return nil
 	}
 
-	// 根据实际域名创建证书目录
-	certDir := fmt.Sprintf("/etc/containerd/certs.d/%s:%s", config.RegistryHost, config.RegistryPort)
-	if err := os.MkdirAll(certDir, utils.DefaultDirPermission); err != nil {
-		return err
+	// 定义需要处理的证书目录列表
+	certDirs := []string{
+		fmt.Sprintf("/etc/containerd/certs.d/%s:%s", config.RegistryHost, config.RegistryPort),
+		fmt.Sprintf("/etc/containerd/certs.d/%s", config.RegistryHost),
 	}
 
-	// 只复制CA证书
-	if err := copyFile(config.CAFile, filepath.Join(certDir, "ca.crt")); err != nil {
-		return err
+	// 循环处理所有目录：创建目录并复制CA证书
+	for _, dir := range certDirs {
+		// 创建目录（含父目录）
+		if err := os.MkdirAll(dir, utils.DefaultDirPermission); err != nil {
+			return err
+		}
+		// 复制CA证书到目标目录
+		destPath := filepath.Join(dir, "ca.crt")
+		if err := copyFile(config.CAFile, destPath); err != nil {
+			return err
+		}
 	}
 
 	return nil
@@ -266,11 +274,17 @@ func sourceBaseFile(httpRepo string) error {
 func sourceRuntime(httpRepo string) error {
 	containerdList := []string{}
 	cniPluginList := []string{}
+	kubectlList := []string{}
 	entries, err := os.ReadDir(sourceRegistry)
 	if err != nil {
 		return err
 	}
 	for _, entry := range entries {
+		if strings.HasPrefix(entry.Name(), "kubectl") {
+			kubectlList = append(kubectlList, entry.Name())
+			continue
+		}
+
 		if strings.HasPrefix(entry.Name(), utils.CniPluginPrefix) {
 			cniPluginList = append(cniPluginList, entry.Name())
 			continue
@@ -281,13 +295,14 @@ func sourceRuntime(httpRepo string) error {
 		containerdList = append(containerdList, entry.Name())
 	}
 
-	if len(containerdList) > 0 && len(cniPluginList) > 0 {
+	if len(containerdList) > 0 && len(cniPluginList) > 0 && len(kubectlList) > 0 {
 		return nil
 	}
 
 	httpRepo = httpRepo + "/files/"
 	containerd := []string{}
 	cni := []string{}
+	kubectl := []string{}
 
 	resp, err := http.Get(httpRepo)
 	if err != nil {
@@ -319,6 +334,11 @@ func sourceRuntime(httpRepo string) error {
 		if strings.HasPrefix(res[1], utils.CniPluginPrefix) {
 			cni = append(cni, res[1])
 		}
+
+		// 新增：筛选以 kubectl 开头的文件（如 kubectl-v1.33.1-amd64）
+		if strings.HasPrefix(res[1], "kubectl-") {
+			kubectl = append(kubectl, res[1]) // 新增 kubectlFiles 列表
+		}
 	}
 	for _, con := range containerd {
 		log.BKEFormat(log.INFO, fmt.Sprintf("download %s", httpRepo+con))
@@ -333,6 +353,19 @@ func sourceRuntime(httpRepo string) error {
 		if err != nil {
 			return err
 		}
+	}
+	// 新增：下载 kubectl（若有符合条件的文件）
+	if len(kubectl) > 0 {
+		for _, kubectlFile := range kubectl {
+			log.BKEFormat(log.INFO, fmt.Sprintf("download %s", httpRepo+kubectlFile))
+			err = utils.DownloadFile(httpRepo+kubectlFile, sourceRegistry+"/"+kubectlFile)
+			if err != nil {
+				return fmt.Errorf("failed to download kubectl file %s: %w", kubectlFile, err)
+			}
+		}
+	} else {
+		// 若内部源无 kubectl 文件，返回明确错误（便于排查）
+		return errors.New("no kubectl files found in http repo: " + httpRepo)
 	}
 	return nil
 }
