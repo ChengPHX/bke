@@ -29,8 +29,17 @@ spec:
 
   registry:
     configPath: "/etc/containerd/certs.d"
-    {{- if eq .offline "true" }}
     configs:
+#      "my.harbor.com":  # 镜像仓域名
+#        capabilities: ["pull", "resolve"]
+#        host: my.harbor.com
+#        skipVerify: false
+#        plainHTTP: false
+#        tls:
+#          caFile: /etc/openFuyao/ca.crt   # 证书路径
+#          insecureSkipVerify: false
+
+      {{- if eq .offline "true" }}
       "docker.io":
         host: "deploy.bocloud.k8s:40443"
         skipVerify: true
@@ -70,7 +79,7 @@ spec:
         host: "deploy.bocloud.k8s:40443"
         skipVerify: true
         capabilities: [ "pull", "resolve", "push" ]
-    {{- end }}
+      {{- end }}
 
   script:
     content: |

@@ -81,7 +81,18 @@ func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepo
 	// step.0 Gets the mirror repository address
 	repo := fmt.Sprintf("%s:%s", imageRepo, "443")
 	imageRepoIP := hostIP
-	if otherRepo != "" && strings.Contains(otherRepo, configinit.DefaultImageRepo) {
+	log.Infof(
+		"参数值：otherRepo=%s, otherRepoIp=%s, hostIP=%s, imageRepo=%s, imageRepoPort=%s, kubernetesPort=%s",
+		otherRepo,
+		otherRepoIp,
+		hostIP,
+		imageRepo,
+		imageRepoPort,
+		kubernetesPort,
+	)
+	//  在线，判断是否是domain对应的镜像仓
+	//if otherRepo != "" && strings.Contains(otherRepo, configinit.DefaultImageRepo) {
+	if otherRepo != "" && strings.Contains(otherRepo, imageRepo) {
 		imageRepoIP = otherRepoIp
 		repo = strings.Split(otherRepo, "/")[0]
 	} else {
@@ -111,6 +122,7 @@ func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepo
 		"--add-host", fmt.Sprintf("%s:%s", imageRepo, imageRepoIP),
 		"-v", "/etc/rancher/k3s:/etc/rancher/k3s", "-v", "/etc/timezone:/etc/timezone", "-v", "/etc/docker:/etc/docker",
 		"-v", "/etc/localtime:/etc/localtime", "-v", "/var/lib/rancher/k3s:/var/lib/rancher/k3s", "-v", "/bke:/bke",
+		"-v", "/etc/openFuyao:/etc/openFuyao",
 		k3sImage, "server", "--snapshotter=native",
 		"--service-cidr=100.10.0.0/16", "--cluster-cidr=100.20.0.0/16", "--token=e65832d9d955473260d9247e7dd2879c",
 		fmt.Sprintf("--tls-san=%s", hostIP), fmt.Sprintf("--node-name=%s", utils.LocalKubernetesName),
@@ -393,7 +405,12 @@ func ModK3sCorednsImage(otherRepo, imageRepo string) error {
 		time.Sleep(time.Duration(waitInterval) * time.Second)
 	}
 	if otherRepo != "" {
-		k3sCoredns = fmt.Sprintf("%s%s", "cr.openfuyao.cn/openfuyao/", "kubernetes/coredns:v1.10.1")
+		if imageRepo == configinit.DefaultImageRepo { //是默认在线安装
+			k3sCoredns = fmt.Sprintf("%s%s", "cr.openfuyao.cn/openfuyao/", "kubernetes/coredns:v1.10.1")
+		} else {
+			log.Infof("coredns使用的镜像仓是：%s", otherRepo)
+			k3sCoredns = fmt.Sprintf("%s%s", otherRepo, "kubernetes/coredns:v1.10.1")
+		}
 	} else {
 		k3sCoredns = fmt.Sprintf("%s:443/%s/%s", imageRepo, bkecommon.ImageRegistryKubernetes, "kubernetes/coredns:v1.10.1")
 	}

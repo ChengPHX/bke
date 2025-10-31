@@ -2959,6 +2959,9 @@ spec:
               readOnly: true
             - mountPath: /bke
               name: patch
+            - mountPath: /etc/openFuyao
+              name: repo-cert
+              readOnly: true
       initContainers:
         - command:
             - /bin/sh
@@ -2996,6 +2999,10 @@ spec:
             path: /bke
             type: Directory
           name: patch
+        - hostPath:
+            path: /etc/openFuyao
+            type: Directory
+          name: repo-cert
 #---
 #apiVersion: monitoring.coreos.com/v1
 #kind: ServiceMonitor
