@@ -3001,7 +3001,7 @@ spec:
           name: patch
         - hostPath:
             path: /etc/openFuyao
-            type: Directory
+            type: DirectoryOrCreate
           name: repo-cert
 #---
 #apiVersion: monitoring.coreos.com/v1
