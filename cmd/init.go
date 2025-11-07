@@ -156,6 +156,7 @@ bke init --otherRepo cr.openfuyao.cn/openfuyao --otherSource http://192.168.100.
 		fmt.Println(fmt.Sprintf("--runtime:           %s", initOption.Runtime))
 		fmt.Println(fmt.Sprintf("--runtimeStorage:    %s", initOption.RuntimeStorage))
 		fmt.Println(fmt.Sprintf("--clusterAPI:        %s", initOption.ClusterAPI))
+		fmt.Println(fmt.Sprintf("--enableNTP:         %v", initOption.EnableNTP))
 		//fmt.Println(fmt.Sprintf("--file:              %s", initOption.File))
 		if initOption.File != "" {
 			fmt.Println(fmt.Sprintf("--file:              %s", initOption.File))
@@ -245,6 +246,7 @@ func init() {
 	initCmd.Flags().BoolVar(&confirm, "confirm", false, "Skip the confirmation")
 
 	initCmd.Flags().BoolVar(&initOption.InstallConsole, "installConsole", true, "Whether to install bkeconsole (default: true)")
+	initCmd.Flags().BoolVar(&initOption.EnableNTP, "enableNTP", true, "enable or disable NTP service, default is true")
 
 	initCmd.Flags().BoolVar(&initOption.ImageRepoTLSVerify, "imageRepoTLSVerify", true, "Enable TLS verification for image repository")
 	initCmd.Flags().StringVar(&initOption.ImageRepoCAFile, "imageRepoCAFile", "", "CA certificate file for image repository")
