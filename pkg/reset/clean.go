@@ -534,7 +534,7 @@ func cleanNeedDeleteFile() {
 		"/usr/bin/calicoctl",
 		"/etc/calico",
 		"/usr/bin/kubectl",
-		utils.DefaultExtendManifestsDir,
+		"/etc/openFuyao/addons",
 	}...)
 
 	for _, f := range needDeleteFile {

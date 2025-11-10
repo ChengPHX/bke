@@ -3004,7 +3004,7 @@ spec:
             type: DirectoryOrCreate
           name: repo-cert
         - hostPath:
-            path: /etc/kubernetes/addons/manifests
+            path: /etc/openFuyao/addons/manifests
             type: Directory
           name: manifests
 #---

@@ -25,7 +25,7 @@ const (
 	LocalNTPName         = "local"
 	DefaultNTPServerPort = 123
 
-	DefaultExtendManifestsDir = "/etc/kubernetes/addons/manifests"
+	DefaultExtendManifestsDir = "/etc/openFuyao/addons/manifests"
 )
 
 // Defines the default file location
