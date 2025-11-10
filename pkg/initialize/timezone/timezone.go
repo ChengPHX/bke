@@ -9,12 +9,12 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/zh-five/xdaemon"
 	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
 	"gopkg.openfuyao.cn/bkecommon/ntp"
 
 	"gopkg.openfuyao.cn/bkeadm/pkg/server"
 	"gopkg.openfuyao.cn/bkeadm/utils"
-	"gopkg.openfuyao.cn/bkeadm/utils/xdaemon"
 )
 
 var (

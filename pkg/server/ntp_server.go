@@ -8,12 +8,12 @@ import (
 	"time"
 
 	"github.com/shirou/gopsutil/v3/process"
+	"github.com/zh-five/xdaemon"
 	"gopkg.openfuyao.cn/bkecommon/ntp"
 
 	"gopkg.openfuyao.cn/bkeadm/pkg/global"
 	"gopkg.openfuyao.cn/bkeadm/utils"
 	"gopkg.openfuyao.cn/bkeadm/utils/log"
-	"gopkg.openfuyao.cn/bkeadm/utils/xdaemon"
 )
 
 var logFile = "/tmp/ntpserver.log"

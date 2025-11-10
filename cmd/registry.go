@@ -123,7 +123,7 @@ var listTagsDep = &cobra.Command{
 	Long:  "Lists all tags the mirror repository",
 	Example: `
 # Lists all tags the mirror repository
-bke registry list-tags registry.bocloud.com/kubernetes/pause
+bke registry list-tags registry.cn-hangzhou.aliyuncs.com/bocloud/pause
 `,
 	Args: func(cmd *cobra.Command, args []string) error {
 		if len(args) == 0 {
@@ -135,7 +135,6 @@ bke registry list-tags registry.bocloud.com/kubernetes/pause
 	Run: func(cmd *cobra.Command, args []string) {
 		listTagsOption.Args = args
 		listTagsOption.Options = options
-		listTagsOption.ListTags()
 	},
 }
 

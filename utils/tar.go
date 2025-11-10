@@ -1,4 +1,14 @@
-// Original file: https://github.com/carrot-hu23/dst-admin-go/blob/1.0.0/utils/archiveUtils/archiveUtils.go
+/******************************************************************
+ * Copyright (c) 2025 Bocloud Technologies Co., Ltd.
+ * installer is licensed under Mulan PSL v2.
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
+ * You may obtain n copy of Mulan PSL v2 at:
+ *          http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
+ ******************************************************************/
 
 package utils
 
@@ -9,6 +19,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	goutils "go-frpc/utils"
 
 	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
@@ -71,65 +83,7 @@ func Tar(src, dst string, absolute bool) error {
 	})
 }
 
-func UnTar(src, dst string) (err error) {
-	// 打开准备解压的 tar 包
-	fr, err := os.Open(src)
-	if err != nil {
-		return
-	}
-	defer fr.Close()
-
-	// 将打开的文件先解压
-	gr, err := gzip.NewReader(fr)
-	if err != nil {
-		return
-	}
-	defer gr.Close()
-
-	// 通过 gr 创建 tar.Reader
-	tr := tar.NewReader(gr)
-	// 现在已经获得了 tar.Reader 结构了，只需要循环里面的数据写入文件就可以了
-	for {
-		hdr, err := tr.Next()
-		switch {
-		case err == io.EOF:
-			return nil
-		case err != nil:
-			return err
-		case hdr == nil:
-			continue
-		}
-		// 处理下保存路径，将要保存的目录加上 header 中的 Name
-		// 这个变量保存的有可能是目录，有可能是文件，所以就叫 FileDir 了……
-		dstFileDir := filepath.Join(dst, hdr.Name)
-		// 根据 header 的 Typeflag 字段，判断文件的类型
-		switch hdr.Typeflag {
-		case tar.TypeDir: // 如果是目录时候，创建目录
-			// 判断下目录是否存在，不存在就创建
-			if b := IsDir(dstFileDir); !b {
-				// 使用 MkdirAll 不使用 Mkdir ，就类似 Linux 终端下的 mkdir -p，
-				// 可以递归创建每一级目录
-				if err := os.MkdirAll(dstFileDir, 0775); err != nil {
-					return err
-				}
-			}
-		case tar.TypeReg: // 如果是文件就写入到磁盘
-			// 创建一个可以读写的文件，权限就使用 header 中记录的权限
-			// 因为操作系统的 FileMode 是 int32 类型的，hdr 中的是 int64，所以转换下
-			file, err := os.OpenFile(dstFileDir, os.O_CREATE|os.O_RDWR, os.FileMode(hdr.Mode))
-			if err != nil {
-				return err
-			}
-			n, err := io.Copy(file, tr)
-			if err != nil {
-				return err
-			}
-			// 将解压结果输出显示
-			log.Debugf("unpack: %s, number of characters %d \n", dstFileDir, n)
-			// 不要忘记关闭打开的文件，因为它是在 for 循环中，不能使用 defer
-			// 如果想使用 defer 就放在一个单独的函数中
-			file.Close()
-		}
-	}
-	return nil
+// UnTar extracts a tar archive to the specified destination directory
+func UnTar(src, dst string) error {
+	return goutils.UnTar(src, dst, false)
 }
