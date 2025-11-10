@@ -534,6 +534,7 @@ func cleanNeedDeleteFile() {
 		"/usr/bin/calicoctl",
 		"/etc/calico",
 		"/usr/bin/kubectl",
+		utils.DefaultExtendManifestsDir,
 	}...)
 
 	for _, f := range needDeleteFile {
@@ -548,15 +549,15 @@ func cleanNeedDeleteFile() {
 	}
 }
 
-// removeDir removes everything in a directory, but not the directory itself
+// removeDir removes everything in a directory, and contains the directory itself
 func removeDir(filePath string) error {
-	// If the directory doesn't even exist there's nothing to do, and we do
-	// not consider this an error
-	if s, err := os.Stat(filePath); os.IsNotExist(err) {
-		return errors.New(fmt.Sprintf("dir path %s does not exist", filePath))
-	} else if s == nil {
-		return errors.New(fmt.Sprintf("path %s is not a directory", filePath))
-	} else if s != nil && !s.IsDir() {
+	// If the directory doesn't even exist there's nothing to do, and we do not consider this an error
+	if s, err := os.Stat(filePath); err != nil {
+		if os.IsNotExist(err) {
+			return nil
+		}
+		return err
+	} else if !s.IsDir() {
 		return errors.New(fmt.Sprintf("path %s is not a directory", filePath))
 	}
 
@@ -576,15 +577,16 @@ func removeDir(filePath string) error {
 			return err
 		}
 	}
-	return nil
+	return os.Remove(filePath) // delete directory itself
 }
 
 func removeFile(filePath string) error {
-	if s, err := os.Stat(filePath); os.IsNotExist(err) {
-		return errors.New(fmt.Sprintf("file path %s does not exist", filePath))
-	} else if s == nil {
-		return errors.New(fmt.Sprintf("path %s is not a file", filePath))
-	} else if s != nil && s.IsDir() {
+	if s, err := os.Stat(filePath); err != nil {
+		if os.IsNotExist(err) {
+			return nil
+		}
+		return err
+	} else if s.IsDir() {
 		return errors.New(fmt.Sprintf("path %s is a directory", filePath))
 	}
 	return os.Remove(filePath)

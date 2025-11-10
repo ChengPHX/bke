@@ -88,7 +88,11 @@ func StartLocalKubernetes(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPo
 		}
 	}
 	if IsContainerd() {
-		err := k3s.StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort)
+		err := k3s.EnsureDirExists(utils.DefaultExtendManifestsDir)
+		if err != nil {
+			return err
+		}
+		err = k3s.StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort)
 		if err != nil {
 			return err
 		}

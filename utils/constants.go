@@ -24,6 +24,8 @@ const (
 
 	LocalNTPName         = "local"
 	DefaultNTPServerPort = 123
+
+	DefaultExtendManifestsDir = "/etc/kubernetes/addons/manifests"
 )
 
 // Defines the default file location

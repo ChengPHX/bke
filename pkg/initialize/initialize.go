@@ -3,7 +3,6 @@ package initialize
 import (
 	"errors"
 	"fmt"
-	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure/kubelet"
 	"net"
 	"os"
 	"path"
@@ -28,6 +27,7 @@ import (
 	"gopkg.openfuyao.cn/bkeadm/pkg/global"
 	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure"
 	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure/containerd"
+	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure/kubelet"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/bkeagent"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/bkeconfig"
 	"gopkg.openfuyao.cn/bkeadm/pkg/initialize/bkeconsole"
