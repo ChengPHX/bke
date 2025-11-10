@@ -51,7 +51,6 @@ type DockerClient interface {
 	ContainerRemove(containerId string) error
 	ContainerExists(containerName string) (types.ContainerJSON, bool)
 	EnsureContainerRun(containerId string) (bool, error)
-	Exec(containerID string, command []string) (ExecResult, error)
 	CopyFromContainer(containerId, srcPath, dstPath string) error
 }
 

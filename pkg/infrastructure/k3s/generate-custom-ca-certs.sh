@@ -1,26 +1,29 @@
 #!/usr/bin/env bash
 
-# Original file: https://github.com/k3s-io/k3s/raw/master/contrib/util/generate-custom-ca-certs.sh
-# Example K3s CA certificate generation script.
+# ==============================================================================
+# This file is based on the K3s project's CA generation script
+# Original file: https://github.com/k3s-io/k3s/blob/master/contrib/util/generate-custom-ca-certs.sh
 #
-# This script will generate files sufficient to bootstrap K3s cluster certificate
-# authorities.  By default, the script will create the required files under
-# /var/lib/rancher/k3s/server/tls, where they will be found and used by K3s during initial
-# cluster startup. Note that these files MUST be present before K3s is started the first
-# time; certificate data SHOULD NOT be changed once the cluster has been initialized.
+# Original copyright belongs to the K3s project and is licensed under Apache License 2.0
+# Copyright (c) 2019-2023 Rancher Labs, Inc.
 #
-# The output path may be overridden with the DATA_DIR environment variable.
+# Modifications we made to the original script (if any):
+# [Describe any modifications here, or remove this section if none]
 #
-# This script will also auto-generate certificates and keys for both root and intermediate
-# certificate authorities if none are found.
-# If you have existing certs, you must place then in `DATA_DIR/server/tls`.
-# If you have only an existing root CA, provide:
-#   root-ca.pem
-#   root-ca.key
-# If you have an existing root and intermediate CA, provide:
-#   root-ca.pem
-#   intermediate-ca.pem
-#   intermediate-ca.key
+# Original License text:
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ==============================================================================
+
 
 set -e
 umask 027

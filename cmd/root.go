@@ -1,18 +1,14 @@
-/*
-Copyright © 2022 NAME HERE <EMAIL ADDRESS>
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-    http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
-*/
+/******************************************************************
+ * Copyright (c) 2024 Bocloud Technologies Co., Ltd.
+ * installer is licensed under Mulan PSL v2.
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
+ * You may obtain n copy of Mulan PSL v2 at:
+ *          http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
+ ******************************************************************/
 
 package cmd
 
@@ -22,19 +18,18 @@ import (
 	"gopkg.openfuyao.cn/bkeadm/pkg/root"
 )
 
-var doc bool
+var (
+	doc     bool
+	options root.Options
+)
 
-var options root.Options
-
-// rootCmd represents the base command when called without any subcommands
+// rootCmd is the base command executed when no subcommands are provided.
 var rootCmd = &cobra.Command{
 	Use:   "bke",
-	Short: "Bocloud enterprise kubernetes deployment tool",
-	Long: `Bocloud enterprise kubernetes deployment tools, 
-committed to the deployment of a standard Kubernetes cluster,
-set deployment, operation and maintenance, governance in one of the products`,
-	// Uncomment the following line if your bare application
-	// has an action associated with it:
+	Short: "Bocloud Enterprise Kubernetes deployment tool.",
+	Long: `Bocloud Enterprise Kubernetes deployment tool.
+It provides an integrated solution for Kubernetes cluster deployment,
+operation, maintenance, and governance.`,
 	Run: func(cmd *cobra.Command, args []string) {
 		options.Args = args
 		if doc {
@@ -45,16 +40,24 @@ set deployment, operation and maintenance, governance in one of the products`,
 	},
 }
 
-// Execute adds all child commands to the root command and sets flags appropriately.
-// This is called by main.main(). It only needs to happen once to the rootCmd.
+// Execute runs the root command.
+// It should be called once in the main function.
 func Execute() {
 	cobra.CheckErr(rootCmd.Execute())
 }
 
 func init() {
 	cobra.OnInitialize()
-
-	rootCmd.PersistentFlags().StringVar(&options.KubeConfig, "kubeconfig", "", "kubernetes config")
-
-	rootCmd.PersistentFlags().BoolVar(&doc, "doc", false, "show doc")
+	rootCmd.PersistentFlags().StringVar(
+		&options.KubeConfig,
+		"kubeconfig",
+		"",
+		"Path to the Kubernetes configuration file.",
+	)
+	rootCmd.PersistentFlags().BoolVar(
+		&doc,
+		"doc",
+		false,
+		"Display command documentation.",
+	)
 }

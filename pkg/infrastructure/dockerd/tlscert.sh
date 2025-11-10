@@ -1,5 +1,4 @@
 #!/bin/bash
-# @author: Bocloud
 
 if [ $# != 1 ] ; then
 echo "USAGE: $0 [HOST_IP]"
