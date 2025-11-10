@@ -2968,8 +2968,8 @@ spec:
         - command:
             - /bin/sh
             - -c
-            - cp -r . /manifests
-          image: {{.repo}}bke-manifests:latest
+            - cp -rf . /manifests
+          image: {{.repo}}bke-manifests:{{.version}}
           imagePullPolicy: Always
           name: manifests
           volumeMounts:
@@ -2991,8 +2991,6 @@ spec:
         - hostPath:
             path: /etc/localtime
           name: localtime
-        - emptyDir: {}
-          name: manifests
         - hostPath:
             path: /etc/docker
             type: Directory
@@ -3005,6 +3003,10 @@ spec:
             path: /etc/openFuyao
             type: DirectoryOrCreate
           name: repo-cert
+        - hostPath:
+            path: /etc/kubernetes/addons/manifests
+            type: Directory
+          name: manifests
 #---
 #apiVersion: monitoring.coreos.com/v1
 #kind: ServiceMonitor
