@@ -57,6 +57,7 @@ type Options struct {
 	OtherRepo      string   `json:"otherRepo"`
 	OtherSource    string   `json:"otherSource"`
 	InstallConsole bool     `json:"installConsole"`
+	EnableNTP      bool     `json:"enableNTP"` // 是否启用NTP服务，默认为true
 
 	ImageRepoCAFile    string `json:"imageRepoCAFile"`    // 镜像仓库CA证书文件
 	ImageRepoUsername  string `json:"imageRepoUsername"`  // 镜像仓库用户名
@@ -237,6 +238,12 @@ func (op *Options) setTimezone() error {
 	err := timezone.SetTimeZone()
 	if err != nil {
 		return err
+	}
+	// 如果禁用了NTP服务，则跳过NTP服务器设置
+	if !op.EnableNTP {
+		log.BKEFormat(log.INFO, "NTP service is disabled, skipping NTP server setup")
+		op.NtpServer = "" // 设置为空字符串，后续配置会跳过NTP设置
+		return nil
 	}
 	log.BKEFormat(log.INFO, "set ntp server")
 	newNTPServer, err := timezone.NTPServer(op.NtpServer, op.HostIP, len(oc.Repo) > 0)
