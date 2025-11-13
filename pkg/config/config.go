@@ -278,9 +278,11 @@ func (op *Options) createClusterAPIAddon(sandbox, offline string) confv1beta1.Pr
 		Version: "v1.4.3",
 		Block:   true,
 		Param: map[string]string{
-			"manage":  "true",
-			"offline": offline,
-			"sandbox": sandbox,
+			"manage":            "true",
+			"offline":           offline,
+			"sandbox":           sandbox,
+			"containerdVersion": "v2.1.1",
+			"openFuyaoVersion":  "latest",
 		},
 	}
 }
@@ -290,6 +292,7 @@ func (op *Options) createSystemControllerAddon() confv1beta1.Product {
 	return confv1beta1.Product{
 		Name:    "openfuyao-system-controller",
 		Version: "latest",
+		Block:   true,
 		Param: map[string]string{
 			"helmRepo": "https://helm.openfuyao.cn/_core",
 		},
