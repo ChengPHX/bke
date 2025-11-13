@@ -2,17 +2,53 @@ package bkeconfig
 
 import (
 	"context"
+	"fmt"
+	"os"
 
-	"gopkg.openfuyao.cn/bkecommon"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	"gopkg.openfuyao.cn/bkeadm/pkg/executor/k8s"
 	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/utils"
 )
 
-func SetBKEConfig(data map[string]string) (err error) {
+func ensureNsExists(namespace string) error {
+	if global.K8s == nil {
+		var err error
+		global.K8s, err = k8s.NewKubernetesClient("")
+		if err != nil {
+			return err
+		}
+	}
+	client := global.K8s.GetClient()
+
+	_, err := client.CoreV1().Namespaces().Get(context.TODO(), namespace, metav1.GetOptions{})
+	if err == nil {
+		return nil
+	}
+
+	if !apierrors.IsNotFound(err) {
+		return fmt.Errorf("check namespace %s failed: %v", namespace, err)
+	}
+
+	ns := &corev1.Namespace{
+		ObjectMeta: metav1.ObjectMeta{
+			Name: namespace,
+		},
+	}
+
+	_, err = client.CoreV1().Namespaces().Create(context.TODO(), ns, metav1.CreateOptions{})
+	if err == nil || apierrors.IsAlreadyExists(err) {
+		return nil
+	}
+
+	return fmt.Errorf("create namespace %s failed: %v", namespace, err)
+}
+
+func SetKubernetesConfig(data map[string]string, name, ns string) error {
+	var err error
 	if global.K8s == nil {
 		global.K8s, err = k8s.NewKubernetesClient("")
 		if err != nil {
@@ -20,15 +56,14 @@ func SetBKEConfig(data map[string]string) (err error) {
 		}
 	}
 	client := global.K8s.GetClient()
-	ns := "cluster-system"
 
 	// k8s configmap
-	cm, err := client.CoreV1().ConfigMaps(ns).Get(context.TODO(), bkecommon.BKEClusterConfigFileName, metav1.GetOptions{})
+	cm, err := client.CoreV1().ConfigMaps(ns).Get(context.TODO(), name, metav1.GetOptions{})
 	if err != nil {
 		if apierrors.IsNotFound(err) {
 			cm = &corev1.ConfigMap{
 				ObjectMeta: metav1.ObjectMeta{
-					Name:      bkecommon.BKEClusterConfigFileName,
+					Name:      name,
 					Namespace: ns,
 				},
 				Data: data,
@@ -42,4 +77,21 @@ func SetBKEConfig(data map[string]string) (err error) {
 		}
 	}
 	return nil
+}
+
+func SetPatchConfig(version, yamlFilePath, cfgName string) error {
+	yamlData, err := os.ReadFile(yamlFilePath)
+	if err != nil {
+		return err
+	}
+
+	data := map[string]string{
+		version: string(yamlData),
+	}
+
+	if err = ensureNsExists(utils.PatchNameSpace); err != nil {
+		return fmt.Errorf("failed to ensure ns %s exists: %w", utils.PatchNameSpace, err)
+	}
+
+	return SetKubernetesConfig(data, cfgName, utils.PatchNameSpace)
 }

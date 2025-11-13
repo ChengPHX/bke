@@ -591,7 +591,7 @@ func (op *Options) prepareHTTPRepoConfig() v1beta1.Repo {
 }
 
 func (op *Options) createClusterConfigFile(data map[string]string, repo, repo2 v1beta1.Repo) {
-	err := bkeconfig.SetBKEConfig(data)
+	err := bkeconfig.SetKubernetesConfig(data, bkecommon.BKEClusterConfigFileName, "cluster-system")
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to generate the cluster configuration file %s", err.Error()))
 		return
@@ -661,7 +661,6 @@ func (op *Options) getStartKubernetesVersion() (string, error) {
 
 func (op *Options) ProcessPatchFiles() map[string]string {
 	patchesDir := filepath.Join(global.Workspace, utils.PatchDataDirectory)
-
 	if _, err := os.Stat(patchesDir); os.IsNotExist(err) {
 		return nil
 	}
@@ -687,8 +686,13 @@ func (op *Options) ProcessPatchFiles() map[string]string {
 
 		version := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
 		fullPath := filepath.Join(patchesDir, entry.Name())
-		key := fmt.Sprintf("patchFile.%s", version)
-		patchFiles[key] = fullPath
+		// 根据文件内容构造数据，将patch内容写入到configmap，为了便于处理，统一使用 openfuyao-patch 命名空间
+		bkeConfigMapKey := fmt.Sprintf("%s%s", utils.PatchKeyPrefix, version)
+		patchConfigMapName := fmt.Sprintf("%s%s", utils.PatchValuePrefix, version)
+		if err = bkeconfig.SetPatchConfig(version, fullPath, patchConfigMapName); err != nil {
+			continue
+		}
+		patchFiles[bkeConfigMapKey] = patchConfigMapName
 	}
 
 	return patchFiles

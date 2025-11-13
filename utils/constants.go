@@ -44,6 +44,16 @@ const (
 	ChartFile           = "charts.tar.gz"
 )
 
+// Defines the patch config map data
+const (
+	// PatchKeyPrefix is prefix for patch key in configmap
+	PatchKeyPrefix = "patch."
+	// PatchValuePrefix is prefix for patch value in configmap
+	PatchValuePrefix = "cm."
+	// PatchNameSpace is the namespace of patch config map
+	PatchNameSpace = "openfuyao-patch"
+)
+
 const (
 	KylinDocker = "docker-24.0.7-kylin-{.arch}.tar.gz"
 )
