@@ -2739,7 +2739,6 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
 metadata:
-  creationTimestamp: null
   labels:
     cluster.x-k8s.io/provider: infrastructure-bke
   name: bke-manager-role
@@ -2751,6 +2750,11 @@ rules:
       - events
       - namespaces
       - secrets
+      - pods
+      - pods/status
+      - services
+      - replicationcontrollers
+      - persistentvolumeclaims
     verbs:
       - create
       - delete
@@ -2760,6 +2764,51 @@ rules:
       - update
       - watch
       - deletecollection
+  - apiGroups:
+      - apps
+    resources:
+      - deployments
+      - deployments/status
+      - daemonsets
+      - daemonsets/status
+      - replicasets
+      - replicasets/status
+      - statefulsets
+      - statefulsets/status
+    verbs:
+      - create
+      - delete
+      - get
+      - list
+      - patch
+      - update
+      - watch
+  - apiGroups:
+      - batch
+    resources:
+      - jobs
+      - jobs/status
+    verbs:
+      - create
+      - delete
+      - get
+      - list
+      - patch
+      - update
+      - watch
+  - apiGroups:
+      - apiextensions.k8s.io
+    resources:
+      - customresourcedefinitions
+      - customresourcedefinitions/status
+    verbs:
+      - create
+      - delete
+      - get
+      - list
+      - patch
+      - update
+      - watch
   - apiGroups:
       - bke.bocloud.com
     resources:
