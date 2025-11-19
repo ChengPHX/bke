@@ -225,6 +225,7 @@ func (op *Options) setBaseAddons(cfg *confv1beta1.BKEConfig) {
 			},
 		},
 		{
+			Block:   true,
 			Name:    "calico",
 			Version: "v3.27.3",
 			Param: map[string]string{
@@ -292,7 +293,6 @@ func (op *Options) createSystemControllerAddon() confv1beta1.Product {
 	return confv1beta1.Product{
 		Name:    "openfuyao-system-controller",
 		Version: "latest",
-		Block:   true,
 		Param: map[string]string{
 			"helmRepo": "https://helm.openfuyao.cn/_core",
 		},
