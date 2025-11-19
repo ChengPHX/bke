@@ -500,7 +500,7 @@ repos:
               - v25.09
           - name: bke-manifests  #   # kubernetes
             tag:
-              - latest
+              - v25.09
           - name: kubectl-openfuyao
             tag:
               - v25.09
