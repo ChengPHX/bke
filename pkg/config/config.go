@@ -281,6 +281,7 @@ func (op *Options) createClusterAPIAddon(sandbox, offline string) confv1beta1.Pr
 			"manage":            "true",
 			"offline":           offline,
 			"sandbox":           sandbox,
+			"replicas":          "1",
 			"containerdVersion": "v2.1.1",
 			"openFuyaoVersion":  "latest",
 		},
