@@ -236,6 +236,10 @@ func (op *Options) setBaseAddons(cfg *confv1beta1.BKEConfig) {
 			Name:    "coredns",
 			Version: "v1.10.1",
 		},
+		{
+			Name:    "bkeagent-deployer",
+			Version: "latest",
+		},
 	}
 }
 
