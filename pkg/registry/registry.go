@@ -319,10 +319,12 @@ func syncRepoImage(newOp Options, arch []string) error {
 func CopyRegistry(op Options) error {
 	imageAddress := op.Source
 	targetAddress := op.Target
-	if !strings.HasPrefix(imageAddress, "docker://") {
+
+	// 只为没有任何 transport 前缀的引用添加 docker://
+	if !hasTransportPrefix(imageAddress) {
 		imageAddress = fmt.Sprintf("docker://%s", imageAddress)
 	}
-	if !strings.HasPrefix(targetAddress, "docker://") {
+	if !hasTransportPrefix(targetAddress) {
 		targetAddress = fmt.Sprintf("docker://%s", targetAddress)
 	}
 
@@ -403,6 +405,25 @@ func CopyRegistry(op Options) error {
 		MaxRetry: 9,
 		Delay:    1,
 	})
+}
+
+// hasTransportPrefix checks if the image reference already has a transport prefix
+func hasTransportPrefix(ref string) bool {
+	transports := []string{
+		"docker://",
+		"oci:",
+		"dir:",
+		"docker-archive:",
+		"oci-archive:",
+		"docker-daemon:",
+		"containers-storage:",
+	}
+	for _, transport := range transports {
+		if strings.HasPrefix(ref, transport) {
+			return true
+		}
+	}
+	return false
 }
 
 // newSystemContext returns a *types.SystemContext corresponding to opts.

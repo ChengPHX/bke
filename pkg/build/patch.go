@@ -17,110 +17,171 @@ import (
 )
 
 func (o *Options) Patch() {
-	var err error
-	var errNumber uint64
-
-	if !infrastructure.IsDocker() {
-		log.BKEFormat(log.ERROR, "This build instruction only supports running in docker environment.")
+	if err := o.checkEnvironment(); err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to check environment: %s", err.Error()))
 		return
 	}
+
+	cfg, err := o.loadAndValidateConfig()
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to load and validate config: %s", err.Error()))
+		return
+	}
+
+	if err := o.prepareWorkspace(); err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to prepare workspace: %s", err.Error()))
+		return
+	}
+
+	if err := o.collectFilesAndImages(cfg); err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to collect files and images: %s", err.Error()))
+		return
+	}
+
+	if err := o.createPatchPackage(cfg); err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to create patch package: %s", err.Error()))
+		return
+	}
+
+	log.BKEFormat("step.7", fmt.Sprintf("Packaging complete %s", o.Target))
+}
+
+func (o *Options) checkEnvironment() error {
+	if o.Strategy != "oci" && !infrastructure.IsDocker() {
+		log.BKEFormat(log.ERROR, "This build instruction only supports running in docker environment.")
+		return fmt.Errorf("docker environment required")
+	}
+	return nil
+}
+
+func (o *Options) loadAndValidateConfig() (*BuildConfig, error) {
 	log.BKEFormat("step.1", "Configuration file check")
 	cfg := &BuildConfig{}
 	yamlFile, err := os.ReadFile(o.File)
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to read the file, %s", err.Error()))
-		return
+		return nil, err
 	}
 	if err = yaml.Unmarshal(yamlFile, cfg); err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Unable to serialize file, %s", err.Error()))
-		return
+		return nil, err
 	}
 	if len(cfg.Registry.ImageAddress) == 0 || len(cfg.Registry.Architecture) == 0 {
 		log.BKEFormat(log.ERROR, "The parameters registry.imageAddress and registry.architecture are required. ")
-		return
+		return nil, fmt.Errorf("missing required parameters")
 	}
+	return cfg, nil
+}
 
+func (o *Options) prepareWorkspace() error {
 	log.BKEFormat("step.2", "Creates a workspace in the current directory")
-	if err = prepare(); err != nil {
-		return
+	if err := prepare(); err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to prepare workspace: %s", err.Error()))
+		return err
 	}
-	_ = os.RemoveAll(path.Join(packages, "usr"))
+	if err := os.RemoveAll(path.Join(packages, "usr")); err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("Failed to remove usr directory: %v", err))
+	}
+	return nil
+}
 
+func (o *Options) collectFilesAndImages(cfg *BuildConfig) error {
+	var errNumber uint64
 	stopChan := make(chan struct{})
 	defer closeChanStruct(stopChan)
 	wg := sync.WaitGroup{}
+
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		log.BKEFormat("step.3", "Collect host dependency packages and package files")
-		err = buildFiles(cfg.Files, tmpPackagesFiles, stopChan)
-		if err != nil {
-			log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to build package %s", err.Error()))
-			errNumber++
+		if err := o.collectHostFiles(cfg, stopChan, &errNumber); err != nil {
 			closeChanStruct(stopChan)
-			return
-		}
-		err = transferFile()
-		if err != nil {
-			log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to transfer file %s", err.Error()))
-			errNumber++
-			closeChanStruct(stopChan)
-			return
 		}
 	}()
+
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		log.BKEFormat("step.4", "Collect the required image files")
-		if err = buildRegistry(cfg.Registry.ImageAddress, cfg.Registry.Architecture); err != nil {
-			log.BKEFormat(log.ERROR, fmt.Sprintf("Build failures %s", err.Error()))
-			errNumber++
+		if err := o.collectImages(cfg, stopChan, &errNumber); err != nil {
 			closeChanStruct(stopChan)
-			return
-		}
-		log.BKEFormat("step.5", "Collect images from the source repository to the target repository")
-		if o.Strategy == "docker" {
-			if err = buildRepo(cfg, stopChan); err != nil {
-				log.BKEFormat(log.ERROR, fmt.Sprintf("Build failures %s", err.Error()))
-				errNumber++
-				closeChanStruct(stopChan)
-				return
-			}
-		}
-		if o.Strategy == "registry" {
-			if err = syncRepo(cfg, stopChan); err != nil {
-				log.BKEFormat(log.ERROR, fmt.Sprintf("Build failures %s", err.Error()))
-				errNumber++
-				closeChanStruct(stopChan)
-				return
-			}
 		}
 	}()
+
 	wg.Wait()
 	if errNumber > 0 {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Build failures %d", errNumber))
-		return
+		return fmt.Errorf("build failures: %d", errNumber)
 	}
-	if o.Strategy == "docker" {
-		// cleanLocalImage
-		go func() {
-			cleanBuildImage()
-		}()
+	return nil
+}
+
+func (o *Options) collectHostFiles(cfg *BuildConfig, stopChan chan struct{}, errNumber *uint64) error {
+	log.BKEFormat("step.3", "Collect host dependency packages and package files")
+	err := buildFiles(cfg.Files, tmpPackagesFiles, stopChan)
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to build package %s", err.Error()))
+		*errNumber++
+		return err
 	}
+	err = transferFile()
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to transfer file %s", err.Error()))
+		*errNumber++
+		return err
+	}
+	return nil
+}
+
+func (o *Options) collectImages(cfg *BuildConfig, stopChan chan struct{}, errNumber *uint64) error {
+	log.BKEFormat("step.4", "Collect the required image files")
+	// OCI策略不需要buildRegistry
+	if o.Strategy != "oci" {
+		if err := buildRegistry(cfg.Registry.ImageAddress, cfg.Registry.Architecture); err != nil {
+			log.BKEFormat(log.ERROR, fmt.Sprintf("Build failures %s", err.Error()))
+			*errNumber++
+			return err
+		}
+	}
+
+	log.BKEFormat("step.5", "Collect images from the source repository to the target repository")
+	return o.syncImagesByStrategy(cfg, stopChan, errNumber)
+}
+
+func (o *Options) syncImagesByStrategy(cfg *BuildConfig, stopChan chan struct{}, errNumber *uint64) error {
+	switch o.Strategy {
+	case "registry":
+		if err := syncRepo(cfg, stopChan); err != nil {
+			log.BKEFormat(log.ERROR, fmt.Sprintf("Build failures %s", err.Error()))
+			*errNumber++
+			return err
+		}
+	case "oci":
+		if err := syncRepoOCI(cfg, stopChan); err != nil {
+			log.BKEFormat(log.ERROR, fmt.Sprintf("Build failures (OCI strategy) %s", err.Error()))
+			*errNumber++
+			return err
+		}
+	default:
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Unknown strategy: %s, use 'registry' or 'oci'", o.Strategy))
+		*errNumber++
+		return fmt.Errorf("unknown strategy: %s", o.Strategy)
+	}
+	return nil
+}
+
+func (o *Options) createPatchPackage(cfg *BuildConfig) error {
 	log.BKEFormat("step.6", "Build the bke package, please wait for the larger package...")
 	fileInfo, err := os.Stat(o.File)
 	if err != nil {
 		log.BKEFormat(log.ERROR, err.Error())
+		return err
 	}
 	fileName := strings.TrimSuffix(fileInfo.Name(), ".yaml")
 	if len(o.Target) == 0 {
 		o.Target = fmt.Sprintf("bke-patch-%s-%s-%s.tar.gz", fileName,
 			strings.Join(cfg.Registry.Architecture, "-"), time.Now().Format("20060102150405"))
 	}
-	if err = compressedPatch(cfg, o.Target); err != nil {
-		return
-	}
-	log.BKEFormat("step.7", fmt.Sprintf("Packaging complete %s", o.Target))
+	return compressedPatch(cfg, o.Target)
 }
 
 // transferFile 将A目录下文件转移到B目录下

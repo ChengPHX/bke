@@ -59,7 +59,11 @@ func IsDir(path string) bool {
 
 // IsFile 判断所给路径是否为文件
 func IsFile(path string) bool {
-	return !IsDir(path)
+	s, err := os.Stat(path)
+	if err != nil {
+		return false
+	}
+	return !s.IsDir()
 }
 
 func AbsPath(path string) (string, error) {
