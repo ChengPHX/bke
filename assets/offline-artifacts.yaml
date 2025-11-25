@@ -66,6 +66,9 @@ repos:
           - name: pause
             tag:
               - 3.9
+          - name: bkeagent-deployer
+            tag:
+              - latest
       - sourceRepo: cr.openfuyao.cn/openfuyao/keepalived # keepalived 组件
         targetRepo: kubernetes/keepalived
         images:
