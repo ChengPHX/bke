@@ -319,7 +319,7 @@ func getNewImageSource(ref types.ImageReference, ctx context.Context, destinatio
 		time.Sleep(options.Delay)
 	}
 
-	return imageSource, nil
+	return imageSource, err
 }
 
 func getManifest(imageSource types.ImageSource, ctx context.Context,

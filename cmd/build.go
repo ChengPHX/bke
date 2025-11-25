@@ -37,9 +37,6 @@ bke build -f bke.yaml -t bke.tar.gz
 		if buildOption.File == "" {
 			return errors.New("The parameter `file` is required. ")
 		}
-		if !utils.ContainsString([]string{"registry", "docker"}, buildOption.Strategy) {
-			buildOption.Strategy = "registry"
-		}
 		return nil
 	},
 	Run: func(cmd *cobra.Command, args []string) {
@@ -80,7 +77,7 @@ bke build patch -f bke.yaml -t bke.tar.gz
 		if patchOption.File == "" {
 			return errors.New("The parameter `file` is required. ")
 		}
-		if !utils.ContainsString([]string{"registry", "docker"}, patchOption.Strategy) {
+		if !utils.ContainsString([]string{"registry", "oci"}, patchOption.Strategy) {
 			patchOption.Strategy = "registry"
 		}
 		return nil
@@ -200,12 +197,12 @@ func init() {
 	// Here you will define your flags and configuration settings.
 	buildCmd.Flags().StringVarP(&buildOption.File, "file", "f", "", "Configuration file path")
 	buildCmd.Flags().StringVarP(&buildOption.Target, "target", "t", "", "Packaged BKE files")
-	buildCmd.Flags().StringVarP(&buildOption.Strategy, "strategy", "s", "registry", "The mirror synchronization policy registry or docker")
 
 	// build patch
 	patchCmd.Flags().StringVarP(&patchOption.File, "file", "f", "", "Configuration file path")
 	patchCmd.Flags().StringVarP(&patchOption.Target, "target", "t", "", "Packaged BKE files")
-	patchCmd.Flags().StringVarP(&patchOption.Strategy, "strategy", "s", "registry", "The mirror synchronization policy registry or docker")
+	patchCmd.Flags().StringVarP(&patchOption.Strategy, "strategy", "s", "registry",
+		"Mirror sync policy: oci (no Docker) or registry (default)")
 
 	// build online image
 	onlineCmd.Flags().StringVarP(&onlineOption.File, "file", "f", "", "Configuration file path")

@@ -15,6 +15,7 @@ require (
 	github.com/pkg/errors v0.9.1
 	github.com/shirou/gopsutil/v3 v3.23.9
 	github.com/spf13/cobra v1.9.1
+	github.com/stretchr/testify v1.10.0
 	github.com/sunvim/dogesyncer v0.0.1
 	github.com/ulikunitz/xz v0.5.12
 	github.com/zh-five/xdaemon v0.1.1
@@ -28,7 +29,6 @@ require (
 	k8s.io/client-go v8.0.0+incompatible
 	k8s.io/klog/v2 v2.130.1
 	sigs.k8s.io/yaml v1.4.0
-
 )
 
 replace (
@@ -135,6 +135,7 @@ require (
 	github.com/opencontainers/runtime-spec v1.2.1 // indirect
 	github.com/opencontainers/selinux v1.12.0 // indirect
 	github.com/ostreedev/ostree-go v0.0.0-20210805093236-719684c64e4f // indirect
+	github.com/pmezard/go-difflib v1.0.1-0.20181226105442-5d4384ee4fb2 // indirect
 	github.com/power-devops/perfstat v0.0.0-20210106213030-5aafc221ea8c // indirect
 	github.com/proglottis/gpgme v0.1.4 // indirect
 	github.com/prometheus/client_golang v1.22.0 // indirect

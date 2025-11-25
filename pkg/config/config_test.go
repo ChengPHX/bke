@@ -1,8 +1,9 @@
 package config
 
 import (
-	"gopkg.openfuyao.cn/bkecommon/cluster/api/v1beta1"
 	"testing"
+
+	"gopkg.openfuyao.cn/bkecommon/cluster/api/v1beta1"
 )
 
 func TestCluster(t *testing.T) {
