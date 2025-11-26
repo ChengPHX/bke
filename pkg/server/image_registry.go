@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"path"
 	"time"
 
 	"github.com/docker/docker/api/types/container"
@@ -152,19 +151,7 @@ func startImageRegistryWithContainerd(name, image, imageRegistryPort, imageDataD
 		}
 	}
 	log.BKEFormat(log.INFO, "The container mirroring service is started by containerd. ")
-	removeKey(certPath)
 	return nil
-}
-
-func removeKey(certPath string) {
-	keyPath := path.Join(certPath, "deploy.bocloud.k8s.key")
-	if !fileExists(keyPath) {
-		return
-	}
-	if err := os.Remove(keyPath); err != nil {
-		log.BKEFormat(log.ERROR, fmt.Sprintf("remove %s failed %v", keyPath, err))
-	}
-	log.BKEFormat(log.INFO, fmt.Sprintf("remove %s success", keyPath))
 }
 
 func RemoveImageRegistry(name string) error {
