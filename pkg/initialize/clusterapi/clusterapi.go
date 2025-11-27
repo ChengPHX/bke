@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"fmt"
 	"os"
+	"path/filepath"
 	"time"
 
 	corev1 "k8s.io/api/core/v1"
@@ -13,6 +14,7 @@ import (
 
 	"gopkg.openfuyao.cn/bkeadm/pkg/executor/k8s"
 	"gopkg.openfuyao.cn/bkeadm/pkg/global"
+	"gopkg.openfuyao.cn/bkeadm/utils"
 	"gopkg.openfuyao.cn/bkeadm/utils/log"
 )
 
@@ -25,103 +27,119 @@ var (
 	certManager []byte
 )
 
-func DeployClusterAPI(repo, version string) error {
+func ensureK8sClient() error {
+	if global.K8s != nil {
+		return nil
+	}
 	var err error
-	if global.K8s == nil {
-		global.K8s, err = k8s.NewKubernetesClient("")
-		if err != nil {
-			return err
+	global.K8s, err = k8s.NewKubernetesClient("")
+	return err
+}
+
+func writeClusterAPITemplates(tmplDir string) error {
+	if err := os.MkdirAll(tmplDir, utils.DefaultDirPermission); err != nil {
+		return err
+	}
+
+	files := map[string][]byte{
+		filepath.Join(tmplDir, "cert-manager.yaml"):    certManager,
+		filepath.Join(tmplDir, "cluster-api.yaml"):     clusterAPI,
+		filepath.Join(tmplDir, "cluster-api-bke.yaml"): clusterAPIBKE,
+	}
+
+	for path, content := range files {
+		if err := os.WriteFile(path, content, utils.DefaultFilePermission); err != nil {
+			return fmt.Errorf("failed to write %s: %w", path, err)
 		}
 	}
+	return nil
+}
 
-	certMangerFile := fmt.Sprintf("%s/tmpl/cert-manager.yaml", global.Workspace)
-	clusterAPIFile := fmt.Sprintf("%s/tmpl/cluster-api.yaml", global.Workspace)
-	clusterAPIBKEFile := fmt.Sprintf("%s/tmpl/cluster-api-bke.yaml", global.Workspace)
-	err = os.WriteFile(certMangerFile, certManager, 0644)
-	if err != nil {
-		return err
+func installClusterAPIWithRetry(yamlFile, repo string) error {
+	for {
+		time.Sleep(utils.DefaultMinCheckSeconds * time.Second)
+		err := global.K8s.InstallYaml(yamlFile, map[string]string{"repo": repo}, "")
+		if err == nil {
+			return nil
+		}
+		log.BKEFormat(log.WARN, "Installation failed. Try again in 5 seconds")
+		log.Debugf("err: %v", err)
 	}
-	err = os.WriteFile(clusterAPIFile, clusterAPI, 0644)
-	if err != nil {
-		return err
-	}
-	err = os.WriteFile(clusterAPIBKEFile, clusterAPIBKE, 0644)
-	if err != nil {
-		return err
-	}
-	time.Sleep(1 * time.Second)
+}
 
-	log.BKEFormat(log.INFO, "Install Certificate Management...")
-	err = global.K8s.InstallYaml(certMangerFile, map[string]string{"repo": repo}, "")
-	if err != nil {
-		return err
-	}
+func waitForClusterAPIPodsRunning() error {
 	client := global.K8s.GetClient()
-	//cert:
-	//	for {
-	//		time.Sleep(time.Duration(rand.IntnRange(5, 20)) * time.Second)
-	//		log.BKEFormat(log.INFO, "Wait for the certificate management container running...")
-	//		pods, err := client.CoreV1().Pods("cert-manager").List(context.Background(), metav1.ListOptions{})
-	//		if err != nil {
-	//			continue
-	//		}
-	//		if len(pods.Items) == 0 {
-	//			continue
-	//		}
-	//		for _, pod := range pods.Items {
-	//			if pod.Status.Phase != corev1.PodRunning {
-	//				if len(pod.Status.ContainerStatuses) > 0 {
-	//					if pod.Status.ContainerStatuses[len(pod.Status.ContainerStatuses)-1].State.Waiting != nil {
-	//						log.BKEFormat(log.WARN, fmt.Sprintf("Container %s status %s", pod.Name,
-	//							pod.Status.ContainerStatuses[len(pod.Status.ContainerStatuses)-1].State.Waiting.Reason))
-	//					}
-	//				}
-	//				goto cert
-	//			}
-	//		}
-	//		log.BKEFormat(log.INFO, "Certificate management service container running")
-	//		break
-	//	}
+	namespace := "cluster-system"
 
-	log.BKEFormat(log.INFO, "Install the Cluster API...")
 	for {
-		time.Sleep(5 * time.Second)
-		err = global.K8s.InstallYaml(clusterAPIFile, map[string]string{"repo": repo}, "")
-		if err != nil {
-			log.BKEFormat(log.WARN, "Installation failed. Try again in 5 seconds")
-			log.Debugf("err: %v", err)
-			continue
-		}
-		break
-	}
-	err = global.K8s.InstallYaml(clusterAPIBKEFile, map[string]string{"repo": repo, "version": version}, "")
-	if err != nil {
-		return err
-	}
-cluster:
-	for {
-		time.Sleep(time.Duration(rand.IntnRange(5, 20)) * time.Second)
+		time.Sleep(time.Duration(rand.IntnRange(utils.DefaultMinCheckSeconds, utils.DefaultMaxCheckSeconds)) * time.Second)
 		log.BKEFormat(log.INFO, "Wait for the cluster-api container to running...")
-		pods, err := client.CoreV1().Pods("cluster-system").List(context.Background(), metav1.ListOptions{})
+
+		pods, err := client.CoreV1().Pods(namespace).List(context.Background(), metav1.ListOptions{})
 		if err != nil {
 			continue
 		}
+
 		if len(pods.Items) == 0 {
 			continue
 		}
-		for _, pod := range pods.Items {
-			if pod.Status.Phase != corev1.PodRunning {
-				if len(pod.Status.ContainerStatuses) > 0 {
-					if pod.Status.ContainerStatuses[len(pod.Status.ContainerStatuses)-1].State.Waiting != nil {
-						log.BKEFormat(log.WARN, fmt.Sprintf("Container %s status %s", pod.Name,
-							pod.Status.ContainerStatuses[len(pod.Status.ContainerStatuses)-1].State.Waiting.Reason))
-					}
-				}
-				goto cluster
+
+		if areAllPodsRunning(pods.Items) {
+			log.BKEFormat(log.INFO, "Cluster-api container running")
+			return nil
+		}
+	}
+}
+
+func areAllPodsRunning(pods []corev1.Pod) bool {
+	for _, pod := range pods {
+		if pod.Status.Phase == corev1.PodRunning {
+			continue
+		}
+
+		if len(pod.Status.ContainerStatuses) > 0 {
+			lastContainer := pod.Status.ContainerStatuses[len(pod.Status.ContainerStatuses)-1]
+			if lastContainer.State.Waiting != nil {
+				log.BKEFormat(log.WARN, fmt.Sprintf("Container %s status %s", pod.Name, lastContainer.State.Waiting.Reason))
 			}
 		}
-		log.BKEFormat(log.INFO, "Cluster-api container running")
-		break
+		return false
 	}
-	return nil
+	return true
+}
+
+func DeployClusterAPI(repo, manifestsVersion, providerVersion string) error {
+	if err := ensureK8sClient(); err != nil {
+		return err
+	}
+
+	tmplDir := filepath.Join(global.Workspace, "tmpl")
+	if err := writeClusterAPITemplates(tmplDir); err != nil {
+		return err
+	}
+
+	time.Sleep(1 * time.Second)
+	log.BKEFormat(log.INFO, "Install Certificate Management...")
+	certManagerFile := filepath.Join(tmplDir, "cert-manager.yaml")
+	if err := global.K8s.InstallYaml(certManagerFile, map[string]string{"repo": repo}, ""); err != nil {
+		return err
+	}
+
+	log.BKEFormat(log.INFO, "Install the Cluster API...")
+	clusterAPIFile := filepath.Join(tmplDir, "cluster-api.yaml")
+	if err := installClusterAPIWithRetry(clusterAPIFile, repo); err != nil {
+		return err
+	}
+
+	clusterAPIBKEFile := filepath.Join(tmplDir, "cluster-api-bke.yaml")
+	params := map[string]string{
+		"repo":             repo,
+		"manifestsVersion": manifestsVersion,
+		"providerVersion":  providerVersion,
+	}
+	if err := global.K8s.InstallYaml(clusterAPIBKEFile, params, ""); err != nil {
+		return err
+	}
+
+	return waitForClusterAPIPodsRunning()
 }

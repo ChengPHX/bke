@@ -1,6 +1,7 @@
 package bkeconfig
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"os"
@@ -85,8 +86,11 @@ func SetPatchConfig(version, yamlFilePath, cfgName string) error {
 		return err
 	}
 
+	cleanData := bytes.ReplaceAll(yamlData, []byte("\r\n"), []byte("\n"))
+	cleanData = bytes.ReplaceAll(cleanData, []byte("\r"), []byte("\n"))
+
 	data := map[string]string{
-		version: string(yamlData),
+		version: string(cleanData),
 	}
 
 	if err = ensureNsExists(utils.PatchNameSpace); err != nil {

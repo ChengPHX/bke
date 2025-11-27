@@ -2967,7 +2967,7 @@ spec:
               value: "true"
             - name: DEBUG
               value: "true"
-          image: {{.repo}}cluster-api-provider-bke:{{.version}}
+          image: {{.repo}}cluster-api-provider-bke:{{.providerVersion}}
           imagePullPolicy: Always
           livenessProbe:
             httpGet:
@@ -3018,7 +3018,7 @@ spec:
             - /bin/sh
             - -c
             - cp -rf . /manifests
-          image: {{.repo}}bke-manifests:{{.version}}
+          image: {{.repo}}bke-manifests:{{.manifestsVersion}}
           imagePullPolicy: Always
           name: manifests
           volumeMounts:

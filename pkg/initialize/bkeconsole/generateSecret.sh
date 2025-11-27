@@ -17,7 +17,6 @@ source ./consts.sh
 
 REGISTRY="${FUYAO_RGISTRY}"
 REGISTRY="${REGISTRY%/}"
-BUSY_BOX_IMAGE="${REGISTRY}/busybox/busybox:1.36.1"
 BUSY_BOX_REPOSITORY="${REGISTRY}/busybox/busybox"
 ENABLE_HTTPS="true"
 OPENFUYAO_REPO="${FUYAO_REPO}"

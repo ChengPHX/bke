@@ -14,15 +14,15 @@
 
 source ./log.sh
 source ./consts.sh
-
+source ./utils.sh
 
 echo "online and offline Repository is : $REPO"
 REGISTRY="${REPO%/}"
 echo "registry is : ${REGISTRY}"
+echo "openfuyao version is : ${OPENFUYAO_VERSION}"
 #REGISTRY="${FUYAO_RGISTRY}"
 #REGISTRY="${REGISTRY%/}"
 
-BUSY_BOX_IMAGE="${REGISTRY}/busybox/busybox:1.36.1"
 BUSY_BOX_REPOSITORY="${REGISTRY}/busybox/busybox"
 OAUTH_CERTS_EXPIRATION_TIME="1752000h"
 ENABLE_HTTPS="true"
@@ -244,7 +244,6 @@ function install_user_management_operator() {
     fi
     info_log "Start installing user_management_operator"
 
-    download_charts_with_retry "${USER_MANAGEMENT_OPERATOR_CHART_NAME}" "${USER_MANAGEMENT_OPERATOR_CHART_VERSION}"
     local user_management_operator_chart_path="./${CHART_PATH}/${USER_MANAGEMENT_OPERATOR_CHART_NAME}-${USER_MANAGEMENT_OPERATOR_CHART_VERSION}.tgz"
     if [ ! -d "${CHART_PATH}" ] || [ ! -f "${user_management_operator_chart_path}" ]; then
         fatal_log "user_management_operator chart not found"
@@ -280,7 +279,6 @@ function create_default_user() {
     info_log "default user admin created"
 }
 
-
 #
 signing_key=$(openssl rand -base64 32)
 echo "signing_key: ${signing_key}"
@@ -294,9 +292,12 @@ echo "jwt_private_key: ${jwt_private_key}" > jwt_private_key.txt
 #
 ENABLE_HTTPS="true"
 #
+generate_var
+#
 #下载chart
 download_charts_with_retry "${OAUTH_SERVER_RELEASE_NAME}" "${OAUTH_SERVER_CHART_VERSION}"
 download_charts_with_retry "${OAUTH_WEBHOOK_CHART_NAME}" "${OAUTH_WEBHOOK_CHART_VERSION}"
+download_charts_with_retry "${USER_MANAGEMENT_OPERATOR_CHART_NAME}" "${USER_MANAGEMENT_OPERATOR_CHART_VERSION}"
 #
 install_oauth_webhook "${jwt_private_key}"
 info_log "Completing the installation of oauth-webhook"

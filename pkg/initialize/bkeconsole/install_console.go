@@ -50,6 +50,8 @@ var (
 	constScript string
 	//go:embed log.sh
 	logScript string
+	//go:embed util.sh
+	utilScript string
 	//go:embed installConsole.sh
 	consoleScript string
 	//go:embed generateSecret.sh
@@ -117,7 +119,7 @@ func writeToDir(dir string, script string, scriptFile string) error {
 }
 
 // hostIP是引导节点ip
-func deployConsole(otherRepo string, hostIP string, repo string) error {
+func deployConsole(otherRepo string, hostIP string, repo string, openFuyaoVersion string) error {
 	if !utils.Exists(resourceDir) {
 		err := os.MkdirAll(resourceDir, utils.DefaultDirPermission)
 		if err != nil {
@@ -142,11 +144,15 @@ func deployConsole(otherRepo string, hostIP string, repo string) error {
 	if err != nil {
 		return fmt.Errorf("write log.sh failed: %w", err)
 	}
+	err = writeToDir(scriptDir, "utils.sh", utilScript)
+	if err != nil {
+		return fmt.Errorf("write utils.sh failed: %w", err)
+	}
 
 	executor := &exec.CommandExecutor{}
 
 	// 构建命令字符串
-	command := fmt.Sprintf("cd %s && export REPO='%s'", scriptDir, repo)
+	command := fmt.Sprintf("cd %s && export REPO='%s' && export OPENFUYAO_VERSION='%s'", scriptDir, repo, openFuyaoVersion)
 
 	// 如果 otherRepo 为空（离线安装），添加额外的环境变量
 	if otherRepo == "" {
@@ -373,7 +379,7 @@ func waitForClusterReady() error {
 	return nil
 }
 
-func deployOauthAndUser(otherRepo string, hostIP string, repo string) error {
+func deployOauthAndUser(otherRepo string, hostIP string, repo string, openFuyaoVersion string) error {
 	err := writeToDir(scriptDir, "installOauthAndUser.sh", installOauthAndUserScript)
 	if err != nil {
 		return fmt.Errorf("write installOauthAndUser.sh failed: %w", err)
@@ -381,7 +387,7 @@ func deployOauthAndUser(otherRepo string, hostIP string, repo string) error {
 
 	executor := &exec.CommandExecutor{}
 	// 构建命令字符串
-	command := fmt.Sprintf("cd %s && export REPO='%s'", scriptDir, repo)
+	command := fmt.Sprintf("cd %s && export REPO='%s' && export OPENFUYAO_VERSION='%s'", scriptDir, repo, openFuyaoVersion)
 
 	// 如果 otherRepo 为空（离线安装），添加额外的环境变量
 	if otherRepo == "" {
@@ -493,7 +499,7 @@ func waitAllConsolePodRunning() {
 }
 
 // DeployConsoleAll 部署引导节点用户管理功能
-func DeployConsoleAll(RestartConfig types.K3sRestartConfig, repo string) error {
+func DeployConsoleAll(RestartConfig types.K3sRestartConfig, repo, openFuyaoVersion string) error {
 
 	var err error
 	if global.K8s == nil {
@@ -503,7 +509,7 @@ func DeployConsoleAll(RestartConfig types.K3sRestartConfig, repo string) error {
 		}
 	}
 
-	err = deployConsole(RestartConfig.OtherRepo, RestartConfig.HostIP, repo) // 部署console相关pod
+	err = deployConsole(RestartConfig.OtherRepo, RestartConfig.HostIP, repo, openFuyaoVersion) // 部署console相关pod
 	if err != nil {
 		return err
 	}
@@ -537,7 +543,7 @@ func DeployConsoleAll(RestartConfig types.K3sRestartConfig, repo string) error {
 		return err
 	}
 
-	err = deployOauthAndUser(RestartConfig.OtherRepo, RestartConfig.HostIP, repo) // 安装oauth 和  user-management    3个pod
+	err = deployOauthAndUser(RestartConfig.OtherRepo, RestartConfig.HostIP, repo, openFuyaoVersion) // 安装oauth 和  user-management    3个pod
 	if err != nil {
 		return err
 	}

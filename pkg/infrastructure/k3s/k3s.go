@@ -440,23 +440,20 @@ func ModK3sCorednsImage(otherRepo, imageRepo string) error {
 }
 
 func isKubernetesAvailable() bool {
-	var err error
-	global.K8s, err = k8s.NewKubernetesClient("")
+	k8sClient, err := k8s.NewKubernetesClient("")
 	if err != nil {
 		return false
 	}
-	v, _ := global.K8s.GetClient().ServerVersion()
-	if v == nil {
-		return false
-	}
-	clientset := global.K8s.GetClient()
-	nodes, err := clientset.CoreV1().Nodes().List(context.Background(), metav1.ListOptions{})
+
+	nodes, err := k8sClient.GetClient().CoreV1().Nodes().List(context.Background(), metav1.ListOptions{})
 	if err != nil {
 		return false
 	}
+
 	for _, node := range nodes.Items {
 		for _, cond := range node.Status.Conditions {
 			if cond.Type == corev1.NodeReady && cond.Status == corev1.ConditionTrue {
+				global.K8s = k8sClient // 只在成功时赋值
 				return true
 			}
 		}
