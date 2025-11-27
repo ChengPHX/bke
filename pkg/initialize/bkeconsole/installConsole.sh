@@ -14,13 +14,14 @@
 
 source ./log.sh
 source ./consts.sh
+source ./utils.sh
 
 echo "online and offline Repository is : $REPO"
 REGISTRY="${REPO%/}"
 echo "registry is : ${REGISTRY}"
+echo "openfuyao version is : ${OPENFUYAO_VERSION}"
 #REGISTRY="${FUYAO_RGISTRY}"
 #REGISTRY="${REGISTRY%/}"   #移除最后的/. 如果有的话
-BUSY_BOX_IMAGE="${REGISTRY}/busybox/busybox:1.36.1"
 BUSY_BOX_REPOSITORY="${REGISTRY}/busybox/busybox"
 ENABLE_HTTPS="true"
 
@@ -40,8 +41,6 @@ BKE_FILE_PATH="/bke/mount/source_registry/files"
 
 OAUTH_CERTS_EXPIRATION_TIME="1752000h"
 
-#echo "REGISTRY: ${REGISTRY}"
-echo "BUSY_BOX_IMAGE: ${BUSY_BOX_IMAGE}"
 
 OS=$(echo `uname`|tr '[:upper:]' '[:lower:]')
 ARCH=$(uname -m)
@@ -431,6 +430,11 @@ function install_ingress_nginx() {
     info_log "Start installing ingress-nginx"
     create_namespace "${INGRESS_NGINX_NAMESPACE}"
     create_ingress_nginx_tls_secret
+
+    YAML_FILE="./resource/ingress-nginx/ingress-nginx.yaml"
+    update_image_tag_from_cm "controller" "$YAML_FILE" "cm.${OPENFUYAO_VERSION}" "openfuyao-patch" "${OPENFUYAO_VERSION}"
+    update_image_tag_from_cm "kube-webhook-certgen" "$YAML_FILE" "cm.${OPENFUYAO_VERSION}" "openfuyao-patch" "${OPENFUYAO_VERSION}"
+
     sudo sed -i "s|${FUYAO_RGISTRY}|${REGISTRY}|g" ./resource/ingress-nginx/ingress-nginx.yaml
     kubectl create -f ./resource/ingress-nginx/ingress-nginx.yaml
     info_log "success install ingress-nginx"
@@ -573,14 +577,14 @@ function install_installer_service_disable_https() {
     fi
 }
 
-
 install_yq
 install_jq
 install_helm
 install_cfssl
+generate_var
 
 create_root_ca
-create_namespace "${OPENFUYAO_SYSTEM_NAMESPACE}"   //要创建出openfuyao-system的命名空间
+create_namespace "${OPENFUYAO_SYSTEM_NAMESPACE}"
 install_ingress_nginx
 install_console_website
 install_console_service

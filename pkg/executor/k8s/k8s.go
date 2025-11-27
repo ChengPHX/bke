@@ -32,7 +32,7 @@ import (
 )
 
 type KubernetesClient interface {
-	GetClient() *kubernetes.Clientset
+	GetClient() kubernetes.Interface
 	GetDynamicClient() dynamic.Interface
 	InstallYaml(filename string, variable map[string]string, ns string) error
 	PatchYaml(filename string, variable map[string]string) error
@@ -85,7 +85,7 @@ func NewKubernetesClient(kubeConfig string) (KubernetesClient, error) {
 	}, nil
 }
 
-func (c *Client) GetClient() *kubernetes.Clientset {
+func (c *Client) GetClient() kubernetes.Interface {
 	return c.ClientSet
 }
 

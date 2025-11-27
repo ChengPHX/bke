@@ -11,6 +11,11 @@
 # See the Mulan PSL v2 for more details.
 ###############################################################
 
+if [ "${LOG_SH_LOADED:-}" = "1" ]; then
+  return 0
+fi
+LOG_SH_LOADED=1
+
 LOG_PATH="/var/log/openfuyao-system-controller"
 INSTALLER_LOG="${LOG_PATH}/openfuyao-system-controller.log"
 

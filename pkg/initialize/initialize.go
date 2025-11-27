@@ -1,6 +1,7 @@
 package initialize
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net"
@@ -15,15 +16,20 @@ import (
 	"github.com/shirou/gopsutil/v3/cpu"
 	"github.com/shirou/gopsutil/v3/host"
 	"github.com/shirou/gopsutil/v3/mem"
+	"github.com/spf13/afero"
+	"gopkg.in/yaml.v3"
 	"gopkg.openfuyao.cn/bkecommon"
 	"gopkg.openfuyao.cn/bkecommon/cluster/api/v1beta1"
 	configinit "gopkg.openfuyao.cn/bkecommon/cluster/initialize"
 	configsource "gopkg.openfuyao.cn/bkecommon/source"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
+	"gopkg.openfuyao.cn/bkeadm/pkg/build"
 	"gopkg.openfuyao.cn/bkeadm/pkg/cluster"
 	"gopkg.openfuyao.cn/bkeadm/pkg/common/types"
 	"gopkg.openfuyao.cn/bkeadm/pkg/config"
 	econd "gopkg.openfuyao.cn/bkeadm/pkg/executor/containerd"
+	"gopkg.openfuyao.cn/bkeadm/pkg/executor/k8s"
 	"gopkg.openfuyao.cn/bkeadm/pkg/global"
 	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure"
 	"gopkg.openfuyao.cn/bkeadm/pkg/infrastructure/containerd"
@@ -51,6 +57,8 @@ type Options struct {
 	YumRepoPort    string   `json:"yumRepoPort"`
 	ChartRepoPort  string   `json:"chartRepoPort"`
 	ClusterAPI     string   `json:"clusterAPI"`
+	OFVersion      string   `json:"OFVersion"`
+	VersionUrl     string   `json:"versionUrl"`
 	NtpServer      string   `json:"ntpServer"`
 	Runtime        string   `json:"runtime"`
 	RuntimeStorage string   `json:"runtimeStorage"`
@@ -63,6 +71,12 @@ type Options struct {
 	ImageRepoUsername  string `json:"imageRepoUsername"`  // 镜像仓库用户名
 	ImageRepoPassword  string `json:"imageRepoPassword"`  // 镜像仓库密码
 	ImageRepoTLSVerify bool   `json:"imageRepoTLSVerify"` // 是否验证TLS证书
+
+	// Dependency Injection
+	FS               afero.Fs
+	DownloadFunc     func(url, dest string) error
+	SetPatchConfigFn func(version, path, key string) error
+	K8sClient        k8s.KubernetesClient
 }
 
 var oc repository.OtherRepo
@@ -173,7 +187,7 @@ func (op *Options) Validate() error {
 		}
 	} else {
 		if free/1024/1024/1024 < utils.MinDiskSpace {
-			return errors.New(fmt.Sprintf("The available space of the working directory %s is less than %s GB",
+			return errors.New(fmt.Sprintf("The available space of the working directory %s is less than %d GB",
 				global.Workspace, utils.MinDiskSpace))
 		}
 	}
@@ -407,11 +421,246 @@ func (op *Options) ensureRepository() error {
 	return nil
 }
 
+func extractVersionFromFilename(filename string) string {
+	base := strings.TrimSuffix(filename, filepath.Ext(filename))
+	versionRegex := regexp.MustCompile(`^(?:.*-)?(latest|v\d+\.\d+(?:[-.]\w+)*)$`)
+	matches := versionRegex.FindStringSubmatch(base)
+	if len(matches) >= utils.MatchFields {
+		return matches[1]
+	}
+	return ""
+}
+
+func (op *Options) offlineGenerateDeployCM() error {
+	fs := op.FS
+	if fs == nil {
+		fs = afero.NewOsFs()
+	}
+	setPatchFn := op.SetPatchConfigFn
+	if setPatchFn == nil {
+		setPatchFn = bkeconfig.SetPatchConfig
+	}
+
+	patchesDir := filepath.Join(global.Workspace, utils.PatchDataDirectory)
+	if _, err := fs.Stat(patchesDir); os.IsNotExist(err) {
+		log.BKEFormat(log.WARN, fmt.Sprintf("patchesDir %s not exist, use default", patchesDir))
+		return err
+	}
+
+	entries, err := afero.ReadDir(fs, patchesDir)
+	if err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("read %s fail %s, use default", patchesDir, err))
+		return err
+	}
+
+	for _, entry := range entries {
+		version := extractVersionFromFilename(entry.Name())
+		if op.OFVersion == version {
+			log.BKEFormat(log.INFO, fmt.Sprintf("version %s file, generate cm", op.OFVersion))
+			fullPath := filepath.Join(patchesDir, entry.Name())
+			cmKey := fmt.Sprintf("%s%s", utils.PatchValuePrefix, version)
+			if err = setPatchFn(version, fullPath, cmKey); err != nil {
+				log.BKEFormat(log.WARN, fmt.Sprintf("generate cm fail %s, use default", err))
+				return err
+			}
+			return nil
+		}
+	}
+	return fmt.Errorf("offline patch %s not exist, use default", op.OFVersion)
+}
+
+func parseYAMLBytesToSliceMap(data []byte) ([]map[string]string, error) {
+	var rawList []map[string]string
+	if err := yaml.Unmarshal(data, &rawList); err != nil {
+		return nil, fmt.Errorf("failed to unmarshal YAML: %w", err)
+	}
+
+	result := make([]map[string]string, 0, len(rawList))
+	for i, item := range rawList {
+		if _, exists := item["openFuyaoVersion"]; !exists {
+			return nil, fmt.Errorf("item at index %d is missing required field 'openFuyaoVersion'", i)
+		}
+		if _, exists := item["filePath"]; !exists {
+			return nil, fmt.Errorf("item at index %d is missing required field 'filePath'", i)
+		}
+		item["filePath"], _ = strings.CutPrefix(item["filePath"], "./")
+		result = append(result, item)
+	}
+	return result, nil
+}
+
+func (op *Options) onlineGenerateDeployCM() error {
+	fs := op.FS
+	if fs == nil {
+		fs = afero.NewOsFs()
+	}
+	downloadFn := op.DownloadFunc
+	if downloadFn == nil {
+		downloadFn = utils.DownloadFile
+	}
+	setPatchFn := op.SetPatchConfigFn
+	if setPatchFn == nil {
+		setPatchFn = bkeconfig.SetPatchConfig
+	}
+
+	patchesDir := filepath.Join(global.Workspace, utils.PatchDataDirectory)
+	if err := fs.MkdirAll(patchesDir, utils.DefaultDirPermission); err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("mkdir dir %s err %v, use default", patchesDir, err))
+		return err
+	}
+
+	url := op.VersionUrl
+	if strings.HasSuffix(url, "/") {
+		url = strings.TrimSuffix(url, "/")
+	}
+	indexURL := fmt.Sprintf("%s/index.yaml", url)
+	indexFile := filepath.Join(patchesDir, "index.yaml")
+
+	if err := downloadFn(indexURL, indexFile); err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("download file %s err %v, use default", indexURL, err))
+		return err
+	}
+	defer func() {
+		_ = fs.Remove(indexFile)
+	}()
+
+	data, err := afero.ReadFile(fs, indexFile)
+	if err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("read index.yaml failed: %v", err))
+		return err
+	}
+
+	return op.processIndexYAML(downloadFn, setPatchFn, data, url, patchesDir)
+}
+
+func (op *Options) processIndexYAML(
+	downloadFn func(string, string) error,
+	setPatchFn func(string, string, string) error,
+	data []byte,
+	baseURL, patchesDir string,
+) error {
+	patchRes, err := parseYAMLBytesToSliceMap(data)
+	if err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("parseYAMLFileToSliceMap err %v, use default", err))
+		return err
+	}
+
+	for _, value := range patchRes {
+		if value["openFuyaoVersion"] == op.OFVersion {
+			filePath := value["filePath"]
+			downloadURL := fmt.Sprintf("%s/%s", baseURL, filePath)
+			downloadFile := filepath.Join(patchesDir, filePath)
+
+			if err = downloadFn(downloadURL, downloadFile); err != nil {
+				log.BKEFormat(log.WARN, fmt.Sprintf("download file %s err %v, use default", downloadURL, err))
+				return err
+			}
+
+			cmKey := fmt.Sprintf("%s%s", utils.PatchValuePrefix, op.OFVersion)
+			if err = setPatchFn(op.OFVersion, downloadFile, cmKey); err != nil {
+				log.BKEFormat(log.WARN, fmt.Sprintf("generate cm fail %s, use default", err))
+				return err
+			}
+			return nil
+		}
+	}
+	return fmt.Errorf("online patch %s not exist, use default", op.OFVersion)
+}
+
+func (op *Options) generateDeployCM() error {
+	if oc.Repo == "" {
+		return op.offlineGenerateDeployCM()
+	} else {
+		return op.onlineGenerateDeployCM()
+	}
+}
+
+func (op *Options) getClusterAPIVersion(openFuyaoVersion, defaultVersion string) (string, string) {
+	var client k8s.KubernetesClient
+	if op.K8sClient != nil {
+		client = op.K8sClient
+	} else if global.K8s != nil {
+		client = global.K8s
+	} else {
+		var err error
+		client, err = k8s.NewKubernetesClient("")
+		if err != nil {
+			log.BKEFormat(log.WARN, fmt.Sprintf("failed to init k8s client: %v", err))
+			return defaultVersion, defaultVersion
+		}
+		global.K8s = client
+	}
+
+	patchCmKey := fmt.Sprintf("cm.%s", openFuyaoVersion)
+	k8sClient := client.GetClient()
+	patchConfigMap, err := k8sClient.CoreV1().ConfigMaps("openfuyao-patch").Get(context.TODO(), patchCmKey, metav1.GetOptions{})
+	if err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("failed to get patch cm, err: %v", err))
+		return defaultVersion, defaultVersion
+	}
+
+	data, ok := patchConfigMap.Data[openFuyaoVersion]
+	if !ok {
+		log.BKEFormat(log.WARN, fmt.Sprintf("cm data not contain %s key", openFuyaoVersion))
+		return defaultVersion, defaultVersion
+	}
+
+	cfg := &build.BuildConfig{}
+	if err = yaml.Unmarshal([]byte(data), cfg); err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("Unable to serialize err %s", err))
+		return defaultVersion, defaultVersion
+	}
+
+	return extractVersionsFromConfig(cfg, defaultVersion)
+}
+
+func flattenImages(cfg *build.BuildConfig) []build.Image {
+	if cfg == nil {
+		return nil
+	}
+	var images []build.Image
+	for _, repo := range cfg.Repos {
+		for _, sub := range repo.SubImages {
+			images = append(images, sub.Images...)
+		}
+	}
+	return images
+}
+
+func findImageTag(cfg *build.BuildConfig, imageName, defaultVersion string) string {
+	for _, img := range flattenImages(cfg) {
+		if img.Name == imageName && len(img.Tag) > 0 {
+			return img.Tag[0]
+		}
+	}
+	return defaultVersion
+}
+
+func extractVersionsFromConfig(cfg *build.BuildConfig, defaultVersion string) (string, string) {
+	manifestsVersion := findImageTag(cfg, "bke-manifests", defaultVersion)
+	providerVersion := findImageTag(cfg, "cluster-api-provider-bke", defaultVersion)
+
+	return manifestsVersion, providerVersion
+}
+
+func iSVersionInCM(version string) bool {
+
+	return false
+}
+
 func (op *Options) ensureClusterAPI() error {
 	err := infrastructure.StartLocalKubernetes(oc.Repo, oc.RepoIP, op.HostIP, op.Domain, op.ImageRepoPort, op.KubernetesPort)
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to start kubernetes %s", err.Error()))
 		return err
+	}
+
+	// 将需要的openfuyao版本信息写入到configmap供后续安装使用
+	if op.OFVersion != "" {
+		if err = op.generateDeployCM(); err != nil {
+			log.BKEFormat(log.ERROR, fmt.Sprintf("Deploy version %s not in released version list", op.OFVersion))
+			return fmt.Errorf("version %s not in released version list", op.OFVersion)
+		}
 	}
 
 	err = containerd.ApplyContainerdCfg(fmt.Sprintf("%s:%s", op.Domain, op.ImageRepoPort))
@@ -436,7 +685,8 @@ func (op *Options) ensureClusterAPI() error {
 	if oc.Repo != "" {
 		repo = oc.Repo
 	}
-	err = clusterapi.DeployClusterAPI(repo, op.ClusterAPI)
+	manifestsVersion, providerVersion := op.getClusterAPIVersion(op.OFVersion, op.ClusterAPI)
+	err = clusterapi.DeployClusterAPI(repo, manifestsVersion, providerVersion)
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to deploy cluster-api %s", err.Error()))
 		return err
@@ -467,7 +717,7 @@ func (op *Options) ensureConsoleAll() error {
 		KubernetesPort: op.KubernetesPort,
 	}
 
-	err := bkeconsole.DeployConsoleAll(sRestartConfig, repo)
+	err := bkeconsole.DeployConsoleAll(sRestartConfig, repo, op.OFVersion)
 	if err != nil {
 		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to deloy console %s", err.Error()))
 		return err
@@ -683,8 +933,10 @@ func (op *Options) ProcessPatchFiles() map[string]string {
 			fmt.Printf("Warning: skipping empty file: %s\n", entry.Name())
 			continue
 		}
-
-		version := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
+		version := extractVersionFromFilename(entry.Name())
+		if version == "" {
+			continue
+		}
 		fullPath := filepath.Join(patchesDir, entry.Name())
 		// 根据文件内容构造数据，将patch内容写入到configmap，为了便于处理，统一使用 openfuyao-patch 命名空间
 		bkeConfigMapKey := fmt.Sprintf("%s%s", utils.PatchKeyPrefix, version)

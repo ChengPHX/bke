@@ -26,6 +26,8 @@ const (
 	DefaultNTPServerPort = 123
 
 	DefaultExtendManifestsDir = "/etc/openFuyao/addons/manifests"
+
+	DefaultPatchDownURL = "https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/version-config/"
 )
 
 // Defines the default file location
@@ -67,6 +69,8 @@ const (
 	MinDiskSpace = 20
 	// HttpUrlFields defines fields num in http url
 	HttpUrlFields = 2
+	// MatchFields defines field num in reg match
+	MatchFields = 2
 )
 
 const (

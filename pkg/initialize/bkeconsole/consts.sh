@@ -11,6 +11,11 @@
 # See the Mulan PSL v2 for more details.
 ###############################################################
 
+if [ "${CONSTS_SH_LOADED:-}" = "1" ]; then
+  return 0
+fi
+CONSTS_SH_LOADED=1
+
 # openFuyao官方helm chart仓
 FUYAO_REPO="oci://cr.openfuyao.cn/charts"
 # openFuyao官方harbor仓

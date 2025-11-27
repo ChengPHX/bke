@@ -131,6 +131,12 @@ bke init --otherRepo cr.openfuyao.cn/openfuyao --otherSource http://192.168.100.
 		if len(initOption.ClusterAPI) == 0 {
 			initOption.ClusterAPI = "latest"
 		}
+		if len(initOption.OFVersion) == 0 {
+			initOption.OFVersion = "latest"
+		}
+		if len(initOption.VersionUrl) == 0 {
+			initOption.VersionUrl = utils.DefaultPatchDownURL
+		}
 		if len(initOption.NtpServer) == 0 {
 			initOption.NtpServer = configinit.DefaultNTPServer
 		}
@@ -156,6 +162,8 @@ bke init --otherRepo cr.openfuyao.cn/openfuyao --otherSource http://192.168.100.
 		fmt.Println(fmt.Sprintf("--runtime:           %s", initOption.Runtime))
 		fmt.Println(fmt.Sprintf("--runtimeStorage:    %s", initOption.RuntimeStorage))
 		fmt.Println(fmt.Sprintf("--clusterAPI:        %s", initOption.ClusterAPI))
+		fmt.Println(fmt.Sprintf("--oFVersion:         %s", initOption.OFVersion))
+		fmt.Println(fmt.Sprintf("--versionUrl:        %s", initOption.VersionUrl))
 		fmt.Println(fmt.Sprintf("--enableNTP:         %v", initOption.EnableNTP))
 		//fmt.Println(fmt.Sprintf("--file:              %s", initOption.File))
 		if initOption.File != "" {
@@ -244,6 +252,8 @@ func init() {
 
 	initCmd.Flags().StringVar(&initOption.ClusterAPI, "clusterAPI", "latest", "cluster-api-bke version")
 	initCmd.Flags().BoolVar(&confirm, "confirm", false, "Skip the confirmation")
+	initCmd.Flags().StringVarP(&initOption.OFVersion, "oFVersion", "v", "latest", "openfuyao version")
+	initCmd.Flags().StringVar(&initOption.VersionUrl, "versionUrl", utils.DefaultPatchDownURL, "online openfuyao version config download url")
 
 	initCmd.Flags().BoolVar(&initOption.InstallConsole, "installConsole", true, "Whether to install bkeconsole (default: true)")
 	initCmd.Flags().BoolVar(&initOption.EnableNTP, "enableNTP", true, "enable or disable NTP service, default is true")
