@@ -886,13 +886,20 @@ func (op *Options) getStartKubernetesVersion() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	// 修改正则：允许版本后带 "-amd64" 等后缀（新增 (-[a-zA-Z0-9]+)? 部分）
-	re := regexp.MustCompile(`kubectl-(v\d+\.\d+\.\d+)(-[a-zA-Z0-9]+)?`)
+	arches := []string{"-arm64", "-amd64", "-x86_64", "-ppc64le", "-s390x"}
+	re := regexp.MustCompile(`^kubectl-(v\d+\.\d+\.\d+(?:[-.][a-zA-Z0-9]+)*)$`)
 
 	var versions []string
 
 	for _, entry := range entries {
-		matches := re.FindStringSubmatch(entry.Name())
+		base := entry.Name()
+		for _, arch := range arches {
+			if strings.HasSuffix(base, arch) {
+				base = strings.TrimSuffix(base, arch)
+				break
+			}
+		}
+		matches := re.FindStringSubmatch(base)
 		if len(matches) > 1 {
 			versions = append(versions, matches[1])
 		}

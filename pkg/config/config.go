@@ -239,6 +239,9 @@ func (op *Options) setBaseAddons(cfg *confv1beta1.BKEConfig) {
 		{
 			Name:    "bkeagent-deployer",
 			Version: "latest",
+			Param: map[string]string{
+				"tagVersion": "latest",
+			},
 		},
 	}
 }

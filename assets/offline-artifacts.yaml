@@ -50,25 +50,22 @@ repos:
         images:
           - name: kube-apiserver
             tag:
-              - of-v1.33.1
+              - 1.33.1-of.1
           - name: kube-controller-manager
             tag:
-              - of-v1.33.1
+              - 1.33.1-of.1
           - name: kube-scheduler
             tag:
-              - of-v1.33.1
+              - 1.33.1-of.1
           - name: kube-proxy
             tag:
-              - of-v1.33.1
+              - 1.33.1-of.1
           - name: etcd
             tag:
-              - of-v3.5.21
+              - 3.5.21-of.1
           - name: pause
             tag:
               - 3.9
-          - name: bkeagent-deployer
-            tag:
-              - latest
       - sourceRepo: cr.openfuyao.cn/openfuyao/keepalived # keepalived 组件
         targetRepo: kubernetes/keepalived
         images:
@@ -468,6 +465,12 @@ repos:
           - name: cluster-api-provider-bke  # kubernetes
             tag:
               - latest
+          - name: bke-manifests  #   # kubernetes
+            tag:
+              - latest
+          - name: bkeagent-deployer
+            tag:
+              - latest
           - name: console-service
             tag:
               - latest
@@ -502,9 +505,6 @@ repos:
             tag:
               - latest
           - name: web-terminal-service
-            tag:
-              - latest
-          - name: bke-manifests  #   # kubernetes
             tag:
               - latest
           - name: kubectl-openfuyao
@@ -629,90 +629,81 @@ debs: []
 files:
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/arm64/
     files:
-      - kubectl-v1.33.1-arm64
+      - fileName: kubectl
+        fileAlias: kubectl-v1.33.1-of.1-arm64
+      - fileName: kubelet
+        fileAlias: kubelet-v1.33.1-of.1-arm64
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/amd64/
     files:
-      - kubectl-v1.33.1-amd64
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/arm64/
-    files:
-      - kubelet-v1.33.1-arm64
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/kubernetes/kubernetes/releases/download/of-v1.33.1/bin/linux/amd64/
-    files:
-      - kubelet-v1.33.1-amd64
+      - fileName: kubectl
+        fileAlias: kubectl-v1.33.1-of.1-amd64
+      - fileName: kubelet
+        fileAlias: kubelet-v1.33.1-of.1-amd64
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containerd/containerd/releases/download/v2.1.1-origin/
     files:
-      - containerd-v2.1.1-linux-amd64.tar.gz
-      - containerd-v2.1.1-linux-arm64.tar.gz
+      - fileName: containerd-v2.1.1-linux-amd64.tar.gz
+      - fileName: containerd-v2.1.1-linux-arm64.tar.gz
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/containernetworking/plugins/releases/download/v1.4.1/
     files:
-      - cni-plugins-linux-amd64-v1.4.1.tgz
-      - cni-plugins-linux-arm64-v1.4.1.tgz
+      - fileName: cni-plugins-linux-amd64-v1.4.1.tgz
+      - fileName: cni-plugins-linux-arm64-v1.4.1.tgz
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/helm/releases/download/v3.14.2/
     files:
-      - helm-v3.14.2-linux-amd64.tar.gz
-      - helm-v3.14.2-linux-arm64.tar.gz
+      - fileName: helm-v3.14.2-linux-amd64.tar.gz
+      - fileName: helm-v3.14.2-linux-arm64.tar.gz
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/mikefarah/yq/releases/download/v4.43.1
     files:
-      - yq_linux_arm64
-      - yq_linux_amd64
+      - fileName: yq_linux_arm64
+      - fileName: yq_linux_amd64
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/jqlang/jq/releases/download/v1.7.1
     files:
-      - jq-linux-arm64
-      - jq-linux-amd64
+      - fileName: jq-linux-arm64
+      - fileName: jq-linux-amd64
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/cloudflare/cfssl/releases/download/v1.6.4
     files:
-      - cfssl-certinfo_1.6.4_linux_arm64
-      - cfssl-certinfo_1.6.4_linux_amd64
-      - cfssl_1.6.4_linux_arm64
-      - cfssl_1.6.4_linux_amd64
-      - cfssljson_1.6.4_linux_arm64
-      - cfssljson_1.6.4_linux_amd64
+      - fileName: cfssl-certinfo_1.6.4_linux_arm64
+      - fileName: cfssl-certinfo_1.6.4_linux_amd64
+      - fileName: cfssl_1.6.4_linux_arm64
+      - fileName: cfssl_1.6.4_linux_amd64
+      - fileName: cfssljson_1.6.4_linux_arm64
+      - fileName: cfssljson_1.6.4_linux_amd64
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/opencontainers/runc/releases/download/v1.1.12/
     files:
-      - runc-arm64
-      - runc-amd64
+      - fileName: runc-arm64
+      - fileName: runc-amd64
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/etcd-io/etcd/releases/download/v3.5.6/
     files:
-      - etcdctl-v3.5.6-linux-amd64
-      - etcdctl-v3.5.6-linux-arm64
+      - fileName: etcdctl-v3.5.6-linux-amd64
+      - fileName: etcdctl-v3.5.6-linux-arm64
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/rpm/releases/download/v0.0.1/
     files:
-      - rpm.tar.gz
+      - fileName: rpm.tar.gz
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/nfs/
     files:
-      - nfsshare.tar.gz
+      - fileName: nfsshare.tar.gz
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/bkeadm/releases/download/latest/
     files:
-      - bkeadm_linux_amd64
-      - bkeadm_linux_arm64
+      - fileName: bkeadm_linux_amd64
+      - fileName: bkeadm_linux_arm64
 patches:
-  - address: https://raw.gitcode.com/openFuyao/sig-installation/raw/master/manifest/test/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/version-config/
     files:
-      - latest.yaml
+      - fileName: VersionConfig-latest.yaml
 charts:
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/charts/releases/download/latest/
     files:
-      - numa-affinity-package-0.0.0-latest.tgz
-      - ray-package-0.0.0-latest.tgz
-      - colocation-package-0.0.0-latest.tgz
-      - npu-operator-0.0.0-latest.tgz
-      - logging-package-0.0.0-latest.tgz
-      - multi-cluster-service-0.0.0-latest.tgz
-      - monitoring-dashboard-0.0.0-latest.tgz
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/charts/releases/download/latest/
-    files:
-      - oauth-webhook-0.0.0-latest.tgz
-      - oauth-server-0.0.0-latest.tgz
-      - console-website-0.0.0-latest.tgz
-      - monitoring-service-0.0.0-latest.tgz
-      - console-service-0.0.0-latest.tgz
-      - marketplace-service-0.0.0-latest.tgz
-      - application-management-service-0.0.0-latest.tgz
-      - plugin-management-service-0.0.0-latest.tgz
-      - user-management-operator-0.0.0-latest.tgz
-      - web-terminal-service-0.0.0-latest.tgz
-      - installer-service-0.0.0-latest.tgz
-      - installer-website-0.0.0-latest.tgz
-      - harbor-1.11.4.tgz
-      - bke-console-website-0.0.0-latest.tgz
-      - bke-console-service-0.0.0-latest.tgz
+      - fileName: oauth-webhook-0.0.0-latest.tgz
+      - fileName: oauth-server-0.0.0-latest.tgz
+      - fileName: console-website-0.0.0-latest.tgz
+      - fileName: monitoring-service-0.0.0-latest.tgz
+      - fileName: console-service-0.0.0-latest.tgz
+      - fileName: marketplace-service-0.0.0-latest.tgz
+      - fileName: application-management-service-0.0.0-latest.tgz
+      - fileName: plugin-management-service-0.0.0-latest.tgz
+      - fileName: user-management-operator-0.0.0-latest.tgz
+      - fileName: web-terminal-service-0.0.0-latest.tgz
+      - fileName: installer-service-0.0.0-latest.tgz
+      - fileName: installer-website-0.0.0-latest.tgz
+      - fileName: harbor-1.11.4.tgz
+      - fileName: bke-console-website-0.0.0-latest.tgz
+      - fileName: bke-console-service-0.0.0-latest.tgz

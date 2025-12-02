@@ -142,25 +142,29 @@ func validateFiles(files []File, requiredDepend map[string]bool) ([]string, erro
 		if len(f.Address) == 0 {
 			return nil, errors.New("The address is required. ")
 		}
-		if utils.ContainsStringPrefix(f.Files, "charts.tar.gz") {
+		tmpFiles := make([]string, 0)
+		for _, subFile := range f.Files {
+			tmpFiles = append(tmpFiles, subFile.FileName)
+		}
+		if utils.ContainsStringPrefix(tmpFiles, "charts.tar.gz") {
 			if requiredDepend["charts.tar.gz"] {
 				return nil, errors.New("There can only be one charts package. ")
 			}
 			requiredDepend["charts.tar.gz"] = true
 		}
-		if utils.ContainsStringPrefix(f.Files, "nfsshare.tar.gz") {
+		if utils.ContainsStringPrefix(tmpFiles, "nfsshare.tar.gz") {
 			if requiredDepend["nfsshare.tar.gz"] {
 				return nil, errors.New("There can be only one nfsshare package. ")
 			}
 			requiredDepend["nfsshare.tar.gz"] = true
 		}
-		if utils.ContainsStringPrefix(f.Files, "bke") {
+		if utils.ContainsStringPrefix(tmpFiles, "bke") {
 			requiredDepend["bke"] = true
 		}
-		if utils.ContainsStringPrefix(f.Files, utils.CniPluginPrefix) {
+		if utils.ContainsStringPrefix(tmpFiles, utils.CniPluginPrefix) {
 			requiredDepend[utils.CniPluginPrefix] = true
 		}
-		for _, f1 := range f.Files {
+		for _, f1 := range tmpFiles {
 			err := validation.ValidateCustomExtra(map[string]string{"containerd": f1})
 			if err != nil {
 				continue
