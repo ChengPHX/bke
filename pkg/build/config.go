@@ -96,8 +96,13 @@ type Deb struct {
 // File Just download the file and collect it in the specified directory
 // Download the address/files[0] file, equivalent to `curl http://xxxx/files[0] -o xxx/xx/files/files[0]`
 type File struct {
-	Address string   `yaml:"address"`
-	Files   []string `yaml:"files"`
+	Address string     `yaml:"address"`
+	Files   []FileInfo `yaml:"files"`
+}
+
+type FileInfo struct {
+	FileName  string `yaml:"fileName"`
+	FileAlias string `yaml:"fileAlias"`
 }
 
 func (o *Options) Config() {
@@ -155,13 +160,13 @@ func (o *Options) buildConfig() BuildConfig {
 		Files: []File{
 			{
 				Address: "http://127.0.0.1:40080/files/",
-				Files: []string{
-					"bkeadm_linux_amd64",
-					"containerd-1.7.14-linux-amd64.tar.gz",
-					"charts.tar.gz",
-					"nfsshare.tar.gz",
-					"kubectl-v1.23.17-amd64",
-					"cni-plugins-linux-amd64-v1.2.0.tgz",
+				Files: []FileInfo{
+					{"bkeadm_linux_amd64", ""},
+					{"containerd-1.7.14-linux-amd64.tar.gz", ""},
+					{"charts.tar.gz", ""},
+					{"nfsshare.tar.gz", ""},
+					{"kubectl-v1.23.17-amd64", ""},
+					{"cni-plugins-linux-amd64-v1.2.0.tgz", ""},
 				},
 			},
 		},

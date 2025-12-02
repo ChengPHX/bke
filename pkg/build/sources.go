@@ -20,8 +20,12 @@ func downloadUrlContent(files []File, storagePath string) error {
 			prefixUrl += "/"
 		}
 		for _, f1 := range f.Files {
-			url := prefixUrl + f1
-			err := utils.DownloadSignalFile(url, path.Join(storagePath, f1))
+			url := prefixUrl + f1.FileName
+			targetFile := path.Join(storagePath, f1.FileName)
+			if f1.FileAlias != "" {
+				targetFile = path.Join(targetFile, f1.FileAlias)
+			}
+			err := utils.DownloadSignalFile(url, targetFile)
 			if err != nil {
 				log.BKEFormat(log.ERROR, fmt.Sprintf("download file %s error %v", f1, err))
 				return err
@@ -120,9 +124,13 @@ func buildFiles(files []File, storagePath string, stopChan <-chan struct{}) erro
 			url += "/"
 		}
 		for _, f1 := range f.Files {
-			downloadFile := url + f1
+			downloadFile := url + f1.FileName
+			targetFile := path.Join(storagePath, f1.FileName)
+			if f1.FileAlias != "" {
+				targetFile = path.Join(storagePath, f1.FileAlias)
+			}
 			log.BKEFormat(log.INFO, fmt.Sprintf("Collecting file packages %s", downloadFile))
-			err := utils.DownloadFile(downloadFile, path.Join(storagePath, f1))
+			err := utils.DownloadFile(downloadFile, targetFile)
 			if err != nil {
 				log.BKEFormat(log.ERROR, fmt.Sprintf("download file %s error %v", downloadFile, err))
 				return err
