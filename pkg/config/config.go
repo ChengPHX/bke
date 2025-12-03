@@ -175,7 +175,7 @@ func (op *Options) optimizeKubeClient(cfg *configv1beta1.BKEConfig) {
 
 // applyBocCustomConfig 应用初始自定义配置
 func (op *Options) applyBocCustomConfig(cfg *configv1beta1.BKEConfig, yumRepo confv1beta1.Repo) {
-	cfg.Cluster.KubernetesVersion = "v1.33.1"
+	cfg.Cluster.KubernetesVersion = "v1.33.1-of.1"
 	cfg.Cluster.ContainerdVersion = "v2.1.1"
 	cfg.Cluster.OpenFuyaoVersion = "latest"
 	cfg.Cluster.ContainerdConfigRef = &configv1beta1.ContainerdConfigRef{
@@ -219,7 +219,7 @@ func (op *Options) setBaseAddons(cfg *confv1beta1.BKEConfig) {
 	cfg.Addons = []confv1beta1.Product{
 		{
 			Name:    "kubeproxy",
-			Version: "v1.33.1",
+			Version: "v1.33.1-of.1",
 			Param: map[string]string{
 				"clusterNetworkMode": "calico",
 			},
@@ -248,8 +248,6 @@ func (op *Options) setBaseAddons(cfg *confv1beta1.BKEConfig) {
 
 // applyProductSpecificConfig 应用产品特定配置
 func (op *Options) applyProductSpecificConfig(cfg *confv1beta1.BKEConfig, sandbox, offline string) {
-	cfg.Cluster.KubernetesVersion = "v1.33.1"
-
 	switch op.Product {
 	case "fuyao-portal":
 		op.applyFuyaoPortalConfig(cfg, sandbox, offline)
