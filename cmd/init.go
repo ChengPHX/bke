@@ -129,10 +129,10 @@ bke init --otherRepo cr.openfuyao.cn/openfuyao --otherSource http://192.168.100.
 			}
 		}
 		if len(initOption.ClusterAPI) == 0 {
-			initOption.ClusterAPI = "latest"
+			initOption.ClusterAPI = "1.0.1"
 		}
 		if len(initOption.OFVersion) == 0 {
-			initOption.OFVersion = "latest"
+			initOption.OFVersion = "v25.12-rc.2"
 		}
 		if len(initOption.VersionUrl) == 0 {
 			initOption.VersionUrl = utils.DefaultPatchDownURL
@@ -250,9 +250,9 @@ func init() {
 	initCmd.Flags().StringVar(&initOption.OtherRepo, "otherRepo", "", "Mirror repository or special mirror address")
 	initCmd.Flags().StringVar(&initOption.OtherSource, "otherSource", "", "Provides the private source address for system package installation")
 
-	initCmd.Flags().StringVar(&initOption.ClusterAPI, "clusterAPI", "latest", "cluster-api-bke version")
+	initCmd.Flags().StringVar(&initOption.ClusterAPI, "clusterAPI", "1.0.1", "cluster-api-bke version")
 	initCmd.Flags().BoolVar(&confirm, "confirm", false, "Skip the confirmation")
-	initCmd.Flags().StringVarP(&initOption.OFVersion, "oFVersion", "v", "latest", "openfuyao version")
+	initCmd.Flags().StringVarP(&initOption.OFVersion, "oFVersion", "v", "v25.12-rc.2", "openfuyao version")
 	initCmd.Flags().StringVar(&initOption.VersionUrl, "versionUrl", utils.DefaultPatchDownURL, "online openfuyao version config download url")
 
 	initCmd.Flags().BoolVar(&initOption.InstallConsole, "installConsole", true, "Whether to install bkeconsole (default: true)")

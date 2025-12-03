@@ -3,8 +3,11 @@ registry:
   architecture:
     - amd64
     - arm64
+openFuyaoVersion: v25.12-rc.2
+kubernetesVersion: v1.33.1-of.1
+containerdVersion: v2.1.1
 repos:
-  - architecture: # k3s集群镜像
+  - architecture: # k3s集群镜像, need updated by Installation SIG
       - amd64
       - arm64
     needDownload: true
@@ -31,7 +34,7 @@ repos:
           - name: mirrored-pause
             tag:
               - "3.6"
-  - architecture: # k8s 组件
+  - architecture: # k8s 组件, need updated by Orchestration-engine SIG
       - amd64
       - arm64
     needDownload: true
@@ -40,6 +43,9 @@ repos:
         targetRepo: kubernetes/kubernetes
         images:
           - name: coredns
+            usedPodInfo:
+              - podPrefix: coredns
+                namespace: kube-system
             tag:
               - v1.10.1
           - name: pause
@@ -49,397 +55,81 @@ repos:
         targetRepo: kubernetes
         images:
           - name: kube-apiserver
+            usedPodInfo:
+              - podPrefix: kube-apiserver
+                namespace: kube-system
             tag:
               - 1.33.1-of.1
           - name: kube-controller-manager
+            usedPodInfo:
+              - podPrefix: kube-controller-manager
+                namespace: kube-system
             tag:
               - 1.33.1-of.1
           - name: kube-scheduler
+            usedPodInfo:
+              - podPrefix: kube-scheduler
+                namespace: kube-system
             tag:
               - 1.33.1-of.1
           - name: kube-proxy
+            usedPodInfo:
+              - podPrefix: kube-proxy
+                namespace: kube-system
             tag:
               - 1.33.1-of.1
           - name: etcd
+            usedPodInfo:
+              - podPrefix: etcd
+                namespace: kube-system
             tag:
               - 3.5.21-of.1
           - name: pause
+            usedPodInfo:
+              - podPrefix: pause
+                namespace: kube-system
             tag:
               - 3.9
       - sourceRepo: cr.openfuyao.cn/openfuyao/keepalived # keepalived 组件
         targetRepo: kubernetes/keepalived
         images:
           - name: keepalived
+            usedPodInfo:
+              - podPrefix: keepalived
+                namespace: kube-system
             tag:
               - 1.3.5
       - sourceRepo: cr.openfuyao.cn/openfuyao/haproxy # haproxy 组件
         targetRepo: kubernetes/haproxy
         images:
           - name: haproxy
+            usedPodInfo:
+              - podPrefix: haproxy
+                namespace: kube-system
             tag:
               - 2.1.4
       - sourceRepo: cr.openfuyao.cn/openfuyao/calico # calico 组件
         targetRepo: kubernetes/calico
         images:
           - name: cni
+            usedPodInfo:
+              - podPrefix: calico-node
+                namespace: kube-system
             tag:
               - v3.27.3
           - name: node
+            usedPodInfo:
+              - podPrefix: calico-node
+                namespace: kube-system
             tag:
               - v3.27.3
           - name: kube-controllers
+            usedPodInfo:
+              - podPrefix: calico-kube-controllers
+                namespace: kube-system
             tag:
               - v3.27.3
-  - architecture:  # openfuyao volcano 扩展组件
-      - amd64
-      - arm64
-    needDownload: false # volcano 扩展组件所需镜像是否下载开关，false-关闭不下载，true-开启下载
-    subImages:
-      - sourceRepo: cr.openfuyao.cn/openfuyao
-        targetRepo: openfuyao
-        images:
-          - name: volcano-config-website
-            tag:
-              - latest
-          - name: volcano-config-service
-            tag:
-              - latest
-          - name: numa-affinity-webhook
-            tag:
-              - latest
-          - name: numa-tuning-operator
-            tag:
-              - v25.03
-          - name: volcano/resource-exporter
-            tag:
-              - latest
-          - name: oauth-proxy
-            tag:
-              - latest
-          - name: vc-scheduler
-            tag:
-              - latest
-      - sourceRepo: docker.io
-        targetRepo: /
-        images:
-          - name: volcanosh/vc-webhook-manager
-            tag:
-              - v1.9.0
-          - name: volcanosh/vc-controller-manager
-            tag:
-              - v1.9.0
-          - name: alpine/openssl
-            tag:
-              - 3.5.0
-  - architecture: # openfuyao ray 扩展组件
-      - amd64
-      - arm64
-    needDownload: false # ray 扩展组件所需镜像是否下载开关，false-关闭不下载，true-开启下载
-    subImages:
-      - sourceRepo: cr.openfuyao.cn/openfuyao
-        targetRepo: openfuyao
-        images:
-          - name: ray-website
-            tag:
-              - latest
-          - name: ray-service
-            tag:
-              - latest
-          - name: oauth-proxy
-            tag:
-              - latest
-      - sourceRepo: docker.io
-        targetRepo: /
-        images:
-          - name: grafana/promtail
-            tag:
-              - 2.9.3
-          - name: grafana/grafana
-            tag:
-              - 11.5.1
-          - name: grafana/loki
-            tag:
-              - 2.6.1
-          - name: bats/bats
-            tag:
-              - v1.4.1
-          - name: bitnami/kubectl
-            tag:
-              - 1.28
-      - sourceRepo: docker.io
-        targetRepo: library
-        images:
-          - name: alpine
-            tag:
-              - 3.18.3
-      - sourceRepo: quay.io
-        targetRepo: /
-        images:
-          - name: prometheus/node-exporter
-            tag:
-              - v1.8.2
-          - name: kiwigrid/k8s-sidecar
-            tag:
-              - 1.30.0
-          - name: kuberay/operator
-            tag:
-              - v1.2.1
-          - name: prometheus-operator/prometheus-operator
-            tag:
-              - v0.80.0
-          - name: prometheus/alertmanager
-            tag:
-              - v0.28.0
-          - name: prometheus/prometheus
-            tag:
-              - v3.1.0
-      - sourceRepo: ghcr.io
-        targetRepo: /
-        images:
-          - name: prometheus-community/windows-exporter
-            tag:
-              - 0.29.2
-      - sourceRepo: registry.k8s.io
-        targetRepo: /
-        images:
-          - name: kube-state-metrics/kube-state-metrics
-            tag:
-              - v2.14.0
-          - name: ingress-nginx/kube-webhook-certgen
-            tag:
-              - v1.5.1
-  - architecture: # openfuyao colocation 扩展组件
-      - amd64
-      - arm64
-    needDownload: false # colocation 扩展组件所需镜像是否下载开关，false-关闭不下载，true-开启下载
-    subImages:
-      - sourceRepo: cr.openfuyao.cn/openfuyao
-        targetRepo: openfuyao
-        images:
-          - name: rubik
-            tag:
-              - 2.0.1
-          - name: colocation-service
-            tag:
-              - latest
-          - name: colocation-website
-            tag:
-              - latest
-          - name: opm-agent
-            tag:
-              - latest
-          - name: opm-webhook
-            tag:
-              - latest
-          - name: oss-master
-            tag:
-              - latest
-          - name: oss-agent
-            tag:
-              - latest
-          - name: oauth-proxy
-            tag:
-              - latest
-      - sourceRepo: docker.io
-        targetRepo: /
-        images:
-          - name: alpine/openssl
-            tag:
-              - 3.5.0
-          - name: bitnami/kubectl
-            tag:
-              - 1.28.15
-          - name: volcanosh/vc-controller-manager
-            tag:
-              - v1.9.0
-          - name: volcanosh/vc-webhook-manager
-            tag:
-              - v1.9.0
-          - name: volcanosh/vc-scheduler
-            tag:
-              - v1.9.0
-      - sourceRepo: registry.k8s.io
-        targetRepo: /
-        images:
-          - name: nfd/node-feature-discovery
-            tag:
-              - v0.17.3
-      - sourceRepo: docker.io
-        targetRepo: library
-        images:
-          - name: busybox
-            tag:
-              - 1.36.1
-              - 1.35
-  - architecture: # openfuyao logging 扩展组件
-      - amd64
-      - arm64
-    needDownload: false # logging 扩展组件所需镜像是否下载开关，false-关闭不下载，true-开启下载
-    subImages:
-      - sourceRepo: cr.openfuyao.cn/openfuyao
-        targetRepo: openfuyao
-        images:
-          - name: logging-operator
-            tag:
-              - latest
-          - name: logging-website
-            tag:
-              - latest
-          - name: oauth-proxy
-            tag:
-              - latest
-      - sourceRepo: docker.io
-        targetRepo: /
-        images:
-          - name: grafana/loki
-            tag:
-              - 2.9.1
-          - name: grafana/promtail
-            tag:
-              - 2.9.3
-          - name: bats/bats
-            tag:
-              - 1.8.2
-  - architecture: # openfuyao multi-cluster 扩展组件
-      - amd64
-      - arm64
-    needDownload: false # multi-cluster 扩展组件所需镜像是否下载开关，false-关闭不下载，true-开启下载
-    subImages:
-      - sourceRepo: cr.openfuyao.cn/openfuyao
-        targetRepo: openfuyao
-        images:
-          - name: multi-cluster-service
-            tag:
-              - latest
-          - name: multi-cluster-website
-            tag:
-              - latest
-      - sourceRepo: registry.k8s.io
-        targetRepo: /
-        images:
-          - name: kube-controller-manager
-            tag:
-              - v1.30.4
-          - name: kube-apiserver
-            tag:
-              - v1.30.4
-          - name: etcd
-            tag:
-              - 3.5.13-0
-      - sourceRepo: docker.io
-        targetRepo: /
-        images:
-          - name: cfssl/cfssl
-            tag:
-              - latest
-          - name: bitnami/kubectl
-            tag:
-              - latest
-          - name: karmada/karmada-aggregated-apiserver
-            tag:
-              - latest
-          - name: karmada/karmada-controller-manager
-            tag:
-              - latest
-          - name: karmada/karmada-scheduler
-            tag:
-              - latest
-          - name: karmada/karmada-webhook
-            tag:
-              - latest
-      - sourceRepo: docker.io
-        targetRepo: library
-        images:
-          - name: busybox
-            tag:
-              - latest
-              - 1.36.1
-  - architecture: # openfuyao monitoring-dashboard 扩展组件
-      - amd64
-      - arm64
-    needDownload: false # monitoring-dashboard 扩展组件所需镜像是否下载开关，false-关闭不下载，true-开启下载
-    subImages:
-      - sourceRepo: cr.openfuyao.cn/openfuyao
-        targetRepo: openfuyao
-        images:
-          - name: monitoring-dashboard-service
-            tag:
-              - latest
-          - name: monitoring-dashboard-website
-            tag:
-              - latest
-          - name: oauth-proxy
-            tag:
-              - latest
-      - sourceRepo: docker.io
-        targetRepo: library
-        images:
-          - name: busybox
-            tag:
-              - 1.36.1
-  - architecture: # openfuyao npu-operator 扩展组件
-      - amd64
-      - arm64
-    needDownload: false # npu-operator 扩展组件所需镜像是否下载开关，false-关闭不下载，true-开启下载
-    subImages:
-      - sourceRepo: cr.openfuyao.cn/openfuyao
-        targetRepo: openfuyao
-        images:
-          - name: npu-operator
-            tag:
-              - latest
-          - name: npu-driver-installer
-            tag:
-              - latest
-          - name: npu-container-toolkit
-            tag:
-              - latest
-          - name: npu-node-provision
-            tag:
-              - latest
-          - name: npu-feature-discovery
-            tag:
-              - latest
-          - name: ascend-image/ascend-docker-runtime
-            tag:
-              - v6.0.0
-          - name: ascend-image/ascend-operator
-            tag:
-              - v6.0.0
-          - name: ascend-image/ascend-k8sdeviceplugin
-            tag:
-              - v6.0.0
-          - name: ascend-image/noded
-            tag:
-              - v6.0.0
-          - name: ascend-image/vc-controller-manager
-            tag:
-              - v1.9.0-v6.0.0
-          - name: ascend-image/vc-scheduler
-            tag:
-              - v1.9.0-v6.0.0
-          - name: ascend-image/clusterd
-            tag:
-              - v6.0.0
-          - name: ascend-image/resilience-controller
-            tag:
-              - v6.0.0
-          - name: ascend-image/npu-exporter
-            tag:
-              - v6.0.0
-      - sourceRepo: docker.io
-        targetRepo: docker.io
-        images:
-          - name: library/busybox
-            tag:
-              - latest
-      - sourceRepo: registry.k8s.io
-        targetRepo: /
-        images:
-          - name: nfd/node-feature-discovery
-            tag:
-              - v0.16.4
-  - architecture: # openfuyao组件
+  - architecture: # openfuyao组件, need updated by Dev SIGs
       - amd64
       - arm64
     needDownload: true
@@ -448,135 +138,242 @@ repos:
         targetRepo: kubernetes
         images:
           - name: bke-console-website
+            usedPodInfo:
+              - podPrefix: console-website
+                namespace: openfuyao-system
             tag:
-              - latest
+              - 1.0.1
           - name: bke-console-service
+            usedPodInfo:
+              - podPrefix: console-service
+                namespace: openfuyao-system
             tag:
-              - latest
+              - 1.0.1
           - name: installer-website
+            usedPodInfo:
+              - podPrefix: installer-website
+                namespace: openfuyao-system
             tag:
-              - latest
+              - 1.0.1
           - name: installer-service
+            usedPodInfo:
+              - podPrefix: calico-kube-controllers
+                namespace: openfuyao-system
             tag:
-              - latest
+              - 1.0.1
           - name: application-management-service
+            usedPodInfo:
+              - podPrefix: bke-controller-manager
+                namespace: openfuyao-system
             tag:
-              - latest
+              - 1.0.1
           - name: cluster-api-provider-bke  # kubernetes
+            usedPodInfo:
+              - podPrefix: bke-controller-manager
+                namespace: cluster-system
             tag:
-              - latest
+              - 1.0.1
           - name: bke-manifests  #   # kubernetes
+            usedPodInfo:
+              - podPrefix: bke-controller-manager
+                namespace: cluster-system
             tag:
-              - latest
+              - 1.0.1
           - name: bkeagent-deployer
+            usedPodInfo:
+              - podPrefix: bkeagent-deployer
+                namespace: cluster-system
             tag:
-              - latest
+              - 1.0.1
           - name: console-service
+            usedPodInfo:
+              - podPrefix: console-service
+                namespace: openfuyao-system
             tag:
-              - latest
-              - multi-cluster
+              - 1.0.1
           - name: console-website
+            usedPodInfo:
+              - podPrefix: console-website
+                namespace: openfuyao-system
             tag:
-              - latest
-              - multi-cluster
+              - 1.0.1
           - name: marketplace-service
+            usedPodInfo:
+              - podPrefix: marketplace-service
+                namespace: openfuyao-system
             tag:
-              - latest
+              - 1.0.1
           - name: monitoring-service
+            usedPodInfo:
+              - podPrefix: monitoring-service
+                namespace: openfuyao-system
             tag:
-              - latest
+              - 1.0.1
           - name: oauth-proxy
+            usedPodInfo:
+              - podPrefix: monitoring-service
+                namespace: openfuyao-system
+              - podPrefix: application-management-service
+                namespace: openfuyao-system
+              - podPrefix: plugin-management-service
+                namespace: openfuyao-system
+              - podPrefix: marketplace-service
+                namespace: openfuyao-system
             tag:
-              - latest
+              - 1.0.1
           - name: oauth-server
+            usedPodInfo:
+              - podPrefix: oauth-server
+                namespace: openfuyao-system
             tag:
-              - latest
-              - multi-cluster
+              - 1.0.1
           - name: oauth-webhook
+            usedPodInfo:
+              - podPrefix: oauth-webhook
+                namespace: openfuyao-system
             tag:
-              - latest
+              - 1.0.1
           - name: openfuyao-system-controller
+            usedPodInfo:
+              - podPrefix: openfuyao-system-controller
+                namespace: openfuyao-system-controller
             tag:
-              - latest
+              - 1.0.1
           - name: plugin-management-service
             tag:
-              - latest
+              - 1.0.1
           - name: user-management-operator
+            usedPodInfo:
+              - podPrefix: user-management-operator
+                namespace: openfuyao-system
             tag:
-              - latest
+              - 1.0.1
           - name: web-terminal-service
+            usedPodInfo:
+              - podPrefix: web-terminal-service
+                namespace: openfuyao-system
             tag:
-              - latest
+              - 1.0.1
           - name: kubectl-openfuyao
             tag:
-              - latest
+              - 1.0.1
       - sourceRepo: cr.openfuyao.cn/openfuyao/bke # bke 组件
         targetRepo: kubernetes/bke
         images:
           - name: bkeagent-launcher
             tag:
-              - latest
+              - 1.0.1
       - sourceRepo: cr.openfuyao.cn/openfuyao/brancz # brancz 组件
         targetRepo: kubernetes/brancz
         images:
           - name: kube-rbac-proxy
+            usedPodInfo:
+              - podPrefix: kube-rbac-proxy
+                namespace: monitoring
             tag:
               - v0.18.0
       - sourceRepo: cr.openfuyao.cn/openfuyao/busybox # busybox 组件
         targetRepo: kubernetes/busybox
         images:
           - name: busybox
+            usedPodInfo:
+              - podPrefix: web-terminal-service
+                namespace: openfuyao-system
+              - podPrefix: console-service
+                namespace: openfuyao-system
             tag:
               - 1.36.1
       - sourceRepo: cr.openfuyao.cn/openfuyao/cluster-api # cluster-api 组件
         targetRepo: kubernetes/cluster-api
         images:
           - name: cluster-api-controller
+            usedPodInfo:
+              - podPrefix: capi-controller-manager
+                namespace: cluster-system
             tag:
               - v1.4.3
           - name: kubeadm-bootstrap-controller
+            usedPodInfo:
+              - podPrefix: capi-controller-manager
+                namespace: cluster-system
             tag:
               - v1.4.3
           - name: kubeadm-control-plane-controller
+            usedPodInfo:
+              - podPrefix: capi-controller-manager
+                namespace: cluster-system
             tag:
               - v1.4.3
       - sourceRepo: cr.openfuyao.cn/openfuyao/harbor # harbor 组件
         targetRepo: kubernetes/harbor
         images:
           - name: chartmuseum-photon
+            usedPodInfo:
+              - podPrefix: local-harbor-chartmuseum
+                namespace: openfuyao-system
             tag:
               - v2.7.0
           - name: harbor-core
-            tag:
-              - v2.7.0
-          - name: harbor-portal
-            tag:
-              - v2.7.0
-          - name: harbor-registryctl
+            usedPodInfo:
+              - podPrefix: local-harbor-core
+                namespace: openfuyao-system
             tag:
               - v2.7.0
           - name: harbor-db
+            usedPodInfo:
+              - podPrefix: local-harbor-database
+                namespace: openfuyao-system
             tag:
               - v2.7.0
           - name: harbor-jobservice
+            usedPodInfo:
+              - podPrefix: local-harbor-jobservice
+                namespace: openfuyao-system
             tag:
               - v2.7.0
           - name: nginx-photon
+            usedPodInfo:
+              - podPrefix: local-harbor-nginx
+                namespace: openfuyao-system
+            tag:
+              - v2.7.0
+          - name: harbor-portal
+            usedPodInfo:
+              - podPrefix: local-harbor-portal
+                namespace: openfuyao-system
             tag:
               - v2.7.0
           - name: redis-photon
+            usedPodInfo:
+              - podPrefix: local-harbor-redis
+                namespace: openfuyao-system
             tag:
               - v2.7.0
           - name: redis
+            usedPodInfo:
+              - podPrefix: local-harbor-redis
+                namespace: openfuyao-system
             tag:
               - v7.4.2
+          - name: harbor-registryctl
+            usedPodInfo:
+              - podPrefix: local-harbor-registry
+                namespace: openfuyao-system
+            tag:
+              - v2.7.0
           - name: registry-photon
+            usedPodInfo:
+              - podPrefix: local-harbor-registry
+                namespace: openfuyao-system
             tag:
               - v2.7.0
       - sourceRepo: cr.openfuyao.cn/openfuyao/ingress-nginx # ingress-nginx 组件
         targetRepo: kubernetes/ingress-nginx
         images:
           - name: controller
+            usedPodInfo:
+              - podPrefix: ingress-nginx-controller
+                namespace: ingress-nginx
             tag:
               - v1.9.4
           - name: kube-webhook-certgen
@@ -586,42 +383,69 @@ repos:
         targetRepo: kubernetes/jimmidyson
         images:
           - name: configmap-reload
+            usedPodInfo:
+              - podPrefix: configmap-reload
+                namespace: monitoring
             tag:
               - v0.13.0
       - sourceRepo: cr.openfuyao.cn/openfuyao/kube-state-metrics # kube-state-metrics 组件
         targetRepo: kubernetes/kube-state-metrics
         images:
           - name: kube-state-metrics
+            usedPodInfo:
+              - podPrefix: kube-state-metrics
+                namespace: monitoring
             tag:
               - v2.12.0
       - sourceRepo: cr.openfuyao.cn/openfuyao/metrics-server # metrics-server 组件
         targetRepo: kubernetes/metrics-server
         images:
           - name: metrics-server
+            usedPodInfo:
+              - podPrefix: metrics-server
+                namespace: kube-system
             tag:
               - v0.7.1
       - sourceRepo: cr.openfuyao.cn/openfuyao/prometheus-operator # prometheus-operator 组件
         targetRepo: kubernetes/prometheus-operator
         images:
           - name: prometheus-config-reloader
+            usedPodInfo:
+              - podPrefix: prometheus-config-reloader
+                namespace: monitoring
             tag:
               - v0.74.0
           - name: prometheus-operator
+            usedPodInfo:
+              - podPrefix: prometheus-operator
+                namespace: monitoring
             tag:
               - v0.74.0
       - sourceRepo: cr.openfuyao.cn/openfuyao/prometheus  # prometheus 组件
         targetRepo: kubernetes/prometheus
         images:
           - name: alertmanager
+            usedPodInfo:
+              - podPrefix: alertmanager
+                namespace: monitoring
             tag:
               - v0.27.0
           - name: blackbox-exporter
+            usedPodInfo:
+              - podPrefix: blackbox-exporter
+                namespace: monitoring
             tag:
               - v0.25.0
           - name: node-exporter
+            usedPodInfo:
+              - podPrefix: node-exporter
+                namespace: monitoring
             tag:
               - v1.8.1
           - name: prometheus
+            usedPodInfo:
+              - podPrefix: prometheus
+                namespace: monitoring
             tag:
               - v2.52.0
 rpms:
@@ -681,29 +505,104 @@ files:
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/nfs/
     files:
       - fileName: nfsshare.tar.gz
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/bkeadm/releases/download/latest/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/bkeadm/releases/download/release-1.0.x/
     files:
       - fileName: bkeadm_linux_amd64
       - fileName: bkeadm_linux_arm64
 patches:
   - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/openFuyao/version-config/
     files:
-      - fileName: VersionConfig-latest.yaml
+      - fileName: Core-VersionConfig-v25.12-rc.2.yaml
 charts:
-  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/charts/releases/download/latest/
+  - address: https://openfuyao.obs.cn-north-4.myhuaweicloud.com/charts/releases/download/
     files:
-      - fileName: oauth-webhook-0.0.0-latest.tgz
-      - fileName: oauth-server-0.0.0-latest.tgz
-      - fileName: console-website-0.0.0-latest.tgz
-      - fileName: monitoring-service-0.0.0-latest.tgz
-      - fileName: console-service-0.0.0-latest.tgz
-      - fileName: marketplace-service-0.0.0-latest.tgz
-      - fileName: application-management-service-0.0.0-latest.tgz
-      - fileName: plugin-management-service-0.0.0-latest.tgz
-      - fileName: user-management-operator-0.0.0-latest.tgz
-      - fileName: web-terminal-service-0.0.0-latest.tgz
-      - fileName: installer-service-0.0.0-latest.tgz
-      - fileName: installer-website-0.0.0-latest.tgz
+      - fileName: oauth-webhook-1.0.1.tgz
+      - fileName: oauth-server-1.0.1.tgz
+      - fileName: console-website-1.0.1.tgz
+      - fileName: monitoring-service-1.0.1.tgz
+      - fileName: console-service-1.0.1.tgz
+      - fileName: marketplace-service-1.0.1.tgz
+      - fileName: application-management-service-1.0.1.tgz
+      - fileName: plugin-management-service-1.0.1.tgz
+      - fileName: user-management-operator-1.0.1.tgz
+      - fileName: web-terminal-service-1.0.1.tgz
+      - fileName: installer-service-1.0.1.tgz
+      - fileName: installer-website-1.0.1.tgz
       - fileName: harbor-1.11.4.tgz
-      - fileName: bke-console-website-0.0.0-latest.tgz
-      - fileName: bke-console-service-0.0.0-latest.tgz
+      - fileName: bke-console-website-1.0.1.tgz
+      - fileName: bke-console-service-1.0.1.tgz
+addons:
+  - name: cluster-api
+    version: v1.4.3
+    param:
+      providerVersion: 1.0.1
+      manifestsVersion: 1.0.1
+  - name: kubeproxy
+    version: v1.33.1-of.1
+  - name: calico
+    version: v3.27.3
+  - name: coredns
+    version: v1.10.1
+  - name: openfuyao-system-controller
+    version: v1.0.1
+    param:
+      tagVersion: 1.0.1
+  - name: bkeagent-deployer
+    version: v1.0.1
+    param:
+      tagVersion: 1.0.1
+openFuyaoCharts: #need updated by Dev SIGs
+  - name: oauth-webhook
+    chartVersion: 1.0.1
+    tagVersion: 1.0.1
+  - name: oauth-server
+    chartVersion: 1.0.1
+    tagVersion: 1.0.1
+  - name: console-website
+    chartVersion: 1.0.1
+    tagVersion: 1.0.1
+  - name: monitoring-service
+    chartVersion: 1.0.1
+    tagVersion: 1.0.1
+  - name: console-service
+    chartVersion: 1.0.1
+    tagVersion: 1.0.1
+  - name: marketplace-service
+    chartVersion: 1.0.1
+    tagVersion: 1.0.1
+  - name: application-management-service
+    chartVersion: 1.0.1
+    tagVersion: 1.0.1
+  - name: plugin-management-service
+    chartVersion: 1.0.1
+    tagVersion: 1.0.1
+  - name: user-management-operator
+    chartVersion: 1.0.1
+    tagVersion: 1.0.1
+  - name: web-terminal-service
+    chartVersion: 1.0.1
+    tagVersion: 1.0.1
+  - name: installer-service
+    chartVersion: 1.0.1
+    tagVersion: 1.0.1
+  - name: installer-website
+    chartVersion: 1.0.1
+    tagVersion: 1.0.1
+  - name: harbor
+    chartVersion: 1.11.4
+    tagVersion: v2.7.0
+  - name: bke-console-website
+    chartVersion: 1.0.1
+    tagVersion: 1.0.1
+  - name: bke-console-service
+    chartVersion: 1.0.1
+    tagVersion: 1.0.1
+openFuyaoImagesTag:
+  - name: oauth-proxy
+    version: 1.0.1
+  - name: kubectl-openfuyao
+    version: 1.0.1
+  - name: busy-box
+    version: 1.36.1
+  - name: openfuyao-system-controller
+    version: 1.0.1
