@@ -175,9 +175,9 @@ func (op *Options) optimizeKubeClient(cfg *configv1beta1.BKEConfig) {
 
 // applyBocCustomConfig 应用初始自定义配置
 func (op *Options) applyBocCustomConfig(cfg *configv1beta1.BKEConfig, yumRepo confv1beta1.Repo) {
-	cfg.Cluster.KubernetesVersion = "v1.33.1"
+	cfg.Cluster.KubernetesVersion = "v1.33.1-of.1"
 	cfg.Cluster.ContainerdVersion = "v2.1.1"
-	cfg.Cluster.OpenFuyaoVersion = "latest"
+	cfg.Cluster.OpenFuyaoVersion = "v25.12-rc.2"
 	cfg.Cluster.ContainerdConfigRef = &configv1beta1.ContainerdConfigRef{
 		Namespace: "bke-containerd",
 		Name:      "bke-containerd",
@@ -219,7 +219,7 @@ func (op *Options) setBaseAddons(cfg *confv1beta1.BKEConfig) {
 	cfg.Addons = []confv1beta1.Product{
 		{
 			Name:    "kubeproxy",
-			Version: "v1.33.1",
+			Version: "v1.33.1-of.1",
 			Param: map[string]string{
 				"clusterNetworkMode": "calico",
 			},
@@ -238,9 +238,9 @@ func (op *Options) setBaseAddons(cfg *confv1beta1.BKEConfig) {
 		},
 		{
 			Name:    "bkeagent-deployer",
-			Version: "latest",
+			Version: "v1.0.1",
 			Param: map[string]string{
-				"tagVersion": "latest",
+				"tagVersion": "1.0.1",
 			},
 		},
 	}
@@ -248,8 +248,6 @@ func (op *Options) setBaseAddons(cfg *confv1beta1.BKEConfig) {
 
 // applyProductSpecificConfig 应用产品特定配置
 func (op *Options) applyProductSpecificConfig(cfg *confv1beta1.BKEConfig, sandbox, offline string) {
-	cfg.Cluster.KubernetesVersion = "v1.33.1"
-
 	switch op.Product {
 	case "fuyao-portal":
 		op.applyFuyaoPortalConfig(cfg, sandbox, offline)
@@ -290,9 +288,9 @@ func (op *Options) createClusterAPIAddon(sandbox, offline string) confv1beta1.Pr
 			"sandbox":           sandbox,
 			"replicas":          "1",
 			"containerdVersion": "v2.1.1",
-			"openFuyaoVersion":  "latest",
-			"manifestsVersion":  "latest",
-			"providerVersion":   "latest",
+			"openFuyaoVersion":  "v25.12-rc.2",
+			"manifestsVersion":  "1.0.1",
+			"providerVersion":   "1.0.1",
 		},
 	}
 }
@@ -301,10 +299,10 @@ func (op *Options) createClusterAPIAddon(sandbox, offline string) confv1beta1.Pr
 func (op *Options) createSystemControllerAddon() confv1beta1.Product {
 	return confv1beta1.Product{
 		Name:    "openfuyao-system-controller",
-		Version: "latest",
+		Version: "v1.0.1",
 		Param: map[string]string{
 			"helmRepo":   "https://helm.openfuyao.cn/_core",
-			"tagVersion": "latest",
+			"tagVersion": "1.0.1",
 		},
 	}
 }
