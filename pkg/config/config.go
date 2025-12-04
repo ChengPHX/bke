@@ -225,6 +225,7 @@ func (op *Options) setBaseAddons(cfg *confv1beta1.BKEConfig) {
 			},
 		},
 		{
+			Block:   true,
 			Name:    "calico",
 			Version: "v3.27.3",
 			Param: map[string]string{
