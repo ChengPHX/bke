@@ -26,9 +26,11 @@ var timestamp = ""
 var ver = "v1.0"
 
 func main() {
-	version.GitCommitID = gitCommitId
-	version.Version = ver
-	version.Architecture = architecture
-	version.Timestamp = timestamp
+	if version.Version == "" {
+		version.GitCommitID = gitCommitId
+		version.Version = ver
+		version.Architecture = architecture
+		version.Timestamp = timestamp
+	}
 	cmd.Execute()
 }
