@@ -22,7 +22,7 @@ ARG VERSION
 ARG TARGETPLATFORM
 ARG SOURCE_DATE_EPOCH
 ARG GOFLAGS='-tags=osusergo,netgo,remote,exclude_graphdriver_btrfs,btrfs_noversion,exclude_graphdriver_devicemapper,containers_image_openpgp'
-ARG GOLDFLAGS="-X gopkg.openfuyao.cn/bkeadm/main.gitCommitId=$COMMIT -X gopkg.openfuyao.cn/bkeadm/main.ver=$VERSION -X gopkg.openfuyao.cn/bkeadm/main.architecture=$TARGETPLATFORM -X gopkg.openfuyao.cn/bkeadm/main.timestamp=$SOURCE_DATE_EPOCH"
+ARG GOLDFLAGS="-X gopkg.openfuyao.cn/bkeadm/utils/version.GitCommitID=$COMMIT -X gopkg.openfuyao.cn/bkeadm/utils/version.Version=$VERSION -X gopkg.openfuyao.cn/bkeadm/utils/version.Architecture=$TARGETPLATFORM -X gopkg.openfuyao.cn/bkeadm/utils/version.Timestamp=$SOURCE_DATE_EPOCH"
 
 FROM $BUILDER_IMAGE AS build
 
