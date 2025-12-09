@@ -247,6 +247,24 @@ func (op *Options) setBaseAddons(cfg *confv1beta1.BKEConfig) {
 	}
 }
 
+// updateCorednsAntiAffinity 更新 CoreDNS 反亲和配置
+func updateCorednsAntiAffinity(cfg *confv1beta1.BKEConfig) {
+	enableAntiAffinity := "false"
+	if len(cfg.Nodes) > 1 {
+		enableAntiAffinity = "true"
+	}
+
+	for i := range cfg.Addons {
+		if cfg.Addons[i].Name == "coredns" {
+			if cfg.Addons[i].Param == nil {
+				cfg.Addons[i].Param = make(map[string]string)
+			}
+			cfg.Addons[i].Param["EnableAntiAffinity"] = enableAntiAffinity
+			break
+		}
+	}
+}
+
 // applyProductSpecificConfig 应用产品特定配置
 func (op *Options) applyProductSpecificConfig(cfg *confv1beta1.BKEConfig, sandbox, offline string) {
 	switch op.Product {
@@ -451,6 +469,21 @@ func (op *Options) DecryptString() error {
 	return nil
 }
 
+func writeClusterConfig(directory, filename string, cluster configv1beta1.BKECluster, cfg *confv1beta1.BKEConfig) {
+	cluster.Spec.ClusterConfig = cfg
+	b, err := yaml2.Marshal(cluster)
+	if err != nil {
+		log.BKEFormat(log.ERROR, err.Error())
+		return
+	}
+
+	err = os.WriteFile(path.Join(directory, filename), b, utils.DefaultFilePermission)
+	if err != nil {
+		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to write the configuration file. Procedure %v", err))
+		return
+	}
+}
+
 func master1(directory string, cluster configv1beta1.BKECluster, cfg *confv1beta1.BKEConfig) {
 	cfg1 := cfg.DeepCopy()
 	cfg1.Nodes = []confv1beta1.Node{
@@ -466,19 +499,8 @@ func master1(directory string, cluster configv1beta1.BKECluster, cfg *confv1beta
 			},
 		},
 	}
-
-	cluster.Spec.ClusterConfig = cfg1
-	b, err := yaml2.Marshal(cluster)
-	if err != nil {
-		log.BKEFormat(log.ERROR, err.Error())
-		return
-	}
-
-	err = os.WriteFile(path.Join(directory, "1master.yaml"), b, utils.DefaultFilePermission)
-	if err != nil {
-		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to write the configuration file. Procedure %v", err))
-		return
-	}
+	updateCorednsAntiAffinity(cfg1)
+	writeClusterConfig(directory, "1master.yaml", cluster, cfg1)
 }
 
 func master1node1(directory string, cluster configv1beta1.BKECluster, cfg *confv1beta1.BKEConfig) {
@@ -506,19 +528,8 @@ func master1node1(directory string, cluster configv1beta1.BKECluster, cfg *confv
 			},
 		},
 	}
-
-	cluster.Spec.ClusterConfig = cfg1
-	b, err := yaml2.Marshal(cluster)
-	if err != nil {
-		log.BKEFormat(log.ERROR, err.Error())
-		return
-	}
-
-	err = os.WriteFile(path.Join(directory, "1master1node.yaml"), b, utils.DefaultFilePermission)
-	if err != nil {
-		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to write the configuration file. Procedure %v", err))
-		return
-	}
+	updateCorednsAntiAffinity(cfg1)
+	writeClusterConfig(directory, "1master1node.yaml", cluster, cfg1)
 }
 
 func master3(directory string, cluster configv1beta1.BKECluster, cfg *confv1beta1.BKEConfig) {
@@ -558,22 +569,12 @@ func master3(directory string, cluster configv1beta1.BKECluster, cfg *confv1beta
 			},
 		},
 	}
+	updateCorednsAntiAffinity(cfg1)
 
 	cluster.Spec.ControlPlaneEndpoint = confv1beta1.APIEndpoint{
 		Host: "0.0.0.0(vip)",
 		Port: 36443,
 	}
 
-	cluster.Spec.ClusterConfig = cfg1
-	b, err := yaml2.Marshal(cluster)
-	if err != nil {
-		log.BKEFormat(log.ERROR, err.Error())
-		return
-	}
-
-	err = os.WriteFile(path.Join(directory, "3master.yaml"), b, utils.DefaultFilePermission)
-	if err != nil {
-		log.BKEFormat(log.ERROR, fmt.Sprintf("Failed to write the configuration file. Procedure %v", err))
-		return
-	}
+	writeClusterConfig(directory, "3master.yaml", cluster, cfg1)
 }
