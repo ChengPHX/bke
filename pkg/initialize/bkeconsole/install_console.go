@@ -274,7 +274,7 @@ func startK3sContainer(hostIP, imageRepo, imageRepoIP, kubernetesPort string) er
 		"--add-host", fmt.Sprintf("%s:%s", imageRepo, imageRepoIP),
 		"-v", "/etc/rancher/k3s:/etc/rancher/k3s", "-v", "/etc/timezone:/etc/timezone", "-v", "/etc/docker:/etc/docker",
 		"-v", "/etc/localtime:/etc/localtime", "-v", "/var/lib/rancher/k3s:/var/lib/rancher/k3s", "-v", "/bke:/bke",
-		"-v", "/etc/kubernetes/webhook:/etc/webhook", "-v", "/etc/openFuyao:/etc/openFuyao",
+		"-v", "/etc/openFuyao:/etc/openFuyao",
 		"-v", fmt.Sprintf("%s:%s", utils.DefaultExtendManifestsDir, utils.DefaultExtendManifestsDir)}
 
 	// 在 k3s server 命令之前添加 DNS 服务器配置
