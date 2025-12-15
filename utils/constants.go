@@ -71,6 +71,10 @@ const (
 	HttpUrlFields = 2
 	// MatchFields defines field num in reg match
 	MatchFields = 2
+	// MinRegistryIp defines the lower bound of the registry address range
+	MinRegistryIp = 2
+	// MaxRegistryIp defines the upper bound of the registry address range
+	MaxRegistryIp = 10
 )
 
 const (

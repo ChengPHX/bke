@@ -69,7 +69,7 @@ func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepo
 		k3sPause = fmt.Sprintf("%s%s", otherRepo, k3sPause)
 	} else {
 		k3sImage = fmt.Sprintf("0.0.0.0:%s/%s/%s", imageRepoPort, bkecommon.ImageRegistryKubernetes, k3sImage)
-		k3sPause = fmt.Sprintf("%s:443/%s/%s", imageRepo, bkecommon.ImageRegistryKubernetes, k3sPause)
+		k3sPause = fmt.Sprintf("%s:%s/%s/%s", imageRepo, imageRepoPort, bkecommon.ImageRegistryKubernetes, k3sPause)
 	}
 	err := econd.EnsureImageExists(k3sImage)
 	if err != nil {
@@ -79,7 +79,7 @@ func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepo
 	// step.-1 set ks3 config file
 	k3sConfig := "/etc/rancher/k3s"
 	if !utils.Exists(k3sConfig) {
-		err = os.MkdirAll(k3sConfig, 0644)
+		err = os.MkdirAll(k3sConfig, utils.DefaultFilePermission)
 		if err != nil {
 			return err
 		}
@@ -89,7 +89,7 @@ func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepo
 		return err
 	}
 	// step.0 Gets the mirror repository address
-	repo := fmt.Sprintf("%s:%s", imageRepo, "443")
+	repo := fmt.Sprintf("%s:%s", imageRepo, imageRepoPort)
 	imageRepoIP := hostIP
 	log.Infof(
 		"参数值：otherRepo=%s, otherRepoIp=%s, hostIP=%s, imageRepo=%s, imageRepoPort=%s, kubernetesPort=%s",
@@ -127,15 +127,15 @@ func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepo
 	}
 	log.BKEFormat(log.INFO, "Start the local Kubernetes cluster...")
 	// step.1 start container
-	k3sStartScript := []string{"run", "-d", fmt.Sprintf("--name=%s", utils.LocalKubernetesName),
+	k3sStartScript := []string{"run", "-d", fmt.Sprintf("--name=%s", utils.LocalKubernetesName), "--net=host",
 		"-p", fmt.Sprintf("%s:6443", kubernetesPort), "--privileged", "--restart=always", "-p", "30010:30010",
 		"--add-host", fmt.Sprintf("%s:%s", imageRepo, imageRepoIP),
 		"-v", "/etc/rancher/k3s:/etc/rancher/k3s", "-v", "/etc/timezone:/etc/timezone", "-v", "/etc/docker:/etc/docker",
 		"-v", "/etc/localtime:/etc/localtime", "-v", "/var/lib/rancher/k3s:/var/lib/rancher/k3s", "-v", "/bke:/bke",
 		"-v", "/etc/openFuyao:/etc/openFuyao", "-v", fmt.Sprintf("%s:%s", utils.DefaultExtendManifestsDir, utils.DefaultExtendManifestsDir),
-		k3sImage, "server", "--snapshotter=native",
+		k3sImage, "server", "--snapshotter=native", fmt.Sprintf("--https-listen-port=%s", kubernetesPort),
 		"--service-cidr=100.10.0.0/16", "--cluster-cidr=100.20.0.0/16", "--token=e65832d9d955473260d9247e7dd2879c",
-		fmt.Sprintf("--tls-san=%s", hostIP), fmt.Sprintf("--node-name=%s", utils.LocalKubernetesName),
+		fmt.Sprintf("--node-ip=%s", hostIP), fmt.Sprintf("--bind-address=%s", hostIP), fmt.Sprintf("--advertise-address=%s", hostIP), fmt.Sprintf("--tls-san=%s", hostIP), fmt.Sprintf("--node-name=%s", utils.LocalKubernetesName),
 		fmt.Sprintf("--pause-image=%s", k3sPause),
 		"--disable=servicelb,traefik,local-storage,metrics-server"}
 
@@ -422,7 +422,7 @@ func ModK3sCorednsImage(otherRepo, imageRepo string) error {
 			k3sCoredns = fmt.Sprintf("%s%s", otherRepo, "kubernetes/coredns:v1.10.1")
 		}
 	} else {
-		k3sCoredns = fmt.Sprintf("%s:443/%s/%s", imageRepo, bkecommon.ImageRegistryKubernetes, "kubernetes/coredns:v1.10.1")
+		k3sCoredns = fmt.Sprintf("%s:40443/%s/%s", imageRepo, bkecommon.ImageRegistryKubernetes, "kubernetes/coredns:v1.10.1")
 	}
 	// Modify coredns images
 	k3sModCorednsImageScript := []string{"exec", utils.LocalKubernetesName, "kubectl",

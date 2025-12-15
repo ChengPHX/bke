@@ -127,7 +127,7 @@ func startImageRegistryWithContainerd(name, image, imageRegistryPort, imageDataD
 	script := []string{
 		"run", "-d", fmt.Sprintf("--name=%s", name),
 		"-p", fmt.Sprintf("%s:443", imageRegistryPort),
-		"--restart=always",
+		"--restart=always", fmt.Sprintf("--ip=10.4.0.%d", utils.RandInt(utils.MinRegistryIp, utils.MaxRegistryIp)),
 		"-v", fmt.Sprintf("%s:/var/lib/registry", imageDataDirectory),
 		"-v", fmt.Sprintf("%s:/etc/docker/registry", certPath),
 		image,

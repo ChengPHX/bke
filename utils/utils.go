@@ -13,6 +13,7 @@
 package utils
 
 import (
+	"math/rand/v2"
 	"net"
 	"os"
 	"path/filepath"
@@ -201,4 +202,11 @@ func LoopIP(domain string) ([]string, error) {
 		}
 	}
 	return ip4, err
+}
+
+func RandInt(min, max int) int {
+	if min > max {
+		min, max = max, min
+	}
+	return min + rand.IntN(max-min+1)
 }
