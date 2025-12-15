@@ -681,7 +681,7 @@ func (op *Options) ensureClusterAPI() error {
 		return err
 	}
 
-	repo := fmt.Sprintf("%s:%s/%s/", op.Domain, "443", bkecommon.ImageRegistryKubernetes)
+	repo := fmt.Sprintf("%s:%s/%s/", op.Domain, op.ImageRepoPort, bkecommon.ImageRegistryKubernetes)
 	if oc.Repo != "" {
 		repo = oc.Repo
 	}
@@ -703,7 +703,7 @@ func (op *Options) ensureConsoleAll() error {
 	}
 
 	log.BKEFormat(log.INFO, "Starting BKE Console installation...")
-	repo := fmt.Sprintf("%s:%s/%s/", op.Domain, "443", bkecommon.ImageRegistryKubernetes)
+	repo := fmt.Sprintf("%s:%s/%s/", op.Domain, op.ImageRepoPort, bkecommon.ImageRegistryKubernetes)
 	if oc.Repo != "" {
 		repo = oc.Repo
 	}
