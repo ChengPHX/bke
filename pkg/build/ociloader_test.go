@@ -29,7 +29,7 @@ func TestIsValidOCILayout(t *testing.T) {
 func testValidOCILayout(t *testing.T) {
 	tmpDir := t.TempDir()
 	dir := filepath.Join(tmpDir, "valid")
-	if err := os.MkdirAll(filepath.Join(dir, "blobs", "sha256"), testDirPerm); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, "blobs", "sha256"), utils.DefaultDirPermission); err != nil {
 		t.Fatalf("failed to create test directory: %v", err)
 	}
 	ociLayoutContent := []byte(`{"imageLayoutVersion":"1.0.0"}`)
@@ -37,7 +37,7 @@ func testValidOCILayout(t *testing.T) {
 		t.Fatalf("failed to write test file: %v", err)
 	}
 	indexContent := []byte(`{"schemaVersion":2,"manifests":[]}`)
-	if err := os.WriteFile(filepath.Join(dir, "index.json"), indexContent, testFilePerm); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "index.json"), indexContent, utils.DefaultFilePermission); err != nil {
 		t.Fatalf("failed to write test file: %v", err)
 	}
 

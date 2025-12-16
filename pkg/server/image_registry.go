@@ -1,3 +1,15 @@
+/******************************************************************
+ * Copyright (c) 2025 Bocloud Technologies Co., Ltd.
+ * installer is licensed under Mulan PSL v2.
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
+ * You may obtain n copy of Mulan PSL v2 at:
+ *          http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
+ ******************************************************************/
+
 package server
 
 import (
@@ -127,7 +139,7 @@ func startImageRegistryWithContainerd(name, image, imageRegistryPort, imageDataD
 	script := []string{
 		"run", "-d", fmt.Sprintf("--name=%s", name),
 		"-p", fmt.Sprintf("%s:443", imageRegistryPort),
-		"--restart=always",
+		"--restart=always", fmt.Sprintf("--ip=10.4.0.%d", utils.RandInt(utils.MinRegistryIp, utils.MaxRegistryIp)),
 		"-v", fmt.Sprintf("%s:/var/lib/registry", imageDataDirectory),
 		"-v", fmt.Sprintf("%s:/etc/docker/registry", certPath),
 		image,

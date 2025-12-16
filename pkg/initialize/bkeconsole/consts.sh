@@ -188,7 +188,6 @@ LABEL_KEY="fuyao-harbor-local-install-node"
 INGRESS_NGINX_TLS_SECRET="ingress-nginx-tls"
 INGRESS_NGINX_FRONT_TLS_SECRET="ingress-nginx-front-tls"
 
-FUYAO_WEBHOOK_PATH="/etc/kubernetes/webhook"
 K3S_WEBHOOK_PATH="/var/lib/rancher/k3s/webhook"
 FUYAO_CERTS_PATH="pki"
 DNS_3_SUFFIX="svc"

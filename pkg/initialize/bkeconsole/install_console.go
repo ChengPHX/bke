@@ -202,7 +202,7 @@ func k3sRestart(config types.K3sRestartConfig) error {
 		k3sPause = fmt.Sprintf("%s%s", config.OtherRepo, k3sPause)
 	} else {
 		k3sImage = fmt.Sprintf("0.0.0.0:%s/%s/%s", config.ImageRepoPort, bkecommon.ImageRegistryKubernetes, k3sImage)
-		k3sPause = fmt.Sprintf("%s:443/%s/%s", config.ImageRepo, bkecommon.ImageRegistryKubernetes, k3sPause)
+		k3sPause = fmt.Sprintf("%s:%s/%s/%s", config.ImageRepo, config.ImageRepoPort, bkecommon.ImageRegistryKubernetes, k3sPause)
 	}
 	err = econd.EnsureImageExists(k3sImage)
 	if err != nil {
@@ -269,12 +269,12 @@ func startK3sContainer(hostIP, imageRepo, imageRepoIP, kubernetesPort string) er
 	}
 
 	// 首先构建 nerdctl run 的基础命令和参数
-	k3sStartScript := []string{"run", "-d", fmt.Sprintf("--name=%s", utils.LocalKubernetesName),
+	k3sStartScript := []string{"run", "-d", fmt.Sprintf("--name=%s", utils.LocalKubernetesName), "--net=host",
 		"-p", fmt.Sprintf("%s:6443", kubernetesPort), "--privileged", "--restart=always", "-p", "30010:30010",
 		"--add-host", fmt.Sprintf("%s:%s", imageRepo, imageRepoIP),
 		"-v", "/etc/rancher/k3s:/etc/rancher/k3s", "-v", "/etc/timezone:/etc/timezone", "-v", "/etc/docker:/etc/docker",
 		"-v", "/etc/localtime:/etc/localtime", "-v", "/var/lib/rancher/k3s:/var/lib/rancher/k3s", "-v", "/bke:/bke",
-		"-v", "/etc/kubernetes/webhook:/etc/webhook", "-v", "/etc/openFuyao:/etc/openFuyao",
+		"-v", "/etc/openFuyao:/etc/openFuyao",
 		"-v", fmt.Sprintf("%s:%s", utils.DefaultExtendManifestsDir, utils.DefaultExtendManifestsDir)}
 
 	// 在 k3s server 命令之前添加 DNS 服务器配置
@@ -286,6 +286,8 @@ func startK3sContainer(hostIP, imageRepo, imageRepoIP, kubernetesPort string) er
 	// 最后追加容器镜像和 k3s server 的命令及参数
 	k3sStartScript = append(k3sStartScript, k3sImage, "server", "--snapshotter=native",
 		"--service-cidr=100.10.0.0/16", "--cluster-cidr=100.20.0.0/16", "--token=e65832d9d955473260d9247e7dd2879c",
+		fmt.Sprintf("--https-listen-port=%s", kubernetesPort), fmt.Sprintf("--node-ip=%s", hostIP),
+		fmt.Sprintf("--bind-address=%s", hostIP), fmt.Sprintf("--advertise-address=%s", hostIP),
 		fmt.Sprintf("--tls-san=%s", hostIP), fmt.Sprintf("--node-name=%s", utils.LocalKubernetesName),
 		fmt.Sprintf("--pause-image=%s", k3sPause),
 		fmt.Sprintf("--kube-apiserver-arg=authentication-token-webhook-config-file=%s", webhookFile),

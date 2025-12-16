@@ -19,7 +19,7 @@ FROM alpine:3.18 AS builder
 WORKDIR /build
 
 RUN mkdir -p tmp
-RUN apk add --no-cache curl tar gzip && \
+RUN apk add curl tar gzip && \
     # 下载第一个 tar.gz 文件
     curl -L -o rpm.tar.gz https://openfuyao.obs.cn-north-4.myhuaweicloud.com/rpm/releases/download/v0.0.1/rpm.tar.gz && \
     # 解压到指定目录，忽略所有权问题

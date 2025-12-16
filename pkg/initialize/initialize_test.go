@@ -110,6 +110,7 @@ func TestOptions_onlineGenerateDeployCM(t *testing.T) {
 	op := &Options{
 		OFVersion:        "v1.2.3",
 		ClusterAPI:       "my-cluster",
+		VersionUrl:       utils.DefaultPatchDownURL + "my-cluster",
 		FS:               fs,
 		DownloadFunc:     mockDownload,
 		SetPatchConfigFn: recorder.setPatch,
