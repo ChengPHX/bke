@@ -17,6 +17,8 @@ import (
 	"testing"
 
 	"gopkg.in/yaml.v3"
+
+	"gopkg.openfuyao.cn/bkeadm/utils"
 )
 
 // 测试目标路径标准化
@@ -44,7 +46,7 @@ func TestLoadManifestConfig(t *testing.T) {
 
 	t.Run("valid", func(t *testing.T) {
 		dir := filepath.Join(tmpDir, "valid")
-		if err := os.MkdirAll(dir, testDirPerm); err != nil {
+		if err := os.MkdirAll(dir, utils.DefaultDirPermission); err != nil {
 			t.Fatalf("failed to create directory: %v", err)
 		}
 		content := `registry:
@@ -52,7 +54,8 @@ func TestLoadManifestConfig(t *testing.T) {
   architecture:
     - amd64
 `
-		if err := os.WriteFile(filepath.Join(dir, "manifests.yaml"), []byte(content), testFilePerm); err != nil {
+		if err := os.WriteFile(
+			filepath.Join(dir, "manifests.yaml"), []byte(content), utils.DefaultFilePermission); err != nil {
 			t.Fatalf("failed to write file: %v", err)
 		}
 
@@ -67,10 +70,11 @@ func TestLoadManifestConfig(t *testing.T) {
 
 	t.Run("invalid yaml", func(t *testing.T) {
 		dir := filepath.Join(tmpDir, "invalid")
-		if err := os.MkdirAll(dir, testDirPerm); err != nil {
+		if err := os.MkdirAll(dir, utils.DefaultDirPermission); err != nil {
 			t.Fatalf("failed to create directory: %v", err)
 		}
-		if err := os.WriteFile(filepath.Join(dir, "manifests.yaml"), []byte("invalid: ["), testFilePerm); err != nil {
+		if err := os.WriteFile(
+			filepath.Join(dir, "manifests.yaml"), []byte("invalid: ["), utils.DefaultFilePermission); err != nil {
 			t.Fatalf("failed to write file: %v", err)
 		}
 
@@ -122,13 +126,14 @@ func TestValidateSourceFilesComprehensive(t *testing.T) {
 func testValidOCIFormat(t *testing.T) {
 	tmpDir := t.TempDir()
 	dir := filepath.Join(tmpDir, "valid-oci")
-	if err := os.MkdirAll(dir, testDirPerm); err != nil {
+	if err := os.MkdirAll(dir, utils.DefaultDirPermission); err != nil {
 		t.Fatalf("failed to create directory: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "manifests.yaml"), []byte("test: value"), testFilePerm); err != nil {
+	if err := os.WriteFile(
+		filepath.Join(dir, "manifests.yaml"), []byte("test: value"), utils.DefaultFilePermission); err != nil {
 		t.Fatalf("failed to write file: %v", err)
 	}
-	if err := os.MkdirAll(filepath.Join(dir, "volumes", "oci-layout"), testDirPerm); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, "volumes", "oci-layout"), utils.DefaultDirPermission); err != nil {
 		t.Fatalf("failed to create directory: %v", err)
 	}
 
@@ -140,16 +145,18 @@ func testValidOCIFormat(t *testing.T) {
 func testValidRegistryFormat(t *testing.T) {
 	tmpDir := t.TempDir()
 	dir := filepath.Join(tmpDir, "valid-registry")
-	if err := os.MkdirAll(dir, testDirPerm); err != nil {
+	if err := os.MkdirAll(dir, utils.DefaultDirPermission); err != nil {
 		t.Fatalf("failed to create directory: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "manifests.yaml"), []byte("test: value"), testFilePerm); err != nil {
+	if err := os.WriteFile(
+		filepath.Join(dir, "manifests.yaml"), []byte("test: value"), utils.DefaultFilePermission); err != nil {
 		t.Fatalf("failed to write file: %v", err)
 	}
-	if err := os.MkdirAll(filepath.Join(dir, "volumes"), testDirPerm); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, "volumes"), utils.DefaultDirPermission); err != nil {
 		t.Fatalf("failed to create directory: %v", err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "volumes/image.tar.gz"), []byte("fake"), testFilePerm); err != nil {
+	if err := os.WriteFile(
+		filepath.Join(dir, "volumes/image.tar.gz"), []byte("fake"), utils.DefaultFilePermission); err != nil {
 		t.Fatalf("failed to write file: %v", err)
 	}
 
@@ -161,10 +168,10 @@ func testValidRegistryFormat(t *testing.T) {
 func testMissingManifest(t *testing.T) {
 	tmpDir := t.TempDir()
 	dir := filepath.Join(tmpDir, "no-manifest")
-	if err := os.MkdirAll(dir, testDirPerm); err != nil {
+	if err := os.MkdirAll(dir, utils.DefaultDirPermission); err != nil {
 		t.Fatalf("failed to create directory: %v", err)
 	}
-	if err := os.MkdirAll(filepath.Join(dir, "volumes", "oci-layout"), testDirPerm); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, "volumes", "oci-layout"), utils.DefaultDirPermission); err != nil {
 		t.Fatalf("failed to create directory: %v", err)
 	}
 
@@ -176,7 +183,7 @@ func testMissingManifest(t *testing.T) {
 func testNotADirectory(t *testing.T) {
 	tmpDir := t.TempDir()
 	file := filepath.Join(tmpDir, "not-a-dir")
-	if err := os.WriteFile(file, []byte("test"), testFilePerm); err != nil {
+	if err := os.WriteFile(file, []byte("test"), utils.DefaultFilePermission); err != nil {
 		t.Fatalf("failed to write file: %v", err)
 	}
 

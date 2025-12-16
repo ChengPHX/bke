@@ -1,3 +1,15 @@
+/******************************************************************
+ * Copyright (c) 2025 Bocloud Technologies Co., Ltd.
+ * installer is licensed under Mulan PSL v2.
+ * You can use this software according to the terms and conditions of the Mulan PSL v2.
+ * You may obtain n copy of Mulan PSL v2 at:
+ *          http://license.coscl.org.cn/MulanPSL2
+ * THIS SOFTWARE IS PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND,
+ * EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT,
+ * MERCHANTABILITY OR FIT FOR A PARTICULAR PURPOSE.
+ * See the Mulan PSL v2 for more details.
+ ******************************************************************/
+
 package k3s
 
 import (
@@ -47,6 +59,17 @@ const (
 	waitConfigInterval = 2
 	waitInterval       = 5   // 每次检查的间隔（5秒）
 	waitTimeout        = 300 // 总超时时间（5分钟）
+
+	// k3s kubeconfig 相关常量
+	k3sKubeconfigPath    = "/etc/rancher/k3s/k3s.yaml"
+	kubeconfigReadRetry  = 5
+	kubeconfigReadDelay  = 2 // 秒
+	k8sClientRetryCount  = 10
+	k8sClientRetryDelay  = 6 // 秒
+	nodeReadyRetryCount  = 10
+	nodeReadyRetryDelay  = 3 // 秒
+	kubeDirPermission    = 0755
+	kubeconfigPermission = 0600
 )
 
 func EnsureDirExists(dir string) error {
@@ -59,49 +82,150 @@ func EnsureDirExists(dir string) error {
 	return nil
 }
 
-func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort string) error {
-	if isKubernetesAvailable() {
-		log.BKEFormat(log.INFO, "A kubernetes cluster already exists.")
-		return nil
+// readKubeconfig 读取 k3s kubeconfig 文件，支持重试
+func readKubeconfig() ([]byte, error) {
+	var result []byte
+	var err error
+	for i := 0; i < kubeconfigReadRetry; i++ {
+		result, err = os.ReadFile(k3sKubeconfigPath)
+		if err != nil {
+			time.Sleep(kubeconfigReadDelay * time.Second)
+			log.BKEFormat(log.WARN, "Failed to get kubeconfig, retrying...")
+			continue
+		}
+		break
 	}
+	if len(result) == 0 {
+		return nil, errors.New("failed to get k3s kubeconfig file")
+	}
+	return result, nil
+}
+
+// processKubeconfig 处理 kubeconfig 并写入到用户目录和 k3s 配置目录
+func processKubeconfig(hostIP, kubernetesPort string, kubeconfigData []byte) (string, error) {
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return "", fmt.Errorf("failed to get user home directory: %w", err)
+	}
+	kubeDir := fmt.Sprintf("%s/.kube", home)
+	if err := os.MkdirAll(kubeDir, kubeDirPermission); err != nil {
+		return "", fmt.Errorf("failed to create kube directory: %w", err)
+	}
+	kubeconfigPath := fmt.Sprintf("%s/config", kubeDir)
+	kubeconfigContent := strings.Replace(
+		string(kubeconfigData), "127.0.0.1:6443", fmt.Sprintf("%s:%s", hostIP, kubernetesPort), 1)
+	if err := os.WriteFile(kubeconfigPath, []byte(kubeconfigContent), kubeconfigPermission); err != nil {
+		return "", err
+	}
+	if err := os.Remove(k3sKubeconfigPath); err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("failed to remove original k3s.yaml: %v", err))
+	}
+	if err := os.WriteFile(k3sKubeconfigPath, []byte(kubeconfigContent), utils.DefaultFilePermission); err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("failed to write k3s.yaml, please run export KUBECONFIG=%s", kubeconfigPath))
+	}
+	return kubeconfigContent, nil
+}
+
+// waitForK8sClient 等待 Kubernetes 客户端可用
+func waitForK8sClient(kubeconfigPath string) error {
+	log.BKEFormat(log.INFO, "Waiting for the cluster to start...")
+	var err error
+	for i := 0; i < k8sClientRetryCount; i++ {
+		global.K8s, err = k8s.NewKubernetesClient(kubeconfigPath)
+		if err != nil {
+			time.Sleep(k8sClientRetryDelay * time.Second)
+			continue
+		}
+		break
+	}
+	if global.K8s == nil {
+		return errors.New("failed to connect to kubernetes")
+	}
+	return nil
+}
+
+// waitForNodeReady 等待节点就绪
+func waitForNodeReady() error {
+	log.BKEFormat(log.INFO, "Waiting for cluster Ready...")
+	clientset := global.K8s.GetClient()
+	for i := 0; i < nodeReadyRetryCount; i++ {
+		node, err := clientset.CoreV1().Nodes().Get(context.Background(), utils.LocalKubernetesName, metav1.GetOptions{})
+		if err != nil {
+			time.Sleep(nodeReadyRetryDelay * time.Second)
+			continue
+		}
+		if len(node.Spec.Taints) > 1 {
+			time.Sleep(nodeReadyRetryDelay * time.Second)
+			continue
+		}
+		_, err = clientset.CoreV1().Namespaces().Get(context.Background(), "kube-system", metav1.GetOptions{})
+		if err != nil {
+			time.Sleep(nodeReadyRetryDelay * time.Second)
+			continue
+		}
+		break
+	}
+	return nil
+}
+
+// createKubeconfigSecret 在 Kubernetes 集群中创建 kubeconfig Secret
+func createKubeconfigSecret(kubeconfigContent string) error {
+	clientset := global.K8s.GetClient()
+	_, err := clientset.CoreV1().Secrets(metav1.NamespaceSystem).Create(context.Background(), &corev1.Secret{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      "localkubeconfig",
+			Namespace: metav1.NamespaceSystem,
+		},
+		StringData: map[string]string{
+			"config": kubeconfigContent,
+		},
+	}, metav1.CreateOptions{})
+	return err
+}
+
+// setupKubeconfigAndWaitCluster 设置 kubeconfig 并等待集群就绪
+func setupKubeconfigAndWaitCluster(hostIP, kubernetesPort string) error {
+	kubeconfigData, err := readKubeconfig()
+	if err != nil {
+		return err
+	}
+	kubeconfigContent, err := processKubeconfig(hostIP, kubernetesPort, kubeconfigData)
+	if err != nil {
+		return err
+	}
+	home, err := os.UserHomeDir()
+	if err != nil {
+		return fmt.Errorf("failed to get user home directory: %w", err)
+	}
+	kubeconfigPath := fmt.Sprintf("%s/.kube/config", home)
+	if err := waitForK8sClient(kubeconfigPath); err != nil {
+		return err
+	}
+	if err := waitForNodeReady(); err != nil {
+		return err
+	}
+	if err := createKubeconfigSecret(kubeconfigContent); err != nil {
+		return err
+	}
+	log.BKEFormat(log.INFO, "The local Kubernetes startup succeeded")
+	return nil
+}
+
+// prepareK3sImages 准备 k3s 镜像地址
+func prepareK3sImages(otherRepo, imageRepoPort, imageRepo string) {
 	if otherRepo != "" {
 		k3sImage = fmt.Sprintf("%s%s", otherRepo, k3sImage)
 		k3sPause = fmt.Sprintf("%s%s", otherRepo, k3sPause)
 	} else {
 		k3sImage = fmt.Sprintf("0.0.0.0:%s/%s/%s", imageRepoPort, bkecommon.ImageRegistryKubernetes, k3sImage)
-		k3sPause = fmt.Sprintf("%s:443/%s/%s", imageRepo, bkecommon.ImageRegistryKubernetes, k3sPause)
+		k3sPause = fmt.Sprintf("%s:%s/%s/%s", imageRepo, imageRepoPort, bkecommon.ImageRegistryKubernetes, k3sPause)
 	}
-	err := econd.EnsureImageExists(k3sImage)
-	if err != nil {
-		return err
-	}
-	_ = econd.ContainerRemove(utils.LocalKubernetesName)
-	// step.-1 set ks3 config file
-	k3sConfig := "/etc/rancher/k3s"
-	if !utils.Exists(k3sConfig) {
-		err = os.MkdirAll(k3sConfig, 0644)
-		if err != nil {
-			return err
-		}
-	}
-	err = customCA()
-	if err != nil {
-		return err
-	}
-	// step.0 Gets the mirror repository address
-	repo := fmt.Sprintf("%s:%s", imageRepo, "443")
+}
+
+// getImageRepoIP 获取镜像仓库 IP 地址
+func getImageRepoIP(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort string) (string, string) {
+	repo := fmt.Sprintf("%s:%s", imageRepo, imageRepoPort)
 	imageRepoIP := hostIP
-	log.Infof(
-		"参数值：otherRepo=%s, otherRepoIp=%s, hostIP=%s, imageRepo=%s, imageRepoPort=%s, kubernetesPort=%s",
-		otherRepo,
-		otherRepoIp,
-		hostIP,
-		imageRepo,
-		imageRepoPort,
-		kubernetesPort,
-	)
-	//  在线，判断是否是domain对应的镜像仓
-	//if otherRepo != "" && strings.Contains(otherRepo, configinit.DefaultImageRepo) {
 	if otherRepo != "" && strings.Contains(otherRepo, imageRepo) {
 		imageRepoIP = otherRepoIp
 		repo = strings.Split(otherRepo, "/")[0]
@@ -111,120 +235,75 @@ func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepo
 			imageRepoIP = imageRepoInfo.NetworkSettings.IPAddress
 		}
 	}
+	return repo, imageRepoIP
+}
+
+// generateRegistriesConfig 生成 registries 配置文件
+func generateRegistriesConfig(repo, k3sConfig string) error {
 	tmpl0, err := template.New("registries").Parse(registries)
 	if err != nil {
 		return err
 	}
 	buf0 := new(bytes.Buffer)
-	err = tmpl0.Execute(buf0, map[string]string{"repo": repo})
-	if err != nil {
+	if err = tmpl0.Execute(buf0, map[string]string{"repo": repo}); err != nil {
 		return err
 	}
-	_ = os.Remove(k3sConfig + "/registries.yaml")
-	err = os.WriteFile(k3sConfig+"/registries.yaml", buf0.Bytes(), 0644)
+	err = os.Remove(k3sConfig + "/registries.yaml")
 	if err != nil {
+		log.BKEFormat(log.WARN, fmt.Sprintf("failed to remove original registries.yaml: %v", err))
+	}
+	return os.WriteFile(k3sConfig+"/registries.yaml", buf0.Bytes(), utils.DefaultFilePermission)
+}
+
+func StartK3sWithContainerd(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort string) error {
+	if isKubernetesAvailable() {
+		log.BKEFormat(log.INFO, "A kubernetes cluster already exists.")
+		return nil
+	}
+	prepareK3sImages(otherRepo, imageRepoPort, imageRepo)
+	if err := econd.EnsureImageExists(k3sImage); err != nil {
+		return err
+	}
+	_ = econd.ContainerRemove(utils.LocalKubernetesName)
+	k3sConfig := "/etc/rancher/k3s"
+	if !utils.Exists(k3sConfig) {
+		if err := os.MkdirAll(k3sConfig, utils.DefaultFilePermission); err != nil {
+			return err
+		}
+	}
+	if err := customCA(); err != nil {
+		return err
+	}
+	repo, imageRepoIP := getImageRepoIP(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort)
+	log.Infof("参数值：otherRepo=%s, otherRepoIp=%s, hostIP=%s, imageRepo=%s, imageRepoPort=%s, kubernetesPort=%s",
+		otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort, kubernetesPort)
+	if err := generateRegistriesConfig(repo, k3sConfig); err != nil {
 		return err
 	}
 	log.BKEFormat(log.INFO, "Start the local Kubernetes cluster...")
-	// step.1 start container
-	k3sStartScript := []string{"run", "-d", fmt.Sprintf("--name=%s", utils.LocalKubernetesName),
+	k3sStartScript := []string{
+		"run", "-d", fmt.Sprintf("--name=%s", utils.LocalKubernetesName), "--net=host",
 		"-p", fmt.Sprintf("%s:6443", kubernetesPort), "--privileged", "--restart=always", "-p", "30010:30010",
 		"--add-host", fmt.Sprintf("%s:%s", imageRepo, imageRepoIP),
 		"-v", "/etc/rancher/k3s:/etc/rancher/k3s", "-v", "/etc/timezone:/etc/timezone", "-v", "/etc/docker:/etc/docker",
 		"-v", "/etc/localtime:/etc/localtime", "-v", "/var/lib/rancher/k3s:/var/lib/rancher/k3s", "-v", "/bke:/bke",
 		"-v", "/etc/openFuyao:/etc/openFuyao", "-v", fmt.Sprintf("%s:%s", utils.DefaultExtendManifestsDir, utils.DefaultExtendManifestsDir),
-		k3sImage, "server", "--snapshotter=native",
+		k3sImage, "server", "--snapshotter=native", fmt.Sprintf("--https-listen-port=%s", kubernetesPort),
 		"--service-cidr=100.10.0.0/16", "--cluster-cidr=100.20.0.0/16", "--token=e65832d9d955473260d9247e7dd2879c",
+		fmt.Sprintf("--node-ip=%s", hostIP),
+		fmt.Sprintf("--bind-address=%s", hostIP), fmt.Sprintf("--advertise-address=%s", hostIP),
 		fmt.Sprintf("--tls-san=%s", hostIP), fmt.Sprintf("--node-name=%s", utils.LocalKubernetesName),
 		fmt.Sprintf("--pause-image=%s", k3sPause),
 		"--disable=servicelb,traefik,local-storage,metrics-server"}
-
-	err = econd.Run(k3sStartScript)
-	if err != nil {
+	if err := econd.Run(k3sStartScript); err != nil {
 		return err
 	}
-	time.Sleep(2 * time.Second)
-
-	// step.5 Copy kubectl to the node
-	err = econd.CP(fmt.Sprintf("%s:/bin/k3s", utils.LocalKubernetesName), "/usr/bin/kubectl")
-	if err != nil {
+	time.Sleep(waitConfigInterval * time.Second)
+	if err := econd.CP(fmt.Sprintf("%s:/bin/k3s", utils.LocalKubernetesName), "/usr/bin/kubectl"); err != nil {
 		log.BKEFormat(log.ERROR, "Failed to copy kubectl from the container")
 		return err
 	}
-	// step.6 Process kubeconfig to $HOME/.kube/config
-	result := []byte{}
-	for i := 0; i < 5; i++ {
-		result, err = os.ReadFile("/etc/rancher/k3s/k3s.yaml")
-		if err != nil {
-			time.Sleep(2 * time.Second)
-			log.BKEFormat(log.WARN, "Failed to get kubeconfig, retrying...")
-			continue
-		}
-	}
-	if len(result) == 0 {
-		return errors.New("Failed to get /etc/rancher/k3s/k3s.yaml ")
-	}
-	home, _ := os.UserHomeDir()
-	_ = os.MkdirAll(fmt.Sprintf("%s/.kube", home), 0755)
-	kubeconfigPath := fmt.Sprintf(fmt.Sprintf("%s/.kube/config", home))
-	kubeconfigContent := strings.Replace(string(result), "127.0.0.1:6443", fmt.Sprintf("%s:%s", hostIP, kubernetesPort), 1)
-	err = os.WriteFile(kubeconfigPath, []byte(kubeconfigContent), 0600)
-	if err != nil {
-		return err
-	}
-	_ = os.Remove("/etc/rancher/k3s/k3s.yaml")
-	err = os.WriteFile("/etc/rancher/k3s/k3s.yaml", []byte(kubeconfigContent), 0644)
-	if err != nil {
-		log.BKEFormat(log.WARN, fmt.Sprintf("Failed to rename k3s.yaml, Please Run export KUBECONFIG=%s", kubeconfigPath))
-	}
-	// step.7 Check whether K8S is accessible
-	log.BKEFormat(log.INFO, "Waiting for the cluster to start...")
-	for i := 1; i < 10; i++ {
-		global.K8s, err = k8s.NewKubernetesClient(kubeconfigPath)
-		if err != nil {
-			time.Sleep(6 * time.Second)
-			continue
-		}
-		break
-	}
-	if global.K8s == nil {
-		return errors.New("Failed to connect to Kubernetes. ")
-	}
-	// step.8 wait node ready
-	log.BKEFormat(log.INFO, "Waiting for cluster Ready...")
-	clientset := global.K8s.GetClient()
-	for i := 0; i < 10; i++ {
-		node, err := clientset.CoreV1().Nodes().Get(context.Background(), utils.LocalKubernetesName, metav1.GetOptions{})
-		if err != nil {
-			time.Sleep(3 * time.Second)
-			continue
-		}
-		if len(node.Spec.Taints) > 1 {
-			time.Sleep(3 * time.Second)
-			continue
-		}
-		_, err = clientset.CoreV1().Namespaces().Get(context.Background(), "kube-system", metav1.GetOptions{})
-		if err != nil {
-			time.Sleep(3 * time.Second)
-			continue
-		}
-		break
-	}
-	// step.9 Create Kubeconfig Secret in the Kubernetes cluster
-	_, err = clientset.CoreV1().Secrets(metav1.NamespaceSystem).Create(context.Background(), &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "localkubeconfig",
-			Namespace: metav1.NamespaceSystem,
-		},
-		StringData: map[string]string{
-			"config": kubeconfigContent,
-		},
-	}, metav1.CreateOptions{})
-	if err != nil {
-		return err
-	}
-	log.BKEFormat(log.INFO, "The local Kubernetes startup succeeded")
-	return nil
+	return setupKubeconfigAndWaitCluster(hostIP, kubernetesPort)
 }
 
 func checkCurrentCoreDNSConfig() error {
@@ -408,7 +487,7 @@ func ModK3sCorednsImage(otherRepo, imageRepo string) error {
 			errMsg := fmt.Sprintf("等待超时（%ds）：coredns仍未就绪，检查输出：%s，错误：%v",
 				waitTimeout, outputStr, err)
 			log.BKEFormat(log.ERROR, errMsg)
-			return fmt.Errorf(errMsg)
+			return fmt.Errorf("%s", errMsg)
 		}
 		// 4. 未满足条件且未超时，继续等待
 		log.BKEFormat(log.INFO, fmt.Sprintf("coredns 未就绪（当前状态：%s），继续等待...", outputStr))
@@ -422,7 +501,7 @@ func ModK3sCorednsImage(otherRepo, imageRepo string) error {
 			k3sCoredns = fmt.Sprintf("%s%s", otherRepo, "kubernetes/coredns:v1.10.1")
 		}
 	} else {
-		k3sCoredns = fmt.Sprintf("%s:443/%s/%s", imageRepo, bkecommon.ImageRegistryKubernetes, "kubernetes/coredns:v1.10.1")
+		k3sCoredns = fmt.Sprintf("%s:40443/%s/%s", imageRepo, bkecommon.ImageRegistryKubernetes, "kubernetes/coredns:v1.10.1")
 	}
 	// Modify coredns images
 	k3sModCorednsImageScript := []string{"exec", utils.LocalKubernetesName, "kubectl",
@@ -611,80 +690,8 @@ func StartK3sWithDocker(otherRepo, otherRepoIp, hostIP, imageRepo, imageRepoPort
 		log.BKEFormat(log.ERROR, "Failed to copy kubectl from the container")
 		return err
 	}
-	// step.6 Process kubeconfig to $HOME/.kube/config
-	result := []byte{}
-	for i := 0; i < 5; i++ {
-		result, err = os.ReadFile("/etc/rancher/k3s/k3s.yaml")
-		if err != nil {
-			time.Sleep(2 * time.Second)
-			log.BKEFormat(log.WARN, "Failed to get kubeconfig, retrying...")
-			continue
-		}
-	}
-	if len(result) == 0 {
-		return errors.New("Failed to get /etc/rancher/k3s/k3s.yaml ")
-	}
-	home, _ := os.UserHomeDir()
-	_ = os.MkdirAll(fmt.Sprintf("%s/.kube", home), 0755)
-	kubeconfigPath := fmt.Sprintf(fmt.Sprintf("%s/.kube/config", home))
-	kubeconfigContent := strings.Replace(string(result), "127.0.0.1:6443", fmt.Sprintf("%s:%s", hostIP, kubernetesPort), 1)
-	err = os.WriteFile(kubeconfigPath, []byte(kubeconfigContent), 0600)
-	if err != nil {
-		return err
-	}
-	_ = os.Remove("/etc/rancher/k3s/k3s.yaml")
-	err = os.WriteFile("/etc/rancher/k3s/k3s.yaml", []byte(kubeconfigContent), 0644)
-	if err != nil {
-		log.BKEFormat(log.WARN, fmt.Sprintf("Failed to rename k3s.yaml, Please Run export KUBECONFIG=%s", kubeconfigPath))
-	}
-	// step.7 Check whether K8S is accessible
-	log.BKEFormat(log.INFO, "Waiting for the cluster to start...")
-	for i := 1; i < 10; i++ {
-		global.K8s, err = k8s.NewKubernetesClient(kubeconfigPath)
-		if err != nil {
-			time.Sleep(6 * time.Second)
-			continue
-		}
-		break
-	}
-	if global.K8s == nil {
-		return errors.New("Failed to connect to Kubernetes. ")
-	}
-	// step.8 wait node ready
-	log.BKEFormat(log.INFO, "Waiting for cluster Ready...")
-	clientset := global.K8s.GetClient()
-	for i := 0; i < 10; i++ {
-		node, err := clientset.CoreV1().Nodes().Get(context.Background(), utils.LocalKubernetesName, metav1.GetOptions{})
-		if err != nil {
-			time.Sleep(3 * time.Second)
-			continue
-		}
-		if len(node.Spec.Taints) > 1 {
-			time.Sleep(3 * time.Second)
-			continue
-		}
-		_, err = clientset.CoreV1().Namespaces().Get(context.Background(), "kube-system", metav1.GetOptions{})
-		if err != nil {
-			time.Sleep(3 * time.Second)
-			continue
-		}
-		break
-	}
-	// step.9 Create Kubeconfig Secret in the Kubernetes cluster
-	_, err = clientset.CoreV1().Secrets(metav1.NamespaceSystem).Create(context.Background(), &corev1.Secret{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      "localkubeconfig",
-			Namespace: metav1.NamespaceSystem,
-		},
-		StringData: map[string]string{
-			"config": kubeconfigContent,
-		},
-	}, metav1.CreateOptions{})
-	if err != nil {
-		return err
-	}
-	log.BKEFormat(log.INFO, "The local Kubernetes startup succeeded")
-	return nil
+	// step.6-9 设置 kubeconfig 并等待集群就绪
+	return setupKubeconfigAndWaitCluster(hostIP, kubernetesPort)
 }
 
 func customCA() error {
